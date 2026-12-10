@@ -26,7 +26,7 @@ Automatic player detection, calibrated event probabilities and claims of general
 
 ## Screenshot and result record
 
-The four WebP images in [the README](../README.md) are captures from the production build on the M2 MacBook Air. They were compressed without editing the rendered contents. They use only the bundled synthetic scenario.
+The four original WebP captures in [docs/images](images/) record the production build on the M2 MacBook Air. They were compressed without editing the rendered contents. They use only the bundled synthetic scenario.
 
 - **Sandbox comparison.** Repositioned B4 from `(88, 23)` to `(86, 26)` m. Balanced defence, Standard attack, seed 1107, 256 paired trials, 10 s. The original conceded **110/256** and the edit conceded **108/256** (43.0% and 42.2% displayed). The absolute difference was **−0.8 percentage points**, with a paired 95% interval from **−3.3 to +1.7** points. The interface displayed an inconclusive result.
 - **Optimizer.** Seed 1107 for screening and **3177836818** for independent validation. The screening leader moved B10 from `(78, 50)` to `(76.5, 50)` m. The current setup and screening leader both conceded **124/256** on the validation bank, with a paired interval from **−1.9 to +1.9** points. The optimizer kept the current setup.
@@ -75,3 +75,24 @@ Before polish, the verified V5 checkpoint passed 68 Pytest, 25 Vitest, typecheck
 The GitHub repository is private. Reviewer access and event-specific rules remain unverified. Repository access is required to read the submission or clone the app from GitHub.
 
 The workspace's local Metrica inputs and evaluation artifacts were used only for the optional regression pass. The README captures use project-generated geometry and the synthetic fixture. The four screenshots total 305,234 bytes. A scan of 180 tracked files found no credential-pattern matches, restricted-input names or files larger than 1 MiB. No standalone code license is present. The submission walkthrough uses the screenshot sequence. [Credits and source terms](V3_DATA_SOURCES.md) · [Local evaluation protocol](V4_SOURCES.md)
+
+## December 11 visual redesign
+
+The [current Sandbox capture](images/sandbox-workspace.webp) shows the production interface at 1440 × 900. The Sandbox, Challenge Arena, player inspector, analysis desks and reports share a charcoal palette, lime primary controls and locally bundled Inter and Barlow Condensed. The numbered kit illustration follows the selected player. Both pitch renderers use the same team colors and snapshot coordinates. The heatmaps blend adjacent cells for display and the paired comparison plots the returned interval around zero.
+
+| Check | Measured outcome |
+|---|---|
+| Regression | 68 backend tests and 25 frontend tests passed. TypeScript and production build passed. Chrome passed all 33 end-to-end cases on the development server in 49.4 s and on the production preview in 45.8 s, including the optional local tracking and evaluation cases. |
+| Reference comparison | B4 at (86, 26) m, seed 1107, 256 trials, 10 s. Original 110 goals, edited 108, change −0.8 pp, paired 95% interval −3.3 to +1.7 pp. Independent validation returned 124 goals for each candidate and retained the current setup. |
+| Screens and print | Inspected the editor, stadium, heatmap, comparison, report and Arena reveal in Chrome. The Sandbox fit widths of 320, 390, 768, 1024 and 1440 CSS pixels without horizontal page overflow. The recorded Arena reveal fit 320, 390, 820 and 1440 pixels. Coaching, drill and Arena receipt PDFs each occupied one A4 page. |
+| Replay sample | At half-speed in local production Chrome, 119 SVG position updates in 2.002 s and 118 animation frames containing WebGL draws in 2.001 s. This short desktop sample does not establish performance on other GPUs. |
+| Offline rehearsal | With external requests blocked, the production rehearsal loaded the fixtures, stadium art, fonts and 3D renderer, compared, optimized and opened the recorded Arena receipt. No external requests or uncaught page errors were observed. |
+
+The stadium stands, seats, floodlights, turf grain, kit drawing and monogram are original project assets. The [stadium masthead](../frontend/public/art/stadium-night.webp) was produced with the built-in image generator. Font redistribution notices accompany the [bundled fonts](../frontend/public/fonts/).
+
+<details>
+<summary>Stadium artwork prompt</summary>
+
+Create one ultrawide panoramic editorial photograph, original generic professional football stadium at night. View from a high corner inside the upper bowl with the stadium's illuminated roof truss sweeping diagonally from the upper right to the vanishing point at centre, several banks of brilliant lime-white floodlights with fine rain and slight mist, dense detailed dark tiered stands and vivid green rectangular cut-grass pitch below. Athletic premium magazine double page photo, deep ink-black shadows, desaturated olive green and subtle cool silver highlights, believable optical texture, high contrast, no text, logos, scoreboards or identifying marks. Composition for a 5:1 shallow masthead cropped through its centre: concentrate the bright roof, pitch and atmospheric detail on the RIGHT two thirds. Left third is shadowed roof and stands. Landscape wide composition.
+
+</details>

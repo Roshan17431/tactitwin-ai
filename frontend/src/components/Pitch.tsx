@@ -8,7 +8,7 @@ import type { Analytics, Pitch as Dimensions, Point, Scenario, SourceFrame, Trac
 
 interface Drag { id: string; offset: Point; pointerId: number }
 
-export const teamColor = { A: '#92f4aa', B: '#8db5ff' }
+export const teamColor = { A: '#d0fa6a', B: '#8cbaff' }
 export const apron = 3
 
 export function markingDimensions({ length, width, goalWidth }: Dimensions) {
@@ -123,18 +123,28 @@ export function PitchSurface({ scenario, analytics, layers, opacity = .75, ghost
     onPointerCancel={() => { drag.current = null }} onLostPointerCapture={() => { drag.current = null }}
   >
     <defs>
-      <linearGradient id={`${prefix}-turf`} x2="1" y2="1" gradientUnits="objectBoundingBox">
-        <stop stopColor="#184036" /><stop offset="1" stopColor="#122820" />
-      </linearGradient>
-      <pattern id={`${prefix}-grid`} width="2" height="2" patternUnits="userSpaceOnUse">
-        <path d="M 2 0 H 0 V 2" stroke="#a5ebbb" opacity=".10" strokeWidth=".05" fill="none" />
+      <radialGradient id={`${prefix}-turf`} cx="48%" cy="35%" r="78%">
+        <stop stopColor="#457347" /><stop offset=".65" stopColor="#345e39" /><stop offset="1" stopColor="#254d33" />
+      </radialGradient>
+      <pattern id={`${prefix}-grass`} width="16" height="16" patternUnits="userSpaceOnUse">
+        <image href="/art/turf-grain.png" width="16" height="16" />
+      </pattern>
+      <pattern id={`${prefix}-net`} width=".34" height=".34" patternUnits="userSpaceOnUse">
+        <path d="M.34 0H0V.34" fill="none" stroke="#eff9e9" strokeWidth=".055" />
       </pattern>
     </defs>
-    <rect x={-apron} y={-apron} width={length + 2 * apron} height={width + 2 * apron} fill="#0f211c" />
+    <rect x={-apron} y={-apron} width={length + 2 * apron} height={width + 2 * apron} fill="#203e2d" />
     <rect width={length} height={width} fill={`url(#${prefix}-turf)`} />
-    {Array.from({ length: 5 }, (_, index) =>
-      <rect key={index} x={index * length / 5} width={length / 10} height={width} fill="#d8ffdf" opacity=".026" />)}
-    <rect width={length} height={width} fill={`url(#${prefix}-grid)`} />
+    {Array.from({ length: 7 }, (_, index) =>
+      <rect key={index} x={index * length / 7} width={length / 14} height={width} fill="#c0dfa0" opacity=".09" />)}
+    <rect className="turf-grain" width={length} height={width} fill={`url(#${prefix}-grass)`} opacity=".23" style={{ mixBlendMode: 'soft-light' }} />
+    {[-1.65, length].map(x => <rect key={x} x={x} y={(width - scenario.pitch.goalWidth) / 2}
+      width="1.65" height={scenario.pitch.goalWidth} fill={`url(#${prefix}-net)`} />)}
+    <g aria-hidden="true" fill="#b0c5af" fontFamily="monospace" fontSize=".94">
+      {Array.from({ length: Math.floor(length / 15) + 1 }, (_, i) => <g key={i} transform={`translate(${i * 15}, 0)`}>
+        <path d="M0 -1.05v.5" stroke="#b0c5af" strokeWidth=".10" /><text y="-1.48" textAnchor="middle">{i * 15}</text>
+      </g>)}
+    </g>
     <PitchOverlays analytics={analytics} scenario={scenario} layers={layers} opacity={opacity} ground />
     <PitchMarkings {...scenario.pitch} />
     <PitchOverlays analytics={analytics} scenario={scenario} layers={layers} opacity={opacity} />
@@ -150,10 +160,16 @@ export function PitchSurface({ scenario, analytics, layers, opacity = .75, ghost
         onPointerDown={editable ? event => grab(event, player.id, point) : undefined} onKeyDown={editable ? event => keyboard(event, player.id, point) : undefined}
       >
         <circle r="2.52" fill="transparent" />
-        <circle cy=".19" r="1.48" fill="#040b08" opacity=".48" />
-        {isSelected && <circle r="1.97" fill="none" stroke="#e9fff1" strokeWidth=".15" strokeDasharray=".45 .2" />}
+        <ellipse cy=".32" rx="1.62" ry="1.43" fill="#061309" opacity=".48" />
+        {isSelected && <g pointerEvents="none">
+          <circle r="2.03" fill={teamColor[player.team]} fillOpacity=".19" stroke="#f1ffe9" strokeWidth=".16" />
+          {!readOnly && !replay && <g transform="translate(0 3.35)">
+            <rect width={Math.max(4.6, player.name.length * .62 + 1.6)} height="1.9" x={-Math.max(4.6, player.name.length * .62 + 1.6) / 2} y="-1.25" rx=".38" fill="#111a18" />
+            <text textAnchor="middle" fill="#fff" fontSize="1.08" fontWeight="650">{player.name}</text>
+          </g>}
+        </g>}
         <circle className="token-body" r="1.41" fill={teamColor[player.team]} stroke={player.role === 'Keeper' ? '#f4fbff' : '#0b171b'} strokeWidth=".13" />
-        <text textAnchor="middle" dy=".39" className="token-number" aria-hidden="true">{player.number}</text>
+        <text textAnchor="middle" dy=".47" className="token-number" aria-hidden="true">{player.number}</text>
       </g>
     })}
     {ball && ballPosition && <g role={ballEditable ? 'button' : undefined} tabIndex={ballEditable ? 0 : undefined} aria-label="Ball" aria-pressed={ballEditable ? selected === 'ball' : undefined} data-testid="token-ball"

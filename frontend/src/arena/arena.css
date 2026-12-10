@@ -169,3 +169,39 @@
 .arena-practice p { font-size: .82rem; }
 .arena-practice h3, .arena-practice-body p { margin: 0 0 5px; }
 @media (max-width: 570px) { .arena-practice-body { grid-template-columns: minmax(0, 1fr); } }
+
+.arena-shell {
+  --arena-panel: var(--panel);
+  --arena-field: #182324;
+  --arena-line: var(--line);
+  --arena-dim: var(--muted);
+  --arena-text: #ecf0f3;
+}
+.arena-shell .arena-hero { margin-bottom: 15px; min-height: 168px; align-items: center; background-position: right 64%; }
+.arena-shell .arena-hero h1 { font-size: clamp(46px, 4.5vw, 68px); }
+.arena-hero-data { max-width: 170px; align-self: flex-end; }
+.arena-hero-data .arena-pill { background: #131a1bed; border-color: #606b5f; }
+.arena-round-bar { background: var(--panel); border-radius: var(--radius); }
+.arena-panel { border-radius: var(--radius); }
+.arena-panel-heading h2, .arena-result-top h3 { font: 700 22px/1.08 var(--display); letter-spacing: .01em; }
+.arena-panel-heading p { margin-top: 5px; }
+.arena-pill { background: #252b2f; border: 1px solid #3a4247; color: #d7e0dd; font: 10px/1.3 var(--mono); }
+.arena-steps li span { border-radius: 5px; border-color: #39434b; }
+.arena-pool label { background: #191f25; border-color: var(--line); }
+.arena-pool label:has(input:checked) { border-color: #667a4a; background: #242c20; }
+.arena-pitch-panel .pitch { background: #203e2d; }
+.arena-pitch-panel .arena-editable .token-body { fill: var(--blue); stroke: var(--accent); stroke-width: .29; }
+.arena-pitch-panel .arena-editable:focus-visible .token-body { stroke: white; stroke-width: .32; }
+.arena-verdict { background: linear-gradient(115deg,#263022,#192026 65%); border-radius: var(--radius); border-color: #45513c; }
+.arena-verdict h2 { font: 700 clamp(34px,4vw,58px)/1 var(--display); text-transform: uppercase; letter-spacing: -.015em; }
+.arena-verdict-side strong, .arena-result-value { font-family: var(--display); letter-spacing: -.01em; }
+.arena-mini-metrics dd { font-family: var(--mono); }
+.arena-table thead { background: #22292f; }
+.arena-table tbody tr:nth-child(even) { background: #1a2026; }
+.arena-meter { background: #30373e; }
+.arena-stress, .arena-card-note { color: #bfc8d0; }
+.arena-inspector input { background: var(--field); border-color: var(--line); }
+@media (max-width: 570px) {
+  .arena-shell .arena-hero { align-items: flex-start; gap: 8px; }
+  .arena-hero-data { align-self: flex-start; max-width: none; }
+}

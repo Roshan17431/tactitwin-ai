@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split, Swords } from 'lucide-react'
+import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, ChevronRight, Layers3, PanelLeft, Timer, Hash, Maximize, Play, RotateCcw, Route, ScanSearch, Split } from 'lucide-react'
 import { request } from './api'
 import { hasFullLineup } from './formations'
 import { useStudio } from './store'
 import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
+import { WorkspaceNav } from './components/WorkspaceNav'
 import { Inspector, Results } from './components/Inspector'
 import { AssistantPanel } from './components/AssistantPanel'
 import { BranchExplorer } from './components/BranchExplorer'
@@ -49,6 +50,7 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const load = useStudio(state => state.load)
   const draft = useStudio(state => state.draft)
+  const settings = useStudio(state => state.settings)
   const busy = useStudio(state => state.busy)
   const dirty = useStudio(state => state.dirty)
   const hasRun = useStudio(state => !!state.runs.edited)
@@ -99,29 +101,27 @@ export default function App() {
 
   return <>
     <PlaybackClock />
+    <WorkspaceNav arena={arena} ready={!!draft} results={hasComparison} />
     <header className="app-header">
       <div className="header-inner">
-        <div className="brand"><span className="brand-mark"><LocateFixed size={22} strokeWidth={2.2} /></span>
-          <span>TactiTwin<span className="brand-ai"> AI</span></span></div>
+        <div className="breadcrumb"><PanelLeft size={16} /><span>Workspace</span><ChevronRight size={13} /><strong>{arena ? 'Challenge Arena' : 'Tactical Sandbox'}</strong></div>
         <div className="header-actions"><span className="header-status"><span className={`status-dot ${draft && !error ? 'online' : ''}`} />
           {error ? 'Engine request failed' : draft ? 'Local engine ready' : loadError ? 'Engine unavailable' : 'Connecting…'}
         </span>
-          <a className="button compact arena-entry" href={arena ? '#studio' : '#arena'}>
-            <Swords size={15} /> {arena ? 'Tactical Sandbox' : 'Challenge Arena'}
-          </a>
           {!arena && <button className="button compact judge-button" aria-pressed={judge} onClick={() => setJudge(!judge)}><Maximize size={14} /> Judge mode</button>}
         </div>
       </div>
     </header>
     <main hidden={arena} id="studio" className={`workspace ${judge ? 'judge-mode' : ''}`}>
       <div className="workspace-intro">
-        <h1>Tactical Sandbox</h1>
-        <p>Edit an 11v11 defence, simulate the same attack hundreds of times, and see whether your change holds up.</p>
+        <div className="hero-copy">
+          <div className="masthead-label"><i /> Simulation workspace</div>
+          <h1>Tactical Sandbox</h1>
+          <p>Move a defender and compare goal risk across matched simulations.</p>
+          <div className="run-facts"><span><Layers3 />{settings.trials} trials</span><span><Timer />{settings.horizon} s horizon</span><span><Hash />Seed {settings.seed}</span></div>
+        </div>
       </div>
       <div className="studio-toolbar">
-        <p className="studio-next">{hasComparison ? <><a href="#comparison-title">Inspect the paired evidence</a> or search for an adjustment.</>
-          : dirty ? 'Setup edited. Compare it with the original using the same draws.'
-            : hasRun ? 'Drag a defender to test a different starting position.' : 'Drag a defender to test a change, or run the starting setup.'}</p>
         <div className="actions" role="group" aria-label="Simulation actions">
           <button className={`button ${primaryAction === 'simulate' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
           <button className={`button ${primaryAction === 'compare' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /> Compare setups</button>
@@ -129,6 +129,7 @@ export default function App() {
           {hasComparison && <button className="button" onClick={() => setReport(true)}><ClipboardList size={15} /> Coaching report</button>}
           <button className="button studio-reset" disabled={!draft} onClick={() => { setReport(false); reset() }}><RotateCcw size={15} /> Reset setup</button>
         </div>
+        {draft && <span className="source-label"><i />{draft.tracking ? 'Tracking snapshot' : 'Synthetic scenario'}</span>}
       </div>
       {busy && <div className="busy-banner" role="status"><LoaderCircle size={15} className="spinner" />{busy}
         <button className="button compact" onClick={cancel}>Cancel run</button>
@@ -148,9 +149,9 @@ export default function App() {
       </nav>}
       {draft ? <div className="dashboard">
         <section className="panel pitch-panel" aria-labelledby="pitch-title">
-          <div className="pitch-toolbar">
+          <PitchView scenario={draft} view={view} setView={setView} active={!arena} heading={<>
             <div className="pitch-heading">
-              <Route size={19} className="pitch-icon" />
+              <span className="pitch-badge"><Route size={18} /></span>
               <div><h2 id="pitch-title">Scenario</h2>
                 <label className="scenario-select"><span className="sr-only">Scenario</span>
                   <select value={draft.id} onChange={event => chooseFixture(event.target.value)}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
@@ -160,10 +161,9 @@ export default function App() {
             </div>
             <div className="pitch-toolbar-right">
               {replay && <button className="button compact" onClick={() => { edit(); setView('2D') }}>Edit setup</button>}
-              <span className={`tag ${dirty ? 'edited' : ''}`}>{dirty ? 'Edited setup' : 'Original setup'}</span>
+              <span className={`tag setup-tag ${dirty ? 'edited' : ''}`}>{dirty ? 'Edited setup' : 'Original setup'}</span>
             </div>
-          </div>
-          <PitchView scenario={draft} view={view} setView={setView} active={!arena} />
+          </>} />
           <div className="pitch-caption">
             <span className="legend"><i className="attack-dot" /> Attack · 11</span>
             <span className="legend"><i className="defence-dot" /> Defence · 11</span>
@@ -172,6 +172,9 @@ export default function App() {
           </div>
           <ReplayTracks />
           <ReplayControls />
+          <p className="studio-next">{hasComparison ? <><a href="#comparison-title">Inspect the paired evidence</a> or search for an adjustment.</>
+          : dirty ? 'Setup edited. Compare it with the original using the same draws.'
+            : hasRun ? 'Drag a defender to test a different starting position.' : 'Drag a defender to test a change, or run the starting setup.'}</p>
         </section>
         <aside className="side-column" aria-label="Setup inspector">
           <RunOverview />

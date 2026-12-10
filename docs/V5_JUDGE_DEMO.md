@@ -2,7 +2,7 @@
 
 ## Live walkthrough
 
-Open [Tactical Challenge Arena](http://127.0.0.1:4173/#arena) from the production preview, or use **Challenge Arena** in the top navigation. Start the backend and production preview using the [README](../README.md) before the session. The backend health endpoint is `/api/health`.
+Open [Tactical Challenge Arena](http://127.0.0.1:4173/#arena) from the production preview, or use **Challenge Arena** in the workspace navigation. Start the backend and production preview using the [README](../README.md) before the session. The backend health endpoint is `/api/health`.
 
 | Time | What to do and say |
 |---|---|

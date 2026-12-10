@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { ClipboardList, LocateFixed, Printer, RotateCcw, X } from 'lucide-react'
+import { ClipboardList, Printer, RotateCcw, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { request } from '../api'
 import { buildDrill } from '../drills'
@@ -33,9 +33,9 @@ export function Diagram({ drill, markers, onMove }: { drill: Drill; markers: Dri
     <defs><marker id={arrow} viewBox="0 0 5 5" refX="4.5" refY="2.5" markerWidth="4" markerHeight="4" orient="auto">
       <path d="M0 0L5 2.5 0 5Z" fill="#ffdb91" />
     </marker></defs>
-    <rect x="0" y="0" width={drill.length} height={drill.width} rx=".4" fill="#12382d" stroke="#80bda3" strokeWidth=".14" />
-    <path d={`M${drill.length / 2} 0V${drill.width}`} stroke="#80bda3" strokeWidth=".1" />
-    <circle cx={drill.length / 2} cy={drill.width / 2} r={drill.width * .12} fill="none" stroke="#80bda3" strokeWidth=".1" />
+    <rect x="0" y="0" width={drill.length} height={drill.width} rx=".4" fill="#315739" stroke="#b4cdb0" strokeWidth=".14" />
+    <path d={`M${drill.length / 2} 0V${drill.width}`} stroke="#b4cdb0" strokeWidth=".1" />
+    <circle cx={drill.length / 2} cy={drill.width / 2} r={drill.width * .12} fill="none" stroke="#b4cdb0" strokeWidth=".1" />
     <line x1={ball.x} y1={ball.y} x2={centre.x} y2={centre.y} stroke="#ffdb91" strokeWidth=".31" strokeDasharray=".65 .45" markerEnd={`url(#${arrow})`} />
     {markers.map(marker => <g key={marker.id} data-testid={onMove ? `drill-marker-${marker.id}` : undefined}
       data-x={marker.x.toFixed(2)} data-y={marker.y.toFixed(2)} transform={`translate(${marker.x} ${marker.y})`}
@@ -53,7 +53,7 @@ export function Diagram({ drill, markers, onMove }: { drill: Drill; markers: Dri
         onMove(marker.id, { x: marker.x + offset.x, y: marker.y + offset.y })
       } : undefined}>
       {marker.kind === 'cone' ? <path d="M0-.55L.55.47H-.55Z" fill="#ffbe72" stroke="#533a19" strokeWidth=".10" />
-        : <circle r={marker.kind === 'ball' ? '.42' : '.68'} fill={marker.kind === 'attack' ? '#81edb9' : marker.kind === 'defence' ? '#a2c7ff' : '#fff5db'}
+        : <circle r={marker.kind === 'ball' ? '.42' : '.68'} fill={marker.kind === 'attack' ? '#d0fa6a' : marker.kind === 'defence' ? '#8cbaff' : '#fff5db'}
           stroke="#142a24" strokeWidth=".12" />}
       {(marker.kind === 'attack' || marker.kind === 'defence') && <text textAnchor="middle" y=".22" fontSize=".62" fill="#132a24" fontWeight="800">{marker.id}</text>}
     </g>)}
@@ -70,7 +70,7 @@ function DrillPrint({ drill, markers, length, onClose }: { drill: Drill; markers
     </div>
     <article className="report-paper">
       <header className="report-header">
-        <span className="report-brand"><LocateFixed size={17} /> TactiTwin AI · Training Studio</span>
+        <span className="report-brand"><img src="/tactitwin.svg" width="19" height="19" alt="" /> TactiTwin AI · Training Studio</span>
         <h2 id="drill-report-title">{drill.name}</h2>
         <p>{drill.count} players · {drill.length} × {drill.width} m · 4 cones · 1 ball · {length}</p>
       </header>

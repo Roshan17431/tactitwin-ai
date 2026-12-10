@@ -7,39 +7,74 @@ import type { Group } from 'three'
 import { frameAt } from '../playback'
 import { useStudio } from '../store'
 import type { Frame, Pitch, Player, Scenario } from '../types'
+import { Stadium } from './Stadium'
 import { markingDimensions, teamColor } from './Pitch'
 import type { CameraPreset } from './PitchView'
 
-function marks(pitch: Pitch) {
-  const { length, width } = pitch
-  const result: number[] = []
-  const middle = width / 2
-  const { centerRadius, penaltyDepth, penaltyHalfWidth, goalAreaDepth, goalAreaHalfWidth, spot } = markingDimensions(pitch)
-  function path(points: [number, number][], y = 0.014) {
-    for (let index = 1; index < points.length; index += 1) {
-      for (const [x, z] of [points[index - 1], points[index]]) result.push(x - length / 2, y, z - middle)
-    }
+/** Bake chalk, mowing stripes and light falloff once so replay frames only move the figures. */
+function fieldTexture(length: number, width: number, goalWidth: number) {
+  const surface = document.createElement('canvas')
+  surface.width = 1536
+  surface.height = Math.round(surface.width * width / length)
+  const ctx = surface.getContext('2d')!
+  ctx.scale(surface.width / length, surface.height / width)
+  const light = ctx.createRadialGradient(length * .55, width * .45, 1, length / 2, width / 2, length * .6)
+  light.addColorStop(0, '#547e48')
+  light.addColorStop(.75, '#42733e')
+  light.addColorStop(1, '#385f37')
+  ctx.fillStyle = light
+  ctx.fillRect(0, 0, length, width)
+  ctx.fillStyle = 'rgba(210,230,176,.10)'
+  for (let i = 0; i < 14; i += 2) ctx.fillRect(i * length / 14, 0, length / 14, width)
+  const edgeShade = ctx.createLinearGradient(0, 0, 0, width)
+  edgeShade.addColorStop(0, 'rgba(8,21,25,.33)')
+  edgeShade.addColorStop(.17, 'rgba(8,21,25,0)')
+  edgeShade.addColorStop(.92, 'rgba(8,21,25,0)')
+  edgeShade.addColorStop(1, 'rgba(8,21,25,.16)')
+  ctx.fillStyle = edgeShade
+  ctx.fillRect(0, 0, length, width)
+  ctx.strokeStyle = ctx.fillStyle = '#e3ead7'
+  ctx.lineWidth = .22
+  ctx.strokeRect(.1, .1, length - .2, width - .2)
+  ctx.beginPath()
+  ctx.moveTo(length / 2, 0)
+  ctx.lineTo(length / 2, width)
+  ctx.stroke()
+  const mid = width / 2
+  const { centerRadius, penaltyDepth, penaltyHalfWidth, goalAreaDepth, goalAreaHalfWidth, spot } = markingDimensions({ length, width, goalWidth })
+  function spotMark(x: number) {
+    ctx.beginPath()
+    ctx.arc(x, mid, .21, 0, 2 * Math.PI)
+    ctx.fill()
   }
-  path([[0, 0], [length, 0], [length, width], [0, width], [0, 0]])
-  path([[length / 2, 0], [length / 2, width]])
-  path(Array.from({ length: 49 }, (_, index) => {
-    const theta = index * Math.PI / 24
-    return [length / 2 + Math.cos(theta) * centerRadius, middle + Math.sin(theta) * centerRadius]
-  }))
+  ctx.beginPath()
+  ctx.arc(length / 2, mid, centerRadius, 0, 2 * Math.PI)
+  ctx.stroke()
+  spotMark(length / 2)
   for (const right of [false, true]) {
-    const lineX = (x: number) => right ? length - x : x
-    path([[lineX(0), middle - penaltyHalfWidth], [lineX(penaltyDepth), middle - penaltyHalfWidth],
-      [lineX(penaltyDepth), middle + penaltyHalfWidth], [lineX(0), middle + penaltyHalfWidth]])
-    path([[lineX(0), middle - goalAreaHalfWidth], [lineX(goalAreaDepth), middle - goalAreaHalfWidth],
-      [lineX(goalAreaDepth), middle + goalAreaHalfWidth], [lineX(0), middle + goalAreaHalfWidth]])
-    const arcEnd = Math.acos(Math.min(1, (penaltyDepth - spot) / centerRadius))
-    path(Array.from({ length: 17 }, (_, index) => {
-      const angle = arcEnd * (index / 8 - 1)
-      return [lineX(spot + centerRadius * Math.cos(angle)), middle + centerRadius * Math.sin(angle)]
-    }))
-    path([[lineX(spot), middle - .18], [lineX(spot), middle + .18]])
+    ctx.save()
+    if (right) {
+      ctx.translate(length, 0)
+      ctx.scale(-1, 1)
+    }
+    ctx.strokeRect(0, mid - penaltyHalfWidth, penaltyDepth, 2 * penaltyHalfWidth)
+    ctx.strokeRect(0, mid - goalAreaHalfWidth, goalAreaDepth, 2 * goalAreaHalfWidth)
+    const angle = Math.acos(Math.min(1, (penaltyDepth - spot) / centerRadius))
+    ctx.beginPath()
+    ctx.arc(spot, mid, centerRadius, -angle, angle)
+    ctx.stroke()
+    for (const y of [0, width]) {
+      ctx.beginPath()
+      ctx.arc(0, y, .8, y === 0 ? 0 : -Math.PI / 2, y === 0 ? Math.PI / 2 : 0)
+      ctx.stroke()
+    }
+    spotMark(spot)
+    ctx.restore()
   }
-  return new Float32Array(result)
+  const texture = new CanvasTexture(surface)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
 }
 
 function Goal({ x, direction, width }: { x: number; direction: 1 | -1; width: number }) {
@@ -73,17 +108,13 @@ function Goal({ x, direction, width }: { x: number; direction: 1 | -1; width: nu
 
 function Field({ pitch }: { pitch: Pitch }) {
   const { length, width, goalWidth } = pitch
-  const geometry = useMemo(() => marks(pitch), [pitch])
+  const turf = useMemo(() => fieldTexture(length, width, goalWidth), [length, width, goalWidth])
+  useEffect(() => () => turf.dispose(), [turf])
   return <group>
-    <mesh position={[0, -.30, 0]}><boxGeometry args={[length + 6, .53, width + 6]} /><meshStandardMaterial color="#1b3c30" /></mesh>
-    {Array.from({ length: 10 }, (_, index) => <mesh key={index} position={[length * ((index + .5) / 10 - .5), 0, 0]}
-      rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[length / 10, width]} /><meshStandardMaterial color={index % 2 ? '#225041' : '#26594a'} />
-    </mesh>)}
-    <lineSegments>
-      <bufferGeometry><bufferAttribute attach="attributes-position" args={[geometry, 3]} /></bufferGeometry>
-      <lineBasicMaterial color="#a7ccb6" />
-    </lineSegments>
+    <mesh position={[0, -.30, 0]}><boxGeometry args={[length + 7, .53, width + 7]} /><meshStandardMaterial color="#294d31" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[length, width]} /><meshStandardMaterial map={turf} roughness={1} />
+    </mesh>
     <Goal x={-length / 2} direction={-1} width={goalWidth} />
     <Goal x={length / 2} direction={1} width={goalWidth} />
   </group>
@@ -125,6 +156,7 @@ function Figure({ player, selected, numbered }: { player: Player; selected: bool
       <ringGeometry args={[.69, .77, 26]} /><meshBasicMaterial color="#eaffbc" />
     </mesh>}
     <mesh position={[0, 1.16, 0]}><capsuleGeometry args={[.34, .48, 4, 9]} /><meshStandardMaterial color={color} /></mesh>
+    <mesh position={[0, .8, 0]}><capsuleGeometry args={[.30, .08, 3, 8]} /><meshStandardMaterial color="#20303b" /></mesh>
     {numbered && <ShirtNumber player={player} />}
     <mesh position={[0, 1.91, .07]}><sphereGeometry args={[.25, 12, 8]} /><meshStandardMaterial color="#dfba96" /></mesh>
     {[-1, 1].map(side => <group key={side}>
@@ -132,7 +164,7 @@ function Figure({ player, selected, numbered }: { player: Player; selected: bool
         <capsuleGeometry args={[.11, .32, 3, 6]} /><meshStandardMaterial color={color} />
       </mesh>
       <mesh position={[side * .16, .45, 0]}>
-        <capsuleGeometry args={[.115, .45, 3, 6]} /><meshStandardMaterial color="#233036" />
+        <capsuleGeometry args={[.115, .45, 3, 6]} /><meshStandardMaterial color={color} />
       </mesh>
       <mesh position={[side * .16, .105, .10]}>
         <boxGeometry args={[.22, .16, .35]} /><meshStandardMaterial color="#e8f2ec" />
@@ -227,7 +259,9 @@ export default function ThreeReplay({ scenario, preset, onError, source }: {
 }) {
   return <div className="three-stage" data-testid="three-stage" aria-label="3D tactical replay">
     <Canvas dpr={[1, 1.5]} camera={{ fov: 45, near: .1, far: 350 }} frameloop="demand" gl={{ antialias: true }}>
-      <color attach="background" args={['#0d1b17']} />
+      <color attach="background" args={['#111b23']} />
+      <fog attach="fog" args={['#17242c', 150, 350]} />
+      <Stadium pitch={scenario.pitch} />
       <hemisphereLight args={['#e7f6ed', '#607566', 2.1]} />
       <directionalLight position={[-22, 25, 14]} color="#f7ffe8" intensity={2.15} />
       <Field pitch={scenario.pitch} />

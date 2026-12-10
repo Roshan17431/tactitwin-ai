@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { LocateFixed, Printer, X } from 'lucide-react'
+import { Printer, X } from 'lucide-react'
 import { buildCoach } from '../coach'
 import { metricRows, points, rate } from '../format'
 import { profileFields } from '../profiles'
@@ -50,7 +50,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
     </div>
     <article className="report-paper">
       <header className="report-header">
-        <span className="report-brand"><LocateFixed size={17} /> TactiTwin AI</span>
+        <span className="report-brand"><img src="/tactitwin.svg" width="19" height="19" alt="" /> TactiTwin AI</span>
         <h2 id="report-title">Coaching report</h2>
         <p>{draft.name} · {draft.pitch.length} × {draft.pitch.width} m · {policyNames[model.policy]}</p>
       </header>

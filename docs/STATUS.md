@@ -51,3 +51,9 @@ At a 1280 × 800 Chrome viewport, the first 2.717 s of the baseline replay showe
 - Phase 6 exited about 32 minutes after start, including a clean-source launch, loopback-only regression and a repeated demo rehearsal.
 - Results are sensitive to the synthetic setup and seed. The engine uses ground-plane ball flight, approximate goalkeeping and no full-match rules. The recorded 3D check used Chrome on this Mac.
 - Deferred scope includes real tracking import, first-person camera, calibrated xT and drill generation. Comparison requests recompute on demand rather than reading from a cross-request cache.
+
+## Post-release interface verification · December 11, 2026
+
+- [x] Completed the visual redesign and checked the Sandbox, Arena, 2D/3D replay, responsive layouts and three printable reports. The local implementation and browser verification window ran approximately 13 minutes from preview startup at 02:39 IST.
+- [x] Reproduced the recorded 110/256 to 108/256 comparison and retained optimizer decision. The bundled Arena receipt passed independent verification.
+- [x] Passed 68 backend tests, 25 frontend tests, TypeScript, production build and all 33 browser scenarios in both development and production. The build retains the existing lazy WebGL chunk-size advisory. Browser measurements cover local Chrome on this Mac. [Capture, timings and rehearsal evidence](SUBMISSION.md#december-11-visual-redesign)

@@ -6,9 +6,9 @@ TactiTwin is an offline **11v11 football tactics simulator**. Move a defender, c
 
 [Quick start](#quick-start) · [60-second walkthrough](#try-it-in-60-seconds) · [Architecture](#how-it-works) · [Verification](#verification-and-performance)
 
-![Tactical Sandbox showing a full 11v11 pitch with the edited defender selected, the threat overlay and simulation controls](docs/images/sandbox-edit.webp)
+![Tactical Sandbox with the 11v11 pitch, selected centre back, simulation actions and workspace navigation](docs/images/sandbox-workspace.webp)
 
-*Defensive Channel is the bundled synthetic scenario. The threat overlay describes field geometry and passing access on a 0–1 scale.*
+*Defensive Channel is the bundled synthetic scenario. The selected player card shows the defender’s starting coordinates.*
 
 ## Try it in 60 seconds
 
@@ -22,7 +22,7 @@ TactiTwin is an offline **11v11 football tactics simulator**. Move a defender, c
 
 ### Challenge Arena
 
-Choose **Challenge Arena** in the header, then **Lock attack bank**. Move up to two outfield defenders, at most 3 m each. Lock your entry and choose **Evaluate and reveal** when both submissions are ready. The original, human and simulator defences face the same 256 paired trials per style. The simulator searches a separate design bank. The results show the computed verdict and expose the locked draws for audit.
+Choose **Challenge Arena** in the workspace navigation, then **Lock attack bank**. Move up to two outfield defenders, at most 3 m each. Lock your entry and choose **Evaluate and reveal** when both submissions are ready. The original, human and simulator defences face the same 256 paired trials per style. The simulator searches a separate design bank. The results show the computed verdict and expose the locked draws for audit.
 
 ![Live Arena reveal with unchanged, human and simulator goal rates, a paired interval and the three-style policy scorecard](docs/images/arena-reveal.webp)
 

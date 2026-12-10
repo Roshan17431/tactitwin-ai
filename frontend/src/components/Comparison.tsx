@@ -40,6 +40,8 @@ export function ComparisonResults() {
     : change.interval[0] === 0 && change.interval[1] === 0 ? 'No paired goal difference'
       : change.interval[0] <= 0 && change.interval[1] >= 0 ? 'Difference is inconclusive'
         : change.goalRate < 0 ? 'Edited setup conceded fewer goals' : 'Edited setup conceded more goals'
+  const extent = Math.max(.01, ...change.interval.map(Math.abs), Math.abs(change.goalRate))
+  const axisPosition = (value: number) => `${50 + 45 * value / extent}%`
   const direction = change.goalRate < 0 ? <ArrowDownRight size={18} /> : change.goalRate > 0 ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />
   return <section className="panel results comparison-results" aria-labelledby="comparison-title">
     <div className="panel-title">
@@ -49,9 +51,11 @@ export function ComparisonResults() {
     <div className="comparison-reading">
       <div className="comparison-heading"><h3>Simulated opponent goal rate</h3><span>{optimization ? 'Independent validation' : 'Common test draws'}</span></div>
       <div className="comparison-metrics">
-        <div><span>{optimization ? 'Current setup' : 'Original setup'}</span><strong>{rate(reference.goalRate)}</strong><small>{reference.outcomes.goal} / {model.trials} goals</small></div>
-        <div><span>{optimization ? 'Search leader' : 'Edited setup'}</span><strong>{rate(candidate.goalRate)}</strong><small>{candidate.outcomes.goal} / {model.trials} goals</small></div>
-        <div><span>Goal-rate difference</span><strong className="delta-value">{direction}{points(change.goalRate)}</strong><small>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</small></div>
+        <div><span>{optimization ? 'Current setup' : 'Original setup'}</span><strong>{rate(reference.goalRate)}</strong><div className="metric-meter" aria-hidden="true"><i style={{ width: rate(reference.goalRate) }} /></div><small>{reference.outcomes.goal} / {model.trials} goals</small></div>
+        <div><span>{optimization ? 'Search leader' : 'Edited setup'}</span><strong>{rate(candidate.goalRate)}</strong><div className="metric-meter edited" aria-hidden="true"><i style={{ width: rate(candidate.goalRate) }} /></div><small>{candidate.outcomes.goal} / {model.trials} goals</small></div>
+        <div><span>Goal-rate difference</span><strong className="delta-value">{direction}{points(change.goalRate)}</strong>
+          <div className="interval-axis" aria-hidden="true"><i style={{ left: axisPosition(change.interval[0]), right: axisPosition(-change.interval[1]) }} /><b style={{ left: axisPosition(change.goalRate) }} /></div>
+          <small>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</small></div>
       </div>
       <div className="comparison-verdict"><strong>{verdict}</strong>
         <p>{optimization ? unchanged ? 'The unchanged setup ranked first in search.' : optimization.accepted

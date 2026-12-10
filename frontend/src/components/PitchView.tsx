@@ -66,7 +66,7 @@ function useAnalytics(sources: SnapshotSource[]) {
   return layer?.sources === sources ? layer : undefined
 }
 
-export function PitchView({ scenario, view, setView, active }: { scenario: Scenario; view: View; setView: (view: View) => void; active: boolean }) {
+export function PitchView({ scenario, view, setView, active, heading }: { heading: ReactNode; scenario: Scenario; view: View; setView: (view: View) => void; active: boolean }) {
   const [preset, setPreset] = useState<CameraPreset>('Isometric')
   const [failure, setFailure] = useState(false)
   const [layers, setLayers] = useState<OverlayLayers>({ control: false, lanes: false, gaps: false, shot: false, threat: false })
@@ -116,7 +116,8 @@ export function PitchView({ scenario, view, setView, active }: { scenario: Scena
   }
 
   return <>
-    <div className="viewport-bar">
+    <div className="pitch-toolbar">
+      {heading}
       <div className="segmented" role="group" aria-label="Pitch renderer">
         <button aria-label="2D view" aria-pressed={view === '2D'} onClick={() => setView('2D')}><Layers2 size={13} /> 2D</button>
         <button aria-label="3D view" aria-pressed={view === '3D'} onClick={() => {
@@ -129,6 +130,8 @@ export function PitchView({ scenario, view, setView, active }: { scenario: Scena
           setView('3D')
         }}><Box size={13} /> 3D</button>
       </div>
+    </div>
+    <div className="viewport-bar">
       {view === '2D' && comparisonAvailable && <div className="segmented">
         <button aria-pressed={dual} onClick={() => {
           setSplit(!dual)
@@ -138,13 +141,6 @@ export function PitchView({ scenario, view, setView, active }: { scenario: Scena
       {view === '3D' && <div className="segmented" role="group" aria-label="Camera presets">
         {(['Isometric', 'Overhead', 'Broadcast'] as const).map(camera => <button type="button" key={camera}
           aria-label={`${camera} camera`} aria-pressed={preset === camera} onClick={() => setPreset(camera)}>{camera}</button>)}
-      </div>}
-      {view === '2D' && <div className="segmented overlay-controls" role="group" aria-label="Tactical overlays">
-        {layerButtons.map(({ key, title, icon: Icon }) => <button key={key} aria-pressed={layers[key]}
-          onClick={() => toggleLayer(key)}><Icon size={13} /> {title}</button>)}
-        {!dual && <button aria-pressed={comparisonAvailable && ghosts} disabled={!comparisonAvailable} onClick={() => setGhosts(!ghosts)}>
-          <Route size={13} /> Ghost paths
-        </button>}
       </div>}
       {failure && <span className="hint" role="status">{webglMessage}</span>}
     </div>
@@ -164,14 +160,22 @@ export function PitchView({ scenario, view, setView, active }: { scenario: Scena
         })}
       </div> : <Pitch scenario={visibleSetup} analytics={analysis?.data?.[0]} layers={layers} opacity={opacity} ghosts={ghosts && comparisonAvailable} />}
     </div>
+      {view === '2D' && <div className="segmented overlay-controls" role="group" aria-label="Tactical overlays">
+        <span className="layer-label"><Layers2 size={14} /> Pitch layers</span>
+        {layerButtons.map(({ key, title, icon: Icon }) => <button key={key} aria-pressed={layers[key]}
+          onClick={() => toggleLayer(key)}><Icon size={13} /> {title}</button>)}
+        {!dual && <button aria-pressed={comparisonAvailable && ghosts} disabled={!comparisonAvailable} onClick={() => setGhosts(!ghosts)}>
+          <Route size={13} /> Ghost paths
+        </button>}
+      </div>}
     {view === '2D' && (requested || (!dual && ghosts && comparisonAvailable)) && <div className="overlay-legend">
       {requested && <span>{time === null ? 'Pause to inspect overlays' : replay ? 'Replay frame' : 'Setup'} · Heuristic</span>}
       {requested && time !== null && analysis?.error && <span role="status">{analysis.error}</span>}
       {requested && time !== null && !analysis && <span role="status">Computing overlays…</span>}
       {requested && <label className="overlay-opacity">Opacity <input type="range" aria-label="Overlay opacity" min="0.15" max="1" step="0.05"
         value={opacity} onChange={event => setOpacity(event.currentTarget.valueAsNumber)} /></label>}
-      {requested && layers.control && <span>Pitch control <b className="coverage-swatch" /> Attack ↔ Neutral ↔ Defence</span>}
-      {requested && layers.threat && <span>Threat proxy <b className="threat-swatch" /> 0 low ↔ 1 high · Geometry × control × pass access</span>}
+      {requested && layers.control && <span>Pitch control · Smoothed grid <b className="coverage-swatch" /> Attack ↔ Neutral ↔ Defence</span>}
+      {requested && layers.threat && <span>Threat proxy · Smoothed grid <b className="threat-swatch" /> 0 low ↔ 1 high · Geometry × control × pass access</span>}
       {requested && layers.lanes && <span>Pass risk <b className="risk-swatch" /> Lower ↔ Higher · Dots mark interception points</span>}
       {requested && layers.gaps && <span>Amber · Attacker-controlled space near goal (m²)</span>}
       {requested && layers.shot && analysis?.data?.map((data, index) => data.shot && <span key={index}>

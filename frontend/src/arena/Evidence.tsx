@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowDownToLine, ClipboardList, Printer, ShieldCheck, X } from 'lucide-react'
+import { ArrowDownToLine, Printer, ShieldCheck, X } from 'lucide-react'
 import { points, rate } from '../format'
 import { entries, entryLabels, styleLabels } from './contract'
 import type { Entry, Receipt } from './contract'
@@ -146,7 +146,7 @@ export function PrintReceipt({ receipt, recorded, verified, close }: {
     </div>
     <article className="report-paper">
       <header className="report-header">
-        <div className="report-brand"><ClipboardList size={17} /> TactiTwin AI · Tactical Challenge Arena</div>
+        <div className="report-brand"><img src="/tactitwin.svg" width="19" height="19" alt="" /> TactiTwin AI · Tactical Challenge Arena</div>
         <h2 id="arena-print-title">Arena benchmark receipt</h2>
         <p>{manifest.id} · {manifest.protocol} · {recorded ? 'Recorded previous round' : 'Live round'}</p>
       </header>

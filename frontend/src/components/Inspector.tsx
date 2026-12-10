@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { CircleHelp, Crosshair, Gauge, Move, Settings2 } from 'lucide-react'
 import { rate } from '../format'
 import { formationNames } from '../formations'
+import { PlayerKit } from './PlayerKit'
 import { NumberField } from './NumberField'
 import { ProfileEditor } from './ProfileEditor'
 import { useStudio } from '../store'
@@ -28,6 +29,14 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
   return <div className="inspector">
     <section className="panel inspector-panel" aria-labelledby="selection-title">
       <div className="panel-title"><h2 id="selection-title"><Crosshair size={16} /> Selection</h2></div>
+      <div className={`entity entity-${player?.team ?? 'ball'}`}>
+        <div className="entity-copy">
+          <span className="team-label"><i />{player ? player.team === 'A' ? 'Attack' : 'Defence' : 'Ball position'}</span>
+          <strong>{player?.name ?? 'Ball'}</strong>
+          <span>{player ? player.role : possession ? `Held by ${possession.name}` : 'Loose ball'}</span>
+        </div>
+        <PlayerKit player={player} />
+      </div>
       <label className="sr-only" htmlFor={selectId}>Select player or ball</label>
       <select className="entity-select" id={selectId} value={selected} onChange={event => select(event.target.value)}>
         <optgroup label="Attack">{scenario.players.filter(person => person.team === 'A').map(person =>
@@ -36,11 +45,6 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
           <option key={person.id} value={person.id}>{person.number} · {person.name}</option>)}</optgroup>
         <option value="ball">Ball</option>
       </select>
-      <div className="entity">
-        <span className={`jersey team-${player?.team ?? 'ball'}`}>{player?.number ?? '●'}</span>
-        <div><strong>{player?.name ?? 'Ball'}</strong><span>{player ? player.role : possession ? `Held by ${possession.name}` : 'Loose ball'}</span></div>
-        {player && <span className="tag">{player.team === 'A' ? 'Attack' : 'Defence'}</span>}
-      </div>
       <div className="input-row coordinates">
         <NumberField label="X (m)" value={entity.x} low={0} high={scenario.pitch.length} step={0.1} update={x => move(selected, { x, y: entity.y })} />
         <NumberField label="Y (m)" value={entity.y} low={0} high={scenario.pitch.width} step={0.1} update={y => move(selected, { x: entity.x, y })} />
@@ -95,12 +99,16 @@ export function Results() {
     </div>
     <div className="metric-grid">
       <div><span>Opponent goal risk</span><strong className="accent" data-testid="goal-rate">{rate(metrics?.goalRate)}</strong>
+        {metrics && <div className="metric-meter" aria-hidden="true"><i style={{ width: rate(metrics.goalRate) }} /></div>}
         <small>{metrics && run ? `${metrics.outcomes.goal} / ${run.model.trials} goals · 95% interval ${rate(metrics.goalInterval[0])}–${rate(metrics.goalInterval[1])}` : 'Simulated estimate'}</small></div>
       <div><span>Turnover rate</span><strong>{rate(metrics?.turnoverRate)}</strong>
+        {metrics && <div className="metric-meter" aria-hidden="true"><i style={{ width: rate(metrics.turnoverRate) }} /></div>}
         <small>{metrics ? `${metrics.outcomes.turnover} turnovers` : 'Loss of possession'}</small></div>
       <div><span>Pass completion</span><strong>{rate(metrics?.passCompletion)}</strong>
+        {metrics?.passCompletion != null && <div className="metric-meter" aria-hidden="true"><i style={{ width: rate(metrics.passCompletion) }} /></div>}
         <small>{metrics ? `${metrics.completedPasses} / ${metrics.passAttempts} passes` : 'Across all trials'}</small></div>
       <div><span>Shot-quality proxy</span><strong>{metrics?.shotQuality?.toFixed(2) ?? '—'}</strong>
+        {metrics?.shotQuality != null && <div className="metric-meter" aria-hidden="true"><i style={{ width: rate(metrics.shotQuality) }} /></div>}
         <small>{metrics ? `${metrics.shots} shots · 0–1 scale` : 'Uncalibrated · 0–1'}</small></div>
     </div>
     <details className="model-details">

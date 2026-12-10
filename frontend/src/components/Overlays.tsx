@@ -13,6 +13,7 @@ export interface OverlayLayers { control: boolean; lanes: boolean; gaps: boolean
 export const PitchOverlays = memo(function PitchOverlays({ analytics, scenario, layers, opacity, ground }: {
   analytics?: Analytics; scenario: Scenario; layers?: OverlayLayers; opacity: number; ground?: boolean
 }) {
+  const overlayId = useId()
   if (!analytics || !layers) return null
   const pitch = scenario.pitch
   const cellWidth = pitch.length / analytics.columns
@@ -24,16 +25,24 @@ export const PitchOverlays = memo(function PitchOverlays({ analytics, scenario, 
   const name = (id: string) => scenario.players.find(player => player.id === id)?.name ?? id
   const threat = analytics.threat
   if (ground) return <>
+    {(layers.control || layers.threat) && <defs>
+      <filter id={overlayId+'-blend'} x="0" y="0" width={pitch.length} height={pitch.width}
+        filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+        <feGaussianBlur stdDeviation={Math.min(cellWidth, cellHeight) * .32} edgeMode="duplicate" />
+      </filter>
+    </defs>}
     {layers.threat && threat?.scores && <g data-testid="threat-cells" aria-label="Uncalibrated spatial threat proxy" pointerEvents="none">
-      {threat.scores.map((value, index) => <rect key={index} {...cell(index)}
-        fill="#ff7469" opacity={opacity * .82 * Math.sqrt(value)} />)}
+      <g filter={`url(#${overlayId}-blend)`}>
+        {threat.scores.map((value, index) => <rect key={index} {...cell(index)}
+          fill={`hsl(${48 - 55 * Math.sqrt(value)} 97% 60%)`} opacity={opacity * Math.sqrt(value)} />)}
+      </g>
       {threat.regions.map(region => <circle key={region.cells[0]} cx={region.center.x} cy={region.center.y}
         r=".76" fill="#ffd98a"><title>{Math.round(region.area)} m² at score ≥0.50</title></circle>)}
     </g>}
-    {layers.control && <g data-testid="control-cells" aria-label="Heuristic pitch control" pointerEvents="none">
+    {layers.control && <g data-testid="control-cells" aria-label="Heuristic pitch control" pointerEvents="none" filter={`url(#${overlayId}-blend)`}>
       {analytics.attackControl.map((value, index) => <rect key={index} {...cell(index)}
-        fill={Math.abs(value - .5) < .08 ? '#e5dfad' : value > .5 ? '#91f8ae' : '#729eff'}
-        opacity={opacity * (.075 + Math.abs(value - .5) * .66)} />)}
+        fill={value > .5 ? '#cef76e' : '#78afff'}
+        opacity={opacity * (.035 + Math.abs(value - .5) * 1.1)} />)}
     </g>}
     {layers.gaps && <g data-testid="defensive-gaps" aria-label="Attacker-controlled space near goal">
       {analytics.gaps.map((gap, index) => <g key={index}>

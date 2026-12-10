@@ -126,6 +126,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
   return <main className="arena-shell">
     <div className="arena-hero">
       <div>
+        <div className="masthead-label"><i /> Sealed attack bank</div>
         <h1>Tactical Challenge <em>Arena</em></h1>
         <p>Test your defence against the simulator and the original setup. All three face the same sealed test draws.</p>
       </div>
