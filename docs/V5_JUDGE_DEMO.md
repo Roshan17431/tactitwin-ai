@@ -1,17 +1,19 @@
-# Two-minute judge demo — Tactical Challenge Arena
+# Explore the Tactical Challenge Arena
 
-## Live walkthrough
+[Watch the captioned recording](media/tactitwin-demo.mp4) or follow the steps below in the local app.
+
+## Self-guided walkthrough
 
 Open [Tactical Challenge Arena](http://127.0.0.1:4173/#arena) from the production preview, or use **Challenge Arena** in the workspace navigation. Start the backend and production preview using the [README](../README.md) before the session. The backend health endpoint is `/api/health`.
 
 | Time | What to do and say |
 |---|---|
-| 0–15 s | Ask the judge to improve an 11v11 defence. Keep the default **Three styles** and click **Lock attack bank**. Point to the SHA-256 fingerprint that seals the test draws. |
-| 15–35 s | Invite the judge to drag a highlighted defender. For a quick presenter move, select B4 and set X to 86.5 and Y to 25.0. The limit is two outfield defenders and 3 m each. Toggle **Threat & pass risk** to show the starting geometry, then click **Lock my defence**. |
-| 35–55 s | The simulator designs on its separate bank. When both submissions are locked, click **Evaluate and reveal**. Explain that the three setups face the same attackers, 256 trials per style and identical previously unseen draws from the known attack styles. |
-| 55–75 s | Point to worst-case goal risk and the paired interval. Read the actual verdict and show the most dangerous tested style. If the result is inconclusive, explain that the sample did not establish a winner. |
+| 0–15 s | Try improving the starting 11v11 defence. Keep the default **Three styles** and click **Lock attack bank**. Find the SHA-256 fingerprint that seals the test draws. |
+| 15–35 s | Drag a highlighted defender. To reproduce the recorded move, select B4 and set X to 86.5 and Y to 25.0. The limit is two outfield defenders and 3 m each. Toggle **Threat & pass risk** to show the starting geometry, then click **Lock my defence**. |
+| 35–55 s | The simulator designs on its separate bank. When both submissions are locked, click **Evaluate and reveal**. The three setups face the same attackers, 256 trials per style and identical previously unseen draws from the known attack styles. |
+| 55–75 s | Check worst-case goal risk and the paired interval. Read the actual verdict and show the most dangerous tested style. An inconclusive result means this sample did not establish a winner. |
 | 75–95 s | Select **Direct counterattack** in the replay, press play and pause, and switch between 2D and 3D. The clock and seed stay the same. Swap in **Unchanged** to inspect the third entry. This is trial 1 of the selected style. |
-| 95–120 s | Open **Practice your defence** if the setup supports a drill. Show **Download JSON receipt**, **Print receipt** and **Attack-bank lock verified**. Close with the chosen placement and what the tested evidence says about it. |
+| 95–120 s | Open **Practice your defence** if the setup supports a drill. Show **Download JSON receipt**, **Print receipt** and **Attack-bank lock verified**. Use the receipt to reproduce the result. |
 
 ## Fallback and preflight
 

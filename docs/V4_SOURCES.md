@@ -1,6 +1,6 @@
 # Technical and data reference guide
 
-- OpenCV homography tutorial: https://docs.opencv.org/4.x/d7/dff/tutorial_feature_homography.html — planar point transformation. Verify exact installed Python APIs before implementation. Ground-plane mapping is appropriate to player footpoints, not arbitrary airborne ball positions. Use independent ground landmarks for error checking, not only the four fitting points.
+- OpenCV homography tutorial: https://github.com/opencv/opencv/blob/4.x/doc/tutorials/features2d/feature_homography/feature_homography.markdown — planar point transformation. Verify exact installed Python APIs before implementation. Ground-plane mapping is appropriate to player footpoints, not arbitrary airborne ball positions. Use independent ground landmarks for error checking, not only the four fitting points.
 - Metrica Sports sample tracking and event data: https://github.com/metrica-sports/sample-data — reuse V3 adapter and local source manifest. Verify allowed local processing, demonstration and derivation; no redistribution assumed. Additional episodes/matches require verified permissions and consistent coordinate normalization.
 - Optional detector runtime: select an available small CPU-friendly local detector only after checking actual model-weight and code licenses, supported arm64/macOS runtime, download size and checksums. Do not assume a repository code license automatically covers weights or its training dataset. Use optional extras/pinned versions; existing app runs without them.
 

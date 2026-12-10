@@ -57,3 +57,8 @@ At a 1280 × 800 Chrome viewport, the first 2.717 s of the baseline replay showe
 - [x] Completed the visual redesign and checked the Sandbox, Arena, 2D/3D replay, responsive layouts and three printable reports. The local implementation and browser verification window ran approximately 13 minutes from preview startup at 02:39 IST.
 - [x] Reproduced the recorded 110/256 to 108/256 comparison and retained optimizer decision. The bundled Arena receipt passed independent verification.
 - [x] Passed 68 backend tests, 25 frontend tests, TypeScript, production build and all 33 browser scenarios in both development and production. The build retains the existing lazy WebGL chunk-size advisory. Browser measurements cover local Chrome on this Mac. [Capture, timings and rehearsal evidence](SUBMISSION.md#december-11-visual-redesign)
+
+## Repository-only submission · December 11, 2026
+
+- [x] Captured a silent 76-second demonstration, six application screenshots and the independently verified live Arena receipt.
+- [x] Rehearsed a fresh Git checkout, installed locked dependencies, ran unit and browser suites and repeated the production benchmark. Local verification and recording took approximately 11 minutes after initial checkout. [Submission evidence](SUBMISSION.md#repository-submission-gate)

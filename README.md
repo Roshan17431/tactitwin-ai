@@ -1,38 +1,46 @@
-# TactiTwin AI
+# TactiTwin AI · Football tactical intelligence
 
-**Test a defensive change against the same attack before you commit to it.**
+**Would moving one centre back actually help?** A replay shows what happened once. TactiTwin lets a coach move a defender, face the same simulated 11v11 attacks again and see how often the outcome changes. It runs on a laptop, with a synthetic fixture and one local simulation engine.
 
-TactiTwin is an offline **11v11 football tactics simulator**. Move a defender, compare the original and edited setups across matched trials, and inspect the numbers and replay behind the result.
+[**Watch the captioned demo · 76 seconds**](docs/media/tactitwin-demo.mp4) · [Install locally](#run-it-locally) · [Verification record](docs/SUBMISSION.md#repository-submission-gate)
 
-[Quick start](#quick-start) · [60-second walkthrough](#try-it-in-60-seconds) · [Architecture](#how-it-works) · [Verification](#verification-and-performance)
+[![Tactical Sandbox with a full 11v11 pitch, S. Morgan selected, the trial budget and the three simulation actions](docs/media/sandbox.webp)](docs/media/tactitwin-demo.mp4)
 
-![Tactical Sandbox with the 11v11 pitch, selected centre back, simulation actions and workspace navigation](docs/images/sandbox-workspace.webp)
+The video follows a real edit, paired comparison, independent optimization and live Challenge Arena reveal. Captions carry the full explanation. If GitHub offers a download on the video page, open the MP4 locally. The evidence below can also be read directly on this page.
 
-*Defensive Channel is the bundled synthetic scenario. The selected player card shows the defender’s starting coordinates.*
+## One defensive decision
 
-## Try it in 60 seconds
+In the bundled **Defensive Channel** scenario, centre back **4 · S. Morgan** starts at **(88, 23) m**. Move him two metres back along X and three metres across Y, to **(86, 26) m**. Everything else in the two starting setups is identical. Does the opponent score less often?
 
-1. **Edit a defender.** In the Tactical Sandbox, select **4 · S. Morgan** and drag the marker. To reproduce the comparison below, set **X = 86 m** and **Y = 26 m** in Selection. Press Enter after each value.
-2. **Compare setups.** Keep seed **1107**, **256 trials**, a **10 s** horizon, **Balanced** defence and **Standard attack**. Select **Compare setups** and open **Inspect the paired evidence**. Read the actual goal counts, change in percentage points and paired 95% interval.
-3. **Replay and optimize.** Use **Side by side** to inspect one matched trial. **Optimize defence** searches feasible moves and checks the leader on a fresh bank. A candidate can be rejected and the current setup kept.
+| Experiment | Original or current | Edit or search leader | Interpretation |
+|---|---:|---:|---|
+| Same 256 attacks · seed 1107 | 110 goals (43.0%) | 108 goals (42.2%) | Two goals avoided. Change **−0.8 percentage points**, paired 95% interval **−3.3 to +1.7**. The direction remains uncertain. |
+| Fresh validation · seed 3177836818 | 124 goals (48.4%) | 124 goals (48.4%) | The search leader offered no measured improvement on the validation bank. The optimizer retained the tested setup. |
 
-![Original and edited 11v11 replays side by side with the goal counts and paired uncertainty below](docs/images/sandbox-comparison.webp)
+![Application comparison showing the computed verdict, the signed paired interval and how the trials ended](docs/media/comparison.webp)
 
-**Verified example.** The original conceded 110/256 and the edited setup conceded 108/256. The change was −0.8 percentage points, with a paired 95% interval from −3.3 to +1.7 points. The result was inconclusive. Independent optimization also kept the tested setup. [See the optimizer evidence](docs/images/sandbox-optimization.webp)
+**Reproduce it.** Open Tactical Sandbox, enter the two coordinates in Selection and press Enter after each. Keep Balanced defence, Standard attack, 256 trials and a 10-second horizon. Select **Compare setups**, then **Inspect the paired evidence**. Select **Optimize defence** for the second row. A fresh validation seed changes the set of attacks, so compare numbers *within* each row. [Open the coaching report capture](docs/media/coaching-report.webp)
 
-### Challenge Arena
+## Read the pitch, then challenge the conclusion
 
-Choose **Challenge Arena** in the workspace navigation, then **Lock attack bank**. Move up to two outfield defenders, at most 3 m each. Lock your entry and choose **Evaluate and reveal** when both submissions are ready. The original, human and simulator defences face the same 256 paired trials per style. The simulator searches a separate design bank. The results show the computed verdict and expose the locked draws for audit.
+| Inspect the starting shape | Follow one trial in 3D |
+|---|---|
+| ![Pitch-control heatmap and pass-risk overlay on the synthetic 11v11 setup](docs/media/pitch-control.webp) | ![Isometric stadium replay rendered from the simulator’s player and ball snapshots](docs/media/replay-3d.webp) |
+| Control estimates which team could arrive first. Passing lanes compare defender arrival with ball travel time. | The 2D board and stadium share one clock. A representative trial explains a possible sequence. The outcome counts cover the entire bank. |
 
-![Live Arena reveal with unchanged, human and simulator goal rates, a paired interval and the three-style policy scorecard](docs/images/arena-reveal.webp)
+**Challenge Arena tests whether a defence holds up across attack styles.** Lock the bank before moving up to two outfield defenders, at most three metres each. The simulator designs its entry separately. After both entries lock, all three defences face identical held-out draws for each known style. The scorecard ranks worst-case goal risk, then mean risk and movement. A verdict can be inconclusive even when the point estimates give an ordering.
 
-*Actual synthetic 11v11 round. Use the scorecard to see how each defence performed across the same styles. Live rounds use fresh draws.*
+![Actual live Arena verdict, three defensive submissions and their policy scorecard](docs/media/arena-reveal.webp)
 
-[Two-minute judge walkthrough](docs/V5_JUDGE_DEMO.md) · [Independent receipt reproduction](#reproduce-an-arena-receipt)
+In the recorded round, each entry conceded **120/256** against its most difficult style. The paired comparison was inconclusive. Each new round draws a new bank. The [receipt from the film](docs/media/arena-receipt.json) discloses its seeds, salt, positions and evidence. Reproduce that exact round with this command.
 
-## Quick start
+```sh
+.venv/bin/python backend/arena_receipt.py docs/media/arena-receipt.json
+```
 
-Use **Python 3.13** and **Node.js 22**. The tested setup uses macOS on Apple silicon and Google Chrome for browser checks. Clone with a GitHub account that has repository access. Dependencies download once. The app then runs on loopback without accounts or API keys.
+## Run it locally
+
+Verified on Apple silicon with **Python 3.13**, **Node.js 22**, npm and **Google Chrome**. Use a GitHub account with repository read access. Install dependencies once from the repository root.
 
 ```sh
 git clone https://github.com/Roshan17431/tactitwin-ai.git
@@ -42,69 +50,56 @@ python3.13 -m venv .venv
 npm --prefix frontend ci
 ```
 
-Run each of these commands in its own terminal from the repository root.
-
-| Process | Command |
+| Terminal | Command from repository root |
 |---|---|
-| Engine | `cd backend && ../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` |
-| Browser app | `npm --prefix frontend run dev` |
+| 1 · Local engine | `cd backend && ../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` |
+| 2 · Browser app | `npm --prefix frontend run dev` |
 
-Open [Tactical Sandbox on your machine](http://127.0.0.1:5173/). For a production preview, stop the frontend and run `npm --prefix frontend run build && npm --prefix frontend run preview`, then open [the local preview](http://127.0.0.1:4173/).
+Open [Tactical Sandbox](http://127.0.0.1:5173/) or [Challenge Arena](http://127.0.0.1:5173/#arena). The core workflow uses loopback HTTP, bundled fonts, geometry and fixtures. For the production build, run `npm --prefix frontend run build && npm --prefix frontend run preview`, then open [the production preview](http://127.0.0.1:4173/). If the engine is unavailable, check [local health](http://127.0.0.1:8000/api/health) and select **Retry connection**. The 2D renderer supports machines without WebGL.
 
-If the app reports a connection error, check [local engine health](http://127.0.0.1:8000/api/health) and the backend terminal, then use **Retry connection**. If WebGL is unavailable, use **2D**. The committed synthetic scenario and tracking sample work from a fresh checkout.
-
-## How it works
+## Inside the experiment
 
 ```mermaid
 flowchart LR
-    F[Bundled 11v11 fixture or reviewed tracking frame] --> UI[React tactical editor]
-    UI --> API[FastAPI on loopback]
-    API --> SIM[NumPy simulator]
-    SIM --> PAIR[Matched trial counts and paired interval]
-    SIM --> TRACE[Trial snapshots]
-    API --> SEARCH[Constrained search]
-    SEARCH -->|Candidate on an independent bank| SIM
-    PAIR --> UI
-    TRACE --> VIEW[SVG and Three.js replay on one clock]
+  A["Immutable fixture + edited copy"] --> B["FastAPI · validated settings"]
+  B --> C["Seeded NumPy rollouts"]
+  C --> D["Matched outcome counts and intervals"]
+  C --> E["Trial snapshots"]
+  E --> F["One clock · SVG and Three.js"]
+  B --> G["Constrained defender search"]
+  G --> H["Fresh-bank validation"]
+  D --> I["Coaching evidence"]
+  H --> I
 ```
 
-The simulator advances in **0.1 s steps**. Player movement, passing and shots use local rules and seeded variation. Matched draws let a coach compare two setups under the same modeled randomness. The optimizer searches legal position changes and independently checks its leader. In the Arena, a SHA-256 commitment seals the fixture manifest and test draws until reveal.
-
-| Existing tool | What you can inspect |
+| Design choice | Technical implementation |
 |---|---|
-| Tactical Sandbox | Four 11v11 formations, player profiles, pitch control, pass risk, gaps and threat. |
-| Strategy and robust defence | Matched policy alternatives, constrained position search and replays grouped by sampled outcomes. |
-| Coaching and practice | Evidence-linked answers, editable Training Studio diagrams and printable reports. |
-| Tracking and Video Desk | Local CSV/JSON source playback, manual video calibration and review of all 22 players before simulating a continuation. |
-| Model card | Optional local trajectory errors against constant-position and constant-velocity baselines on a separate recorded match. |
+| **Compare like with like** | Fixed-size random draws stay aligned by trial and time step as the two setups diverge. The engine advances every 0.1 s through movement, pressure, passes, interceptions and shots. The comparison counts which paired trials changed outcome. [Engine](backend/app/engine.py) · [Paired statistics](backend/app/comparison.py) |
+| **Give the optimizer a second exam** | Screen feasible positions under displacement and spacing constraints, then compare the leader with the current shape on independent draws. An unchanged defence is a legitimate result. [Optimizer](backend/app/optimizer.py) · [Multi-policy search](backend/app/robust.py) |
+| **Make the test auditable** | A SHA-256 commitment seals the Arena manifest and evaluation draws before either submission. A local verifier recomputes the commitment and the scored round from its receipt. [Protocol](backend/app/arena_protocol.py) · [Verifier](backend/arena_receipt.py) |
+| **Connect decisions to what the coach sees** | React, TypeScript and Zustand keep the original separate from the draft. SVG and lazy-loaded Three.js render the authoritative trace. Reports carry seed, trial budget, evidence and starting shape. [Architecture and endpoints](docs/ARCHITECTURE.md) |
 
-[Architecture and API](docs/ARCHITECTURE.md) · [Tracking schema](docs/TRACKING.md) · [Local data and evaluation protocol](docs/V4_SOURCES.md)
+The same workspace includes formation and profile editing, attack-path grouping, policy comparisons, robust defence search, an evidence-linked local coach and printable practice drills. Tracking import and manual Video Desk calibration can turn a reviewed full lineup into a simulated continuation. The Model Card presents optional trajectory evaluation against constant-position and constant-velocity baselines. [Tracking format](docs/TRACKING.md) · [Evaluation protocol](docs/V4_SOURCES.md)
 
-### Reproduce an Arena receipt
+## Verification and limits
 
-After reveal, select **Download JSON receipt** and run this from the repository root.
+The fresh-checkout benchmark on an M2 MacBook Air with 8 GB RAM used one warmup and five measured local production runs at 256 trials and a 10-second horizon.
 
-```sh
-.venv/bin/python backend/arena_receipt.py /path/to/downloaded-receipt.json
-```
+| Operation | Median | 95th percentile |
+|---|---:|---:|
+| Simulate one setup | 288 ms | 295 ms |
+| Compare two setups | 607 ms | 609 ms |
+| Two-defender optimization | 3.47 s | 3.81 s |
+| Three-style Arena round, excluding editing time | 4.68 s | 5.19 s |
 
-The same command can verify the committed synthetic backup at `frontend/public/arena-previous.json`.
-
-## Verification and performance
-
-On an Apple M2 MacBook Air with 8 GB RAM, ten warmed 11v11 runs measured **0.29 s p95** for one simulation and **0.69 s p95** for a paired comparison. Ten fresh three-style Arena rounds measured **5.32 s p95** from bank creation to reveal, excluding human editing time. All used 256 trials and a 10 s horizon. [Test, benchmark and rehearsal details](docs/SUBMISSION.md)
-
-The clean-checkout release gate passed **68 backend tests, 25 frontend tests and 33 Playwright scenarios in each of development and production** with outbound requests blocked after installation. The core demo ran with only the committed synthetic assets.
+**68 backend tests and 25 frontend unit tests passed**, along with typechecking and the production build. The bundled checkout passed 30 Chrome cases. With optional local data available, all 33 production browser cases passed. [Fresh-checkout results and exact test conditions](docs/SUBMISSION.md#repository-submission-gate)
 
 ```sh
 (cd backend && ../.venv/bin/python -m pytest -q)
 (cd frontend && npm test && npm run typecheck && npm run build)
-(cd frontend && npm run test:e2e)
-(cd frontend && npm run test:e2e:preview)
+(cd frontend && npm run test:e2e && npm run test:e2e:preview)
 ```
 
-### Limits and provenance
+**What these numbers mean.** Goal rates and shot-quality scores come from an uncalibrated short-horizon model with simplified movement, ground-plane ball travel and approximate goalkeeping. Intervals describe sampling variation inside that model. Position error measured on optional Metrica tracking is a separate question from real-world scoring accuracy. The Arena commitment supports reproducibility on a trusted local machine.
 
-Goal rates are uncalibrated simulation estimates. The paired interval describes sampling variability inside the model. A replay shows one sampled outcome. The local trajectory evaluation covers development and holdout windows from two Metrica sample matches and measures position error. Video annotation is manual.
-
-TactiTwin AI was developed by Roshan17431, as recorded in Git history. The repository contains no standalone code license. The pitch, synthetic sample and screenshots come from this project. Optional observed data comes from Metrica Sports under its source terms and stays local. The core demo ships with synthetic data. [Data attribution and permissions](docs/V3_DATA_SOURCES.md)
+The submitted demo, screenshots and fixtures use synthetic players and original project assets. Third-party tracking, derived episodes and private footage stay outside Git. Font notices ship with the fonts. [Data provenance](docs/V3_DATA_SOURCES.md) · [Visual assets and verification](docs/SUBMISSION.md)

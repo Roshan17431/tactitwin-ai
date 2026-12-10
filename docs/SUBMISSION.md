@@ -96,3 +96,23 @@ The stadium stands, seats, floodlights, turf grain, kit drawing and monogram are
 Create one ultrawide panoramic editorial photograph, original generic professional football stadium at night. View from a high corner inside the upper bowl with the stadium's illuminated roof truss sweeping diagonally from the upper right to the vanishing point at centre, several banks of brilliant lime-white floodlights with fine rain and slight mist, dense detailed dark tiered stands and vivid green rectangular cut-grass pitch below. Athletic premium magazine double page photo, deep ink-black shadows, desaturated olive green and subtle cool silver highlights, believable optical texture, high contrast, no text, logos, scoreboards or identifying marks. Composition for a 5:1 shallow masthead cropped through its centre: concentrate the bright roof, pitch and atmospheric detail on the RIGHT two thirds. Left third is shadowed roof and stands. Landscape wide composition.
 
 </details>
+
+## Repository submission gate
+
+The submitted application code is at `d13c8b4`. Verification used a separate Git checkout on the M2 MacBook Air, Python 3.13.0, Node 22.16.0 and installed Chrome. The checkout had a new virtual environment and its own npm install. pip installed the pinned requirements, `pip check` passed and `npm ci` installed 172 packages. The README startup commands served the frontend, production preview and FastAPI engine from that checkout on the documented ports.
+
+| Check | Observed result |
+|---|---|
+| Engine, UI and build | 68 Pytest passes in 16.37 s, 25 Vitest passes, TypeScript and production build passed. The existing Starlette test-client deprecation and Vite lazy WebGL chunk-size advisory remain. |
+| Bundled checkout | 30 development Playwright cases passed in 52.8 s. The three cases requiring local evaluation or observed tracking were skipped as designed. The recorded-data tools also have synthetic and empty-state coverage. |
+| Optional local inputs | Linked the ignored local input directory only after the bundled run. All 33 production Playwright cases passed in 46.4 s, including the three optional cases. |
+| Film and independent verification | Captured real production browser interactions with external requests blocked. No uncaught browser errors. The filmed comparison returned 110 and 108 goals. Both validation entries returned 124 goals. Live Arena round `287ac583` returned an inconclusive verdict. The CLI reproduced its commitment and evaluation from the [recorded receipt](media/arena-receipt.json). |
+| First-time reviewer | The README opens with the football question, links to a silent captioned MP4, gives the precise position edit and interprets the interval. A reader can inspect the actual comparison and Arena screenshots before choosing whether to install. The GitHub repository is private and requires reviewer read access. |
+
+The current README benchmark used one warmup and five measured 11v11 samples on the fresh checkout. Run it through the production proxy with the following command.
+
+```sh
+.venv/bin/python backend/benchmark.py --url http://127.0.0.1:4173 --fixture full-pitch-channel --samples 5 --arena
+```
+
+Review checks covered Markdown targets and heading anchors throughout the repository, remote source links, authenticated clone access and local startup URLs. The submission history and tracked files were checked for credential patterns and restricted media or tracking paths. Only synthetic fixtures appear in the submitted screenshots, video and receipt. Chrome also fit the comparison, report and larger tool panels at phone widths. The film was decoded end to end and its captioned scenes inspected.
