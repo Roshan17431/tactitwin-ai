@@ -31,16 +31,20 @@ class BatchResult:
     shot_quality: np.ndarray
     trace: Trace | None
     first_shot: np.ndarray
+    trial_events: list[list[tuple]] | None = None
 
 
 class Engine:
-    def __init__(self, scenario: Scenario, seed: int, trials: int, horizon: float, trace: bool):
+    def __init__(self, scenario: Scenario, seed: int, trials: int, horizon: float, trace: bool, *,
+                 collect_events=False, trial_index=0):
         self.scenario = scenario
         self.length, self.width = scenario.pitch.length, scenario.pitch.width
         self.direction = scenario.direction
         self.horizon = horizon
         self.steps = int(np.ceil(horizon / DT - 1e-9))
         self.rows = np.arange(trials)
+        self.trial_index = trial_index
+        self.trial_events = [[] for _ in self.rows] if collect_events else None
         self.players = scenario.players
         self.ids = [player.id for player in self.players]
         self.attack = np.array([player.team == "A" for player in self.players])
@@ -75,6 +79,8 @@ class Engine:
         reaction = np.array([p.reactionTime for p in self.players])
         # A fixed-size row per trial makes previous trials stable when the budget grows.
         player_count = len(self.players)
+        if trial_index:
+            rng.standard_normal((trial_index, player_count + 120 * 5))
         draws = rng.standard_normal((trials, player_count + 120 * 5))
         self.delay = np.maximum(0, reaction + 0.13 * draws[:, :player_count])
         self.noise = draws[:, player_count:].reshape(trials, 120, 5).transpose(1, 0, 2)
@@ -117,13 +123,19 @@ class Engine:
         self.frames.append(Frame(t=self.time, players=players, ball=Ball(x=self.canonical_x(x), y=y, owner=owner)))
 
     def event(self, kind, rows, players=None, targets=None):
-        if not self.record or not len(rows) or rows[0] != 0:
-            return
-        self.events.append(Event(
-            t=self.time, kind=kind,
-            player=self.ids[players[0]] if players is not None else None,
-            target=self.ids[targets[0]] if targets is not None else None,
-        ))
+        if self.trial_events is not None:
+            for index, row in enumerate(rows):
+                self.trial_events[row].append((
+                    self.time, kind,
+                    self.ids[players[index]] if players is not None else None,
+                    self.ids[targets[index]] if targets is not None else None,
+                ))
+        if self.record and len(rows) and rows[0] == 0:
+            self.events.append(Event(
+                t=self.time, kind=kind,
+                player=self.ids[players[0]] if players is not None else None,
+                target=self.ids[targets[0]] if targets is not None else None,
+            ))
 
     def start_flight(self, rows, destination, pace, flight, receivers=None):
         travel = destination - self.ball[rows]
@@ -400,12 +412,12 @@ class Engine:
         timed_out = self.rows[self.outcome == 0]
         self.outcome[timed_out] = TIMEOUT
         self.event("timeout", timed_out)
-        trace = Trace(trial=1, outcome=OUTCOMES[self.outcome[0]], frames=self.frames, events=self.events) if self.record else None
-        return BatchResult(self.outcome, self.passes, self.completed, self.interceptions, self.shots, self.quality, trace, self.first_shot)
+        trace = Trace(trial=self.trial_index + 1, outcome=OUTCOMES[self.outcome[0]], frames=self.frames, events=self.events) if self.record else None
+        return BatchResult(self.outcome, self.passes, self.completed, self.interceptions, self.shots, self.quality, trace, self.first_shot, self.trial_events)
 
 
-def rollouts(scenario, *, seed, trials, horizon, trace=False):
-    return Engine(scenario, seed, trials, horizon, trace).run()
+def rollouts(scenario, *, seed, trials, horizon, trace=False, collect_events=False, trial_index=0):
+    return Engine(scenario, seed, trials, horizon, trace, collect_events=collect_events, trial_index=trial_index).run()
 
 
 def summarize(batch: BatchResult):

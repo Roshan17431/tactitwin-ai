@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { request } from './api'
 import { attribute, minimumFor, profileAttributes } from './profiles'
 import { formTeam } from './formations'
-import type { Comparison, Formation, Optimization, PlayerProfile, Point, Policy, ProfileAttribute, ProfileSource, RunSettings, Scenario, SetupPair, Simulation, StrategyChoice, Team, Track } from './types'
+import type { BranchAnalysis, Comparison, Formation, Optimization, PlayerProfile, Point, Policy, ProfileAttribute, ProfileSource, RunSettings, Scenario, SetupPair, Simulation, StrategyChoice, Team, Track } from './types'
 
 export function clamp(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value))
@@ -12,7 +12,7 @@ const initialSettings = { seed: 2718, trials: 256, horizon: 10 }
 type Runs = Partial<Record<Track, Simulation>>
 const initialReplay = { time: 0, duration: 0, playing: false, replay: false }
 
-const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined, pair: undefined, sensitivity: undefined }
+const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined, pair: undefined, sensitivity: undefined, branches: undefined }
 
 interface Studio {
   baseline?: Scenario
@@ -28,6 +28,7 @@ interface Studio {
   comparison?: Comparison
   optimization?: Optimization
   pair?: SetupPair
+  branches?: BranchAnalysis
   sensitivity?: { id: string; key: ProfileAttribute; from: number; to: number }
   time: number
   duration: number
@@ -40,7 +41,8 @@ interface Studio {
   move: (id: string, point: Point) => void
   setFormation: (team: Team, formation: Formation) => void
   applyStrategy: (strategy: StrategyChoice) => void
-  previewPair: (original: Simulation, edited: Simulation) => void
+  previewPair: (original: Simulation, edited: Simulation, pair: SetupPair) => void
+  exploreBranches: () => Promise<void>
   setPolicy: (policy: Policy) => void
   restore: (draft: Scenario, settings: RunSettings) => void
   setSettings: (settings: Partial<RunSettings>) => void
@@ -81,7 +83,7 @@ function edited(baseline: Scenario | undefined, draft: Scenario) {
 export const useStudio = create<Studio>((set, get) => {
   function present(runs: Runs, track: Track, comparison?: Comparison, optimization?: Optimization, pair?: SetupPair) {
     const duration = Math.max(0, ...Object.values(runs).map(run => run.trace.frames.at(-1)?.t ?? 0))
-    set({ runs, track, comparison, optimization, pair, sensitivity: undefined, duration, time: 0, replay: true, playing: false })
+    set({ runs, track, comparison, optimization, pair, sensitivity: undefined, branches: undefined, duration, time: 0, replay: true, playing: false })
   }
 
   async function evaluate<T>(path: string, label: string, payload: unknown, onResult: (result: T) => void) {
@@ -157,8 +159,18 @@ export const useStudio = create<Studio>((set, get) => {
       cancelRequest()
       set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
     },
-    previewPair(original, edited) {
-      if (!get().busy) present({ original, edited }, 'edited')
+    previewPair(original, edited, pair) {
+      if (!get().busy) present({ original, edited }, 'edited', undefined, undefined, pair)
+    },
+    async exploreBranches() {
+      const { pair, runs, settings, optimization } = get()
+      if (!pair) return
+      const model = optimization?.validation.original.model ?? runs.edited?.model
+      const seed = model?.seed ?? settings.seed
+      const trials = model?.trials ?? settings.trials
+      const horizon = model?.horizon ?? settings.horizon
+      await evaluate<BranchAnalysis>('/branches', 'Grouping paired simulation paths…', { ...pair, seed, trials, horizon },
+        branches => set({ branches }))
     },
     setPolicy(policy) {
       const { draft, baseline } = get()

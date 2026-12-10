@@ -6,6 +6,7 @@ import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
 import { Inspector, Results } from './components/Inspector'
+import { BranchExplorer } from './components/BranchExplorer'
 import { CoachingReport } from './components/CoachingReport'
 import { StrategyLab } from './components/StrategyLab'
 import { TrackingPanel } from './components/TrackingPanel'
@@ -126,6 +127,7 @@ export default function App() {
           </section>
           {hasComparison ? <ComparisonResults /> : <Results />}
           <StrategyLab />
+          <BranchExplorer />
           <CoachPanel onFocus={() => setView('2D')} />
           <EventLog scenario={draft} />
         </div>

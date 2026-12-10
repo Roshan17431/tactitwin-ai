@@ -204,3 +204,27 @@ export type ProfileSource = 'assumed' | 'archetype' | 'manual'
 export type ProfileAttribute = 'maxSpeed' | 'acceleration' | 'reactionTime' | 'passAccuracy' | 'shotError'
 export type PlayerProfile = Record<ProfileAttribute, number>
 export interface SetupPair { original: Scenario; edited: Scenario }
+
+export interface TrialPath {
+  trial: number
+  outcome: Outcome
+  group: string
+  events: (ReplayEvent & { id: string })[]
+}
+export interface PathGroup {
+  id: string
+  outcome: Outcome
+  action: string
+  count: number
+  interval: [number, number]
+}
+export interface BranchSide { model: ModelInfo; groups: PathGroup[]; trials: TrialPath[] }
+export interface RepresentativePair { group: string; original: Trace; edited: Trace }
+export interface BranchAnalysis {
+  original: BranchSide
+  edited: BranchSide
+  transitions: Record<Outcome, Record<Outcome, number>>
+  delta: PairedDelta
+  representatives: RepresentativePair[]
+  selectionRule: string
+}

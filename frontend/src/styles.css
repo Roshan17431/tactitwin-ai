@@ -278,3 +278,10 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .profile-editor summary { cursor: pointer; font-size: 14px; font-weight: 700; }
 .profile-editor summary .tag { margin-left: 6px; }
 .profile-note { margin-top: 7px; }
+.branch-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 7px; }
+.branch-card { display: grid; gap: 5px; align-content: start; font-size: 12px; padding: 8px; background: #14241d; border: 1px solid var(--line); border-radius: 6px; }
+.branch-card strong { text-transform: capitalize; }
+.branch-card small { color: var(--muted); }
+.branch-pitches { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.branch-events { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+.branch-events ol { margin: 4px 0; padding-left: 0; list-style: none; display: grid; gap: 3px; max-height: 146px; overflow: auto; }

@@ -321,3 +321,43 @@ class StrategyLab(Contract):
     original: Simulation
     originalIndicators: StrategyIndicators
     variants: list[StrategyResult]
+
+
+class TrialEvent(Event):
+    id: str
+
+
+class TrialPath(Contract):
+    trial: int
+    outcome: Outcome
+    group: str
+    events: list[TrialEvent]
+
+
+class PathGroup(Contract):
+    id: str
+    outcome: Outcome
+    action: str
+    count: int
+    interval: tuple[float, float]
+
+
+class BranchSide(Contract):
+    model: ModelInfo
+    groups: list[PathGroup]
+    trials: list[TrialPath]
+
+
+class RepresentativePair(Contract):
+    group: str
+    original: Trace
+    edited: Trace
+
+
+class BranchAnalysis(Contract):
+    original: BranchSide
+    edited: BranchSide
+    transitions: dict[Outcome, dict[Outcome, int]]
+    delta: PairedDelta
+    representatives: list[RepresentativePair]
+    selectionRule: str

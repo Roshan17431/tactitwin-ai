@@ -69,6 +69,7 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
   const time = useStudio(state => state.playing ? null : state.time)
   const runs = useStudio(state => state.runs)
   const original = useStudio(state => state.baseline)
+  const pair = useStudio(state => state.pair)
   const recommended = useStudio(state => state.optimization?.recommended)
   const comparisonAvailable = Boolean(runs.original && runs.edited)
   const optimized = Boolean(runs.optimized)
@@ -79,13 +80,13 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
   const requested = view === '2D' && Object.values(layers).some(Boolean)
   const sources = useMemo(() => {
     if (!requested || time === null) return []
-    const setups: Record<Track, Scenario> = { original: original ?? scenario, edited: scenario, optimized: recommended ?? scenario }
+    const setups: Record<Track, Scenario> = { original: (!optimized ? pair?.original : undefined) ?? original ?? scenario, edited: !optimized ? pair?.edited ?? scenario : scenario, optimized: recommended ?? scenario }
     const tracks = dual ? ['original', secondTrack] as const : [replay ? track : 'edited'] as const
     return tracks.map(key => ({
       scenario: setups[key],
       frame: replay ? snapshotAt(runs[key]?.trace.frames, time) : undefined,
     }))
-  }, [requested, time, scenario, original, recommended, dual, secondTrack, replay, track, runs])
+  }, [requested, time, scenario, original, recommended, pair, optimized, dual, secondTrack, replay, track, runs])
   const analysis = useAnalytics(sources)
 
   const fallback = useCallback(() => {

@@ -3,13 +3,14 @@ from time import perf_counter
 from fastapi import FastAPI, HTTPException, Response
 
 from .analytics import analyze
+from .branches import branch_analysis
 from .comparison import compare
 from .engine import MODEL, simulate
 from .optimizer import optimize
 from .scenarios import load_scenarios
 from .tracking import SAMPLE, TrackingImport, TrackingUpload, import_tracking
 from .strategy import strategy_lab
-from .schemas import StrategyLab, StrategyRequest, Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
+from .schemas import BranchAnalysis, StrategyLab, StrategyRequest, Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
 
 app = FastAPI(title="TactiTwin AI", version="0.1.0")
 
@@ -73,3 +74,14 @@ def tracking_sample() -> TrackingImport:
 @app.post("/api/strategy", response_model=StrategyLab)
 def run_strategy_lab(request: StrategyRequest):
     return strategy_lab(request)
+
+
+@app.post("/api/branches")
+def explore_branches(request: CompareRequest, response: Response) -> BranchAnalysis:
+    started = perf_counter()
+    try:
+        result = branch_analysis(request)
+        response.headers["Server-Timing"] = f"branches;dur={(perf_counter() - started) * 1000:.1f}"
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error

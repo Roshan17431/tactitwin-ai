@@ -12,6 +12,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
   const comparison = useStudio(state => state.comparison)
   const optimization = useStudio(state => state.optimization)
   const draft = useStudio(state => state.draft)
+  const branches = useStudio(state => state.branches)
   const sensitivity = useStudio(state => state.sensitivity)
   const pair = useStudio(state => state.pair)
   const baseline = useStudio(state => state.baseline)
@@ -85,6 +86,11 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         </li>)}</ul>}
         {editedPlayers.length > 0 && <p>{editedPlayers.length} player starting {editedPlayers.length === 1 ? 'position edited' : 'positions edited'} in the comparison.</p>}
       </section>
+      {branches && <section className="report-section" aria-label="Simulated path evidence">
+        <h3>Simulated paths</h3>
+        <p>Evidence {branches.edited.model.evidenceId} · {branches.edited.model.trials} paired trials · Seed {branches.edited.model.seed}</p>
+        <p>{branches.edited.groups.slice(0, 3).map(group => `${group.outcome}, ${group.action.toLowerCase()} (${group.count})`).join(' · ')}</p>
+      </section>}
       <figure className="report-pitch">
         <figcaption>{optimization ? 'Recommended starting positions' : 'Edited starting positions'}</figcaption>
         <Pitch scenario={shape} sourceFrame={preview} label="Reported starting positions" />
