@@ -26,16 +26,16 @@ A fresh local checkout starts using documented commands. A judge can edit a play
 
 ## V2 upgrade
 
-For upgrades on `v2-upgrade`, use [START_V2.md](START_V2.md), [docs/V2_PLAN.md](docs/V2_PLAN.md), and the phase 07–12 files in order. Preserve the V1 fixtures and verify both modes at each gate. Record V2 checks and measurements in [docs/V2_STATUS.md](docs/V2_STATUS.md), leaving the V1 delivery record intact.
+For upgrades on `v2-upgrade`, use [START_V2.md](docs/archive/codex/START_V2.md), [docs/V2_PLAN.md](docs/V2_PLAN.md), and the phase 07–12 files in order. Preserve the V1 fixtures and verify both modes at each gate. Record V2 checks and measurements in [docs/V2_STATUS.md](docs/V2_STATUS.md), leaving the V1 delivery record intact.
 
 ## V3 upgrade
 
-Use [START_V3.md](START_V3.md), [docs/V3_PLAN.md](docs/V3_PLAN.md) and phases 13–17 in order on `v3-upgrade`. Keep the V2 checkpoint and synthetic demos available. Record phase evidence in [docs/V3_STATUS.md](docs/V3_STATUS.md). Keep third-party raw or derived tracking data outside Git unless redistribution is expressly permitted.
+Use [START_V3.md](docs/archive/codex/START_V3.md), [docs/V3_PLAN.md](docs/V3_PLAN.md) and phases 13–17 in order on `v3-upgrade`. Keep the V2 checkpoint and synthetic demos available. Record phase evidence in [docs/V3_STATUS.md](docs/V3_STATUS.md). Keep third-party raw or derived tracking data outside Git unless redistribution is expressly permitted.
 
 ## V4 upgrade
 
-Use [START_V4.md](START_V4.md), [docs/V4_PLAN.md](docs/V4_PLAN.md) and phases 18–22 in order on `v4-upgrade`. Keep the V3 checkpoint and all fallback workflows. Record measured phase evidence in [docs/V4_STATUS.md](docs/V4_STATUS.md). Process permitted media locally and keep restricted inputs and derivatives outside Git.
+Use [START_V4.md](docs/archive/codex/START_V4.md), [docs/V4_PLAN.md](docs/V4_PLAN.md) and phases 18–22 in order on `v4-upgrade`. Keep the V3 checkpoint and all fallback workflows. Record measured phase evidence in [docs/V4_STATUS.md](docs/V4_STATUS.md). Process permitted media locally and keep restricted inputs and derivatives outside Git.
 
 ## V5 final release
 
-Use [START_V5.md](START_V5.md) and the single [Phase 23](docs/phases/23-tactical-challenge-arena.md) on `v5-final`. Preserve V4 and record final protocol, measured outcomes and rehearsal evidence in [docs/V5_STATUS.md](docs/V5_STATUS.md). Freeze feature work after the final verification.
+Use [START_V5.md](docs/archive/codex/START_V5.md) and the single [Phase 23](docs/phases/23-tactical-challenge-arena.md) on `v5-final`. Preserve V4 and record final protocol, measured outcomes and rehearsal evidence in [docs/V5_STATUS.md](docs/V5_STATUS.md). Freeze feature work after the final verification.

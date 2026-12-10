@@ -102,4 +102,4 @@ The fresh-checkout benchmark on an M2 MacBook Air with 8 GB RAM used one warmup 
 
 **What these numbers mean.** Goal rates and shot-quality scores come from an uncalibrated short-horizon model with simplified movement, ground-plane ball travel and approximate goalkeeping. Intervals describe sampling variation inside that model. Position error measured on optional Metrica tracking is a separate question from real-world scoring accuracy. The Arena commitment supports reproducibility on a trusted local machine.
 
-The submitted demo, screenshots and fixtures use synthetic players and original project assets. Third-party tracking, derived episodes and private footage stay outside Git. Font notices ship with the fonts. [Data provenance](docs/V3_DATA_SOURCES.md) · [Visual assets and verification](docs/SUBMISSION.md)
+The submitted demo, screenshots and fixtures use synthetic players and original project assets. Third-party tracking, derived episodes and private footage stay outside Git. Font notices ship with the fonts. [Data provenance](docs/V3_DATA_SOURCES.md) · [Visual assets and verification](docs/SUBMISSION.md) · [Repository map](docs/README.md)
