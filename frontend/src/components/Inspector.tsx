@@ -91,11 +91,11 @@ export function Results() {
   const metrics = run?.metrics
   return <section className="panel results" aria-labelledby="results-title">
     <div className="panel-title"><h2 id="results-title"><Gauge size={17} /> Simulation results</h2>
-      <span className="mini-label">{run ? `${run.model.trials} trials · Seed ${run.model.seed}` : 'Awaiting simulation'}</span>
+      <span className="mini-label">{run ? `${run.model.trials} trials · Seed ${run.model.seed} · ${run.model.horizon} s` : 'Awaiting simulation'}</span>
     </div>
     <div className="metric-grid">
-      <div><span>Goal probability</span><strong className="accent" data-testid="goal-rate">{rate(metrics?.goalRate)}</strong>
-        <small>{metrics ? `95% interval ${rate(metrics.goalInterval[0])}–${rate(metrics.goalInterval[1])}` : 'Simulated estimate'}</small></div>
+      <div><span>Opponent goal risk</span><strong className="accent" data-testid="goal-rate">{rate(metrics?.goalRate)}</strong>
+        <small>{metrics && run ? `${metrics.outcomes.goal} / ${run.model.trials} goals · 95% interval ${rate(metrics.goalInterval[0])}–${rate(metrics.goalInterval[1])}` : 'Simulated estimate'}</small></div>
       <div><span>Turnover rate</span><strong>{rate(metrics?.turnoverRate)}</strong>
         <small>{metrics ? `${metrics.outcomes.turnover} turnovers` : 'Loss of possession'}</small></div>
       <div><span>Pass completion</span><strong>{rate(metrics?.passCompletion)}</strong>

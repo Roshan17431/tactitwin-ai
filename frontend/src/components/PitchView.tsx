@@ -66,7 +66,7 @@ function useAnalytics(sources: SnapshotSource[]) {
   return layer?.sources === sources ? layer : undefined
 }
 
-export function PitchView({ scenario, view, setView }: { scenario: Scenario; view: View; setView: (view: View) => void }) {
+export function PitchView({ scenario, view, setView, active }: { scenario: Scenario; view: View; setView: (view: View) => void; active: boolean }) {
   const [preset, setPreset] = useState<CameraPreset>('Isometric')
   const [failure, setFailure] = useState(false)
   const [layers, setLayers] = useState<OverlayLayers>({ control: false, lanes: false, gaps: false, shot: false, threat: false })
@@ -85,23 +85,35 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
   const setTrack = useStudio(state => state.setTrack)
   const dual = view === '2D' && split && replay && comparisonAvailable
   const secondTrack = optimized && track !== 'edited' ? 'optimized' : 'edited'
-  const requested = view === '2D' && Object.values(layers).some(Boolean)
+  const requested = active && view === '2D' && Object.values(layers).some(Boolean)
+  const setups = useMemo<Record<Track, Scenario>>(() => ({
+    original: (!optimized ? pair?.original : undefined) ?? original ?? scenario,
+    edited: (!optimized ? pair?.edited : undefined) ?? scenario,
+    optimized: recommended ?? scenario,
+  }), [optimized, pair, original, scenario, recommended])
+  const visibleSetup = replay ? setups[track] : scenario
   const sources = useMemo(() => {
     if (!requested || time === null) return []
-    const setups: Record<Track, Scenario> = { original: (!optimized ? pair?.original : undefined) ?? original ?? scenario, edited: !optimized ? pair?.edited ?? scenario : scenario, optimized: recommended ?? scenario }
     const tracks = dual ? ['original', secondTrack] as const : [replay ? track : 'edited'] as const
     return tracks.map(key => ({
-      scenario: setups[key],
+      scenario: replay ? setups[key] : scenario,
       ...(layers.threat ? { includeThreat: true } : {}),
       frame: replay ? snapshotAt(runs[key]?.trace.frames, time) : undefined,
     }))
-  }, [requested, time, scenario, original, recommended, pair, optimized, dual, secondTrack, replay, track, runs, layers.threat])
+  }, [requested, time, scenario, setups, dual, secondTrack, replay, track, runs, layers.threat])
   const analysis = useAnalytics(sources)
 
   const fallback = useCallback(() => {
     setFailure(true)
     setView('2D')
   }, [setView])
+
+  function toggleLayer(key: keyof OverlayLayers) {
+    setLayers(previous => ({ ...previous, [key]: !previous[key],
+      ...(key === 'control' && !previous.control ? { threat: false } : {}),
+      ...(key === 'threat' && !previous.threat ? { control: false } : {}),
+    }))
+  }
 
   return <>
     <div className="viewport-bar">
@@ -129,7 +141,7 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
       </div>}
       {view === '2D' && <div className="segmented overlay-controls" role="group" aria-label="Tactical overlays">
         {layerButtons.map(({ key, title, icon: Icon }) => <button key={key} aria-pressed={layers[key]}
-          onClick={() => setLayers({ ...layers, [key]: !layers[key] })}><Icon size={13} /> {title}</button>)}
+          onClick={() => toggleLayer(key)}><Icon size={13} /> {title}</button>)}
         {!dual && <button aria-pressed={comparisonAvailable && ghosts} disabled={!comparisonAvailable} onClick={() => setGhosts(!ghosts)}>
           <Route size={13} /> Ghost paths
         </button>}
@@ -137,20 +149,20 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
       {failure && <span className="hint" role="status">{webglMessage}</span>}
     </div>
     <div className="pitch-stage">
-      {view === '3D' ? <SceneBoundary onError={fallback}>
+      {view === '3D' ? active && <SceneBoundary onError={fallback}>
         <Suspense fallback={<div className="three-stage scene-loading" role="status"><LoaderCircle className="spinner" size={16} /> Loading 3D view…</div>}>
-          <ThreeReplay scenario={scenario} preset={preset} onError={fallback} />
+          <ThreeReplay scenario={visibleSetup} preset={preset} onError={fallback} />
         </Suspense>
       </SceneBoundary> : dual ? <div className="split-pitch">
         {(['original', secondTrack] as const).map((key, index) => {
           const data = analysis?.data?.[index]
           return <figure key={key}>
-            <figcaption>{trackLabels[key]}{data && <span> · {data.frameTime?.toFixed(1) ?? '0.0'}s</span>}</figcaption>
-            <Pitch scenario={sources[index]?.scenario ?? scenario} fixedTrack={key} label={`${trackLabels[key]} tactical replay`}
+            <figcaption><strong>{trackLabels[key]}</strong><span>Trial {runs[key]?.trace.trial}{data ? ` · ${data.frameTime?.toFixed(1) ?? '0.0'} s` : ''}</span></figcaption>
+            <Pitch scenario={setups[key]} fixedTrack={key} label={`${trackLabels[key]} tactical replay`}
               analytics={data} layers={layers} opacity={opacity} />
           </figure>
         })}
-      </div> : <Pitch scenario={scenario} analytics={analysis?.data?.[0]} layers={layers} opacity={opacity} ghosts={ghosts && comparisonAvailable} />}
+      </div> : <Pitch scenario={visibleSetup} analytics={analysis?.data?.[0]} layers={layers} opacity={opacity} ghosts={ghosts && comparisonAvailable} />}
     </div>
     {view === '2D' && (requested || (!dual && ghosts && comparisonAvailable)) && <div className="overlay-legend">
       {requested && <span>{time === null ? 'Pause to inspect overlays' : replay ? 'Replay frame' : 'Setup'} · Heuristic</span>}
@@ -159,7 +171,7 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
       {requested && <label className="overlay-opacity">Opacity <input type="range" aria-label="Overlay opacity" min="0.15" max="1" step="0.05"
         value={opacity} onChange={event => setOpacity(event.currentTarget.valueAsNumber)} /></label>}
       {requested && layers.control && <span>Pitch control <b className="coverage-swatch" /> Attack ↔ Neutral ↔ Defence</span>}
-      {requested && layers.threat && <span>Threat proxy · geometry × control × pass access · Low ↔ High</span>}
+      {requested && layers.threat && <span>Threat proxy <b className="threat-swatch" /> 0 low ↔ 1 high · Geometry × control × pass access</span>}
       {requested && layers.lanes && <span>Pass risk <b className="risk-swatch" /> Lower ↔ Higher · Dots mark interception points</span>}
       {requested && layers.gaps && <span>Amber · Attacker-controlled space near goal (m²)</span>}
       {requested && layers.shot && analysis?.data?.map((data, index) => data.shot && <span key={index}>

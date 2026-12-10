@@ -126,9 +126,8 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
   return <main className="arena-shell">
     <div className="arena-hero">
       <div>
-        <p className="arena-kicker"><Swords size={15} /> TactiTwin AI <span>V5</span></p>
         <h1>Tactical Challenge <em>Arena</em></h1>
-        <p>Place your defenders, then test them against the simulator and the unchanged setup on one locked attack bank.</p>
+        <p>Test your defence against the simulator and the original setup. All three face the same sealed test draws.</p>
       </div>
       <div className="arena-hero-data">
         <span className="arena-pill">Synthetic · 11v11</span>
@@ -152,12 +151,12 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
       <ArenaEvidence key={round.manifest.id} receipt={round.receipt} fingerprint={fingerprint} scenario={round.scenario} recorded={false} active={active} />
       <div className="arena-actions-row">
         <button className="button arena-primary" onClick={newRound}>Start a new round <ArrowRight size={16} /></button>
-        <button className="button" onClick={openFallback}>Open V4 demo</button>
+        <button className="button" onClick={openFallback}>Open Sandbox demo</button>
       </div>
     </> : previous ? <>
       <ArenaEvidence key={previous.manifest.id} receipt={previous} fingerprint={previous.commitment} recorded active={active} />
       <div className="arena-actions-row"><button className="button arena-primary" onClick={newRound}>Start a live round <ArrowRight size={16} /></button>
-        <button className="button" onClick={openFallback}>Open V4 demo</button></div>
+        <button className="button" onClick={openFallback}>Open Sandbox demo</button></div>
     </> : <div className="arena-layout">
       <section className="arena-panel arena-pitch-panel" aria-labelledby="arena-pitch-title">
         <div className="arena-panel-heading">
@@ -178,6 +177,12 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
           analytics={editable && overlay ? shownAnalysis : undefined}
           layers={{ threat: true, lanes: true, control: false, gaps: false, shot: false }} />
           : <p className="arena-hint">The pitch loads from the local engine.</p>}
+        {draft && <div className="pitch-caption arena-caption">
+          <span className="legend"><i className="attack-dot" /> Attack · 11</span>
+          <span className="legend"><i className="defence-dot" /> Defence · 11</span>
+          {editable && <span className="legend"><i className="move-dot" /> Eligible to move</span>}
+          <span className="pitch-size">{draft.pitch.length} × {draft.pitch.width} m</span>
+        </div>}
         {editable && overlay && <p className="arena-hint">{overlayError || (shownAnalysis ? 'Starting positions only · uncalibrated threat and estimated pass risk' : 'Computing setup geometry…')}</p>}
         {editable && chosen && source && <div className="arena-inspector">
           <label>Defender
@@ -222,7 +227,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
           <div><dt>Shared test</dt><dd>{manifest?.trials ?? 256} trials per style · {manifest?.horizon ?? 10} s</dd></div>
           <div><dt>Objective</dt><dd>Lowest worst-case goal rate</dd></div>
         </dl>
-        <p className="arena-hint">You place players directly. The simulator searches and checks a bounded shortlist on a separate design bank.</p>
+        <p className="arena-hint">Attack styles are known. The test draws stay sealed until evaluation. The simulator searches on a separate design bank.</p>
         {round?.operation && <div className="arena-progress" role="status" aria-live="polite">
           <strong>{round.stopping ? 'Stopping after the current batch…' : round.phase}</strong>
           <progress aria-label="Arena run progress" value={round.done} max={Math.max(round.total, 1)} />
@@ -247,7 +252,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
         {round?.state === 'cancelled' && <p className="arena-hint">Run stopped. The locked entries and attack bank are retained for retry.</p>}
         {!round && <div className="arena-backups">
           <button className="button text-button" disabled={loadingBackup || pending} onClick={() => void openBackup()}>Open recorded receipt</button>
-          <button className="button text-button" onClick={openFallback}>Open V4 demo</button>
+          <button className="button text-button" onClick={openFallback}>Open Sandbox demo</button>
           {backupError && <span className="arena-hint" role="status">{backupError}</span>}
         </div>}
       </aside>

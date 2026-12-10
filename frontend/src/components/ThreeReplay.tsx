@@ -7,13 +7,14 @@ import type { Group } from 'three'
 import { frameAt } from '../playback'
 import { useStudio } from '../store'
 import type { Frame, Pitch, Player, Scenario } from '../types'
-import { teamColor } from './Pitch'
+import { markingDimensions, teamColor } from './Pitch'
 import type { CameraPreset } from './PitchView'
 
-function marks({ length, width, goalWidth }: Pitch) {
+function marks(pitch: Pitch) {
+  const { length, width } = pitch
   const result: number[] = []
   const middle = width / 2
-  const box = Math.min(12, width * 0.32)
+  const { centerRadius, penaltyDepth, penaltyHalfWidth, goalAreaDepth, goalAreaHalfWidth, spot } = markingDimensions(pitch)
   function path(points: [number, number][], y = 0.014) {
     for (let index = 1; index < points.length; index += 1) {
       for (const [x, z] of [points[index - 1], points[index]]) result.push(x - length / 2, y, z - middle)
@@ -21,20 +22,22 @@ function marks({ length, width, goalWidth }: Pitch) {
   }
   path([[0, 0], [length, 0], [length, width], [0, width], [0, 0]])
   path([[length / 2, 0], [length / 2, width]])
-  const centerRadius = Math.min(5.4, width / 6)
   path(Array.from({ length: 49 }, (_, index) => {
     const theta = index * Math.PI / 24
     return [length / 2 + Math.cos(theta) * centerRadius, middle + Math.sin(theta) * centerRadius]
   }))
   for (const right of [false, true]) {
     const lineX = (x: number) => right ? length - x : x
-    path([[lineX(0), middle - box], [lineX(9), middle - box], [lineX(9), middle + box], [lineX(0), middle + box]])
-    path([[lineX(0), middle - goalWidth], [lineX(3.1), middle - goalWidth], [lineX(3.1), middle + goalWidth], [lineX(0), middle + goalWidth]])
+    path([[lineX(0), middle - penaltyHalfWidth], [lineX(penaltyDepth), middle - penaltyHalfWidth],
+      [lineX(penaltyDepth), middle + penaltyHalfWidth], [lineX(0), middle + penaltyHalfWidth]])
+    path([[lineX(0), middle - goalAreaHalfWidth], [lineX(goalAreaDepth), middle - goalAreaHalfWidth],
+      [lineX(goalAreaDepth), middle + goalAreaHalfWidth], [lineX(0), middle + goalAreaHalfWidth]])
+    const arcEnd = Math.acos(Math.min(1, (penaltyDepth - spot) / centerRadius))
     path(Array.from({ length: 17 }, (_, index) => {
-      const z = -3 + index * 6 / 16
-      return [lineX(5 + Math.sqrt(25 - z * z)), middle + z]
+      const angle = arcEnd * (index / 8 - 1)
+      return [lineX(spot + centerRadius * Math.cos(angle)), middle + centerRadius * Math.sin(angle)]
     }))
-    path([[lineX(6.8), middle - .15], [lineX(6.8), middle + .15]])
+    path([[lineX(spot), middle - .18], [lineX(spot), middle + .18]])
   }
   return new Float32Array(result)
 }
@@ -150,7 +153,9 @@ function Participants({ scenario, source }: { scenario: Scenario; source?: Repla
   const halfLength = scenario.pitch.length / 2
   const halfWidth = scenario.pitch.width / 2
   const invalidate = useThree(state => state.invalidate)
-  useEffect(() => source ? source.subscribe(invalidate) : useStudio.subscribe(() => invalidate()), [invalidate, source])
+  useEffect(() => source ? source.subscribe(invalidate) : useStudio.subscribe((current, previous) => {
+    if (current.time !== previous.time || current.track !== previous.track || current.replay !== previous.replay || current.runs !== previous.runs) invalidate()
+  }), [invalidate, source])
 
   useFrame(() => {
     const studio = useStudio.getState()

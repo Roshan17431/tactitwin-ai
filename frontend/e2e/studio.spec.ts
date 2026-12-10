@@ -93,6 +93,23 @@ test('keeps the SVG editor usable when WebGL cannot start', async ({ page }) => 
   await expect(page.getByTestId('pitch')).toBeVisible()
 })
 
+test('releases the hidden Sandbox WebGL scene and restores its replay clock on return', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Run simulation' }).click()
+  const clock = page.getByRole('slider', { name: 'Replay time' })
+  await expect(clock).toBeEnabled()
+  await clock.press('End')
+  const position = await clock.inputValue()
+  await page.getByRole('button', { name: '3D view' }).click()
+  const canvas = page.getByTestId('three-stage').locator('canvas')
+  await expect(canvas).toBeVisible()
+  await page.getByRole('link', { name: 'Challenge Arena' }).click()
+  await expect(canvas).toHaveCount(0)
+  await page.getByRole('link', { name: 'Tactical Sandbox' }).click()
+  await expect(canvas).toBeVisible()
+  await expect(clock).toHaveValue(position)
+})
+
 test('lists only the full-pitch scenario and restores its saved setup with tactical overlays', async ({ page }) => {
   await page.goto('/')
   const scenario = page.getByRole('combobox', { name: 'Scenario', exact: true })
@@ -249,7 +266,9 @@ test('screens two-defender alternatives and reports independent validation and s
   expect(result.validation.original.model.seed).not.toBe(result.searchSeed)
   await page.getByText(/^Candidate ranking/).click()
   await expect(page.getByRole('list', { name: 'Top three screening options' }).getByRole('listitem')).toHaveCount(3)
-  await expect(page.getByText(/Fresh-bank goal rate/)).toBeVisible()
+  const validation = page.getByRole('region', { name: 'Simulation comparison' }).locator('.comparison-metrics')
+  await expect(validation.getByText('Search leader', { exact: true })).toBeVisible()
+  await expect(validation).toContainText(`${result.attemptedMetrics.outcomes.goal} / ${result.validation.original.model.trials} goals`)
 })
 
 test('links the offline coach to actual comparison evidence and a player on the pitch', async ({ page }) => {

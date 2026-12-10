@@ -17,7 +17,7 @@ function indicators(data: StrategyIndicators) {
   ]
 }
 
-export function StrategyLab() {
+export function StrategyLab({ onReplay }: { onReplay: () => void }) {
   const draft = useStudio(state => state.draft)
   const settings = useStudio(state => state.settings)
   const apply = useStudio(state => state.applyStrategy)
@@ -108,7 +108,7 @@ export function StrategyLab() {
       </div>
       {error?.key === key && <p role="alert" className="alert">{error.message}</p>}
       {data && <>
-        <div className="table-scroll"><table className="report-table" aria-label="Strategy metrics">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Paired strategy result table"><table className="report-table" aria-label="Strategy metrics">
           <thead><tr><th>Estimate</th><th>Baseline</th>{data.variants.map((_, index) => <th key={index}>Variant {index + 1}</th>)}</tr></thead>
           <tbody>{renderRows?.map(([label, ...values]) => <tr key={label}><th scope="row">{label}</th>
             {values.map((value, index) => <td key={index}>{value}</td>)}</tr>)}</tbody>
@@ -116,7 +116,10 @@ export function StrategyLab() {
         {data.variants.map((variant, index) => <div className="strategy-result" key={index}>
           <p>Variant {index + 1} · Attack goals {points(variant.delta.goalRate)} · 95% paired interval {points(variant.delta.interval[0])} to {points(variant.delta.interval[1])}</p>
           <div className="tracking-actions">
-            <button className="button compact" disabled={!!busy} onClick={() => preview(data.original, variant.simulation, { original: draft, edited: { ...draft, ...variant.strategy } })}>Replay variant {index + 1}</button>
+            <button className="button compact" disabled={!!busy} onClick={() => {
+              preview(data.original, variant.simulation, { original: draft, edited: { ...draft, ...variant.strategy } })
+              onReplay()
+            }}>Replay variant {index + 1}</button>
             <button className="button compact" onClick={() => apply(variant.strategy)}>Apply variant {index + 1} to edit</button>
           </div>
           <p className="hint">Seed {variant.simulation.model.seed} · {variant.simulation.model.trials} paired trials · Evidence {variant.simulation.model.evidenceId}</p>

@@ -113,7 +113,7 @@ export function ThreatPanel({ clip }: { clip?: TrackingClip }) {
       {error && <p className="alert" role="alert">{error}</p>}
       {data && reference && current && <>
         <p className="hint">{data.label} · Evidence {data.current.evidenceId}</p>
-        <div className="table-scroll"><table className="report-table" aria-label="Threat and space metrics">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Threat comparison table"><table className="report-table" aria-label="Threat and space metrics">
           <thead><tr><th>Metric</th><th>Reference</th><th>Current</th><th>Change</th></tr></thead>
           <tbody>
             <tr><th scope="row">Attacker-controlled area</th><td>{num(reference.attackArea, 'm²')}</td><td>{num(current.attackArea, 'm²')}</td><td>{num(current.attackArea - reference.attackArea, 'm²')}</td></tr>

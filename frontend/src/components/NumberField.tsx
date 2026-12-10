@@ -16,4 +16,3 @@ export function NumberField({ label, value, low, high, step = 1, update }: {
       }} />
   </label>
 }
-

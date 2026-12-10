@@ -40,9 +40,9 @@ export function Evidence({ receipt, verification, recorded, onPrint }: {
         <p>{evaluation.reason}</p>
       </div>
       <div className="arena-verdict-side">
-        <span>Primary contrast · Your defence vs simulator</span>
+        <span>Your defence vs simulator · Worst-case goal rate</span>
         <strong className="arena-number">{points(primary.worstDelta)}</strong>
-        <span>Family-adjusted interval {interval(primary.worstInterval)}</span>
+        <span>Adjusted interval {interval(primary.worstInterval)}</span>
       </div>
     </section>
     <div className="arena-results">
@@ -81,7 +81,7 @@ export function Evidence({ receipt, verification, recorded, onPrint }: {
     <section className="arena-panel arena-matrix" aria-labelledby="arena-matrix-title">
       <div className="arena-panel-heading"><div>
         <h2 id="arena-matrix-title">Policy scorecard</h2>
-        <p>Goal counts from {manifest.trials} paired trials per style. Per-style intervals are exploratory.</p>
+        <p>Each setup faced the same {manifest.trials} trials per style. Per-style intervals are exploratory.</p>
       </div></div>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable policy scorecard">
         <table className="arena-table" aria-label="Arena policy scorecard">
@@ -101,7 +101,7 @@ export function Evidence({ receipt, verification, recorded, onPrint }: {
       <p className="arena-note">{evaluation.supportedVsBaseline.length
         ? `Supported improvement vs unchanged: ${evaluation.supportedVsBaseline.map(entry => entryLabels[entry]).join(', ')}.`
         : 'No supported improvement over the unchanged defence.'}
-        {' '}Ranks use point estimates and displacement. The verdict uses adjusted intervals.</p>
+        {' '}Ranks use worst risk, mean risk and displacement. A win needs a supported reduction of at least one percentage point against both rivals.</p>
       <p className="arena-note"><strong>Simulator design</strong> · {machineDesign.reason} {machineDesign.screened}/{machineDesign.generated} placements screened.
         {' '}Design {(machineDesign.durationMs / 1000).toFixed(2)} s · evaluation {(evaluation.durationMs / 1000).toFixed(2)} s.</p>
     </section>
@@ -153,7 +153,7 @@ export function PrintReceipt({ receipt, recorded, verified, close }: {
       <section className="report-section">
         <h3>{titles[evaluation.verdict]}</h3>
         <p>{evaluation.reason}</p>
-        <p>{manifest.source} · {manifest.engine} · {manifest.trials} trials/style · {manifest.horizon} s · trial {manifest.representativeTrial} replay.</p>
+        <p>Defensive Channel · 11v11 · {manifest.source} · {manifest.engine} · {manifest.trials} trials/style · {manifest.horizon} s · trial {manifest.representativeTrial} replay.</p>
         <table className="report-table"><thead><tr><th>Entry</th><th>Worst</th><th>Mean</th><th>Locked defender positions</th></tr></thead>
           <tbody>{entries.map(entry => {
             const item = evaluation.submissions[entry]

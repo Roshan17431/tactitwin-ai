@@ -15,9 +15,9 @@ Open [Tactical Challenge Arena](http://127.0.0.1:4173/#arena) from the productio
 
 ## Fallback and preflight
 
-- Start a fresh round for the judges. Verify backend health, the live pitch, 2D replay, receipt download and **Open V4 demo** ahead of the session.
+- Start a fresh round for the judges. Verify backend health, the live pitch, 2D replay, receipt download and **Open Sandbox demo** ahead of the session.
 - If WebGL is unavailable, continue in 2D with the same replay clock.
-- If the Arena backend fails, open **Open recorded receipt** and introduce it as **Recorded result · previous round**. **Open V4 demo** goes to the established 11v11 showing when the backend is available.
+- If the Arena backend fails, use **Open recorded receipt** from the Arena start screen. Introduce it as **Recorded result · previous round**. **Open Sandbox demo** loads the synthetic 11v11 scenario when the backend is available.
 - A cancelled run keeps its bank and locked entries for retry. **Start a new round** generates a new bank and represents a separate, exploratory comparison.
 
 The bundled recorded receipt is from an actual 11v11 round and is available as a fallback. Start a fresh bank for the live demo and read its computed verdict. [Verification and benchmark record](V5_STATUS.md)

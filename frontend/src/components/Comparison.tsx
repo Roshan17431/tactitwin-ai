@@ -32,29 +32,37 @@ export function ComparisonResults() {
   const tracks = (Object.keys(trackLabels) as Track[]).filter(key => runs[key])
   const model = result.original.model
   const change = optimization?.attemptedDelta ?? result.delta
+  const reference = result.original.metrics
+  const candidate = optimization?.attemptedMetrics ?? result.edited.metrics
   const playerName = (id: string) => draft?.players.find(player => player.id === id)?.name ?? id
   const unchanged = optimization && !optimization.candidates[0].moves.length
+  const verdict = optimization ? optimization.accepted ? 'Adjustment supported' : 'Keep the current setup'
+    : change.interval[0] === 0 && change.interval[1] === 0 ? 'No paired goal difference'
+      : change.interval[0] <= 0 && change.interval[1] >= 0 ? 'Difference is inconclusive'
+        : change.goalRate < 0 ? 'Edited setup conceded fewer goals' : 'Edited setup conceded more goals'
   const direction = change.goalRate < 0 ? <ArrowDownRight size={18} /> : change.goalRate > 0 ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />
   return <section className="panel results comparison-results" aria-labelledby="comparison-title">
     <div className="panel-title">
       <h2 id="comparison-title"><Gauge size={17} /> Simulation comparison</h2>
-      <span className="mini-label">{model.trials} paired trials · {optimization ? 'Validation seed' : 'Seed'} {model.seed} · {model.horizon}s</span>
+      <span className="mini-label">{model.trials} paired trials · {optimization ? 'Validation seed' : 'Seed'} {model.seed} · {model.horizon} s</span>
     </div>
-    <div className="paired-summary">
-      <div className={`delta-value ${change.goalRate < 0 ? 'accent' : change.goalRate > 0 ? 'warm' : ''}`}>{direction}{points(change.goalRate)}</div>
-      <div><strong>{optimization ? optimization.accepted ? 'Recommended adjustment' : 'Keep the current setup' : 'Edited goal probability vs original'}</strong>
+    <div className="comparison-reading">
+      <div className="comparison-heading"><h3>Simulated opponent goal rate</h3><span>{optimization ? 'Independent validation' : 'Common test draws'}</span></div>
+      <div className="comparison-metrics">
+        <div><span>{optimization ? 'Current setup' : 'Original setup'}</span><strong>{rate(reference.goalRate)}</strong><small>{reference.outcomes.goal} / {model.trials} goals</small></div>
+        <div><span>{optimization ? 'Search leader' : 'Edited setup'}</span><strong>{rate(candidate.goalRate)}</strong><small>{candidate.outcomes.goal} / {model.trials} goals</small></div>
+        <div><span>Goal-rate difference</span><strong className="delta-value">{direction}{points(change.goalRate)}</strong><small>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</small></div>
+      </div>
+      <div className="comparison-verdict"><strong>{verdict}</strong>
         <p>{optimization ? unchanged ? 'The unchanged setup ranked first in search.' : optimization.accepted
-          ? 'Edited → optimized · Independent validation' : 'The leading candidate missed the independent validation threshold.'
+          ? 'The leading move met the independent validation threshold.' : 'The leading move missed the independent validation threshold.'
           : sensitivity ? `${playerName(sensitivity.id)} · ${profileFields[sensitivity.key].label} ${sensitivity.from} → ${sensitivity.to} · Remaining inputs held fixed`
-            : 'Matched seed bank across both setups'}</p>
-        <p>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</p>
+            : `${change.fewerGoals} paired trials avoided a goal in the edited setup. ${change.moreGoals} conceded a goal that the original avoided.`}</p>
         {optimization?.moves.map(move => <p key={move.id}>{playerName(move.id)} moves {Math.hypot(move.to.x - move.origin.x, move.to.y - move.origin.y).toFixed(1)} m
           to ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m.</p>)}
-        {optimization && <p>Fresh-bank goal rate {rate(result.original.metrics.goalRate)} → {rate(optimization.attemptedMetrics.goalRate)} for the search leader.</p>}
-        <p>{change.fewerGoals} paired trials prevented a goal · {change.moreGoals} conceded a goal that the reference avoided.</p>
       </div>
     </div>
-    <div className="table-scroll">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Supporting simulation metrics">
       <table className="compare-table" aria-label="Setup comparison">
         <thead><tr><th scope="col">Simulated estimate</th>{tracks.map(track => <th key={track} scope="col">{trackLabels[track]}</th>)}</tr></thead>
         <tbody>{metricRows.map(row => <tr key={row.label}><th scope="row">{row.label}</th>
@@ -85,7 +93,7 @@ export function RunOverview() {
   const tracks = (Object.keys(trackLabels) as Track[]).filter(key => runs[key])
   if (!tracks.length) return null
   return <section className="panel scenario-panel run-overview" aria-labelledby="overview-title">
-    <div className="panel-title"><h2 id="overview-title"><Gauge size={16} /> Attack goal probability</h2></div>
+    <div className="panel-title"><h2 id="overview-title"><Gauge size={16} /> Simulated goal risk</h2></div>
     <div className="overview-rows">{tracks.map(track => {
       const value = runs[track]!.metrics.goalRate
       return <div className="overview-row" key={track}>

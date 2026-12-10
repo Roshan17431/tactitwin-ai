@@ -51,6 +51,7 @@ export default function App() {
   const draft = useStudio(state => state.draft)
   const busy = useStudio(state => state.busy)
   const dirty = useStudio(state => state.dirty)
+  const hasRun = useStudio(state => !!state.runs.edited)
   const error = useStudio(state => state.error)
   const simulate = useStudio(state => state.simulate)
   const compare = useStudio(state => state.compare)
@@ -60,6 +61,7 @@ export default function App() {
   const reset = useStudio(state => state.reset)
   const replay = useStudio(state => state.replay)
   const edit = useStudio(state => state.edit)
+  const primaryAction = hasComparison ? 'optimize' : dirty ? 'compare' : 'simulate'
   const loadScenarios = useCallback(async () => {
     setLoadError(null)
     try {
@@ -88,6 +90,11 @@ export default function App() {
     setScenarios(current => [...current.filter(item => item.id !== scenario.id && !item.tracking), ...current.filter(item => item.id !== scenario.id && item.tracking).slice(-7), scenario])
     load(scenario)
     setView('2D')
+    showPitch()
+  }
+
+  function showPitch() {
+    document.getElementById('pitch-title')?.scrollIntoView({ block: 'start' })
   }
 
   return <>
@@ -106,15 +113,21 @@ export default function App() {
         </div>
       </div>
     </header>
-    <main hidden={arena} className={`workspace ${judge ? 'judge-mode' : ''}`}>
+    <main hidden={arena} id="studio" className={`workspace ${judge ? 'judge-mode' : ''}`}>
       <div className="workspace-intro">
-        <div><h1>Tactical Sandbox</h1><p>Test how positioning changes the next phase of 11v11 play.</p></div>
-        <div className="actions">
-          <button className="button" disabled={!draft} onClick={reset}><RotateCcw size={15} /> Reset setup</button>
-          <button className="button" disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
-          <button className="button" disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /> Compare setups</button>
+        <h1>Tactical Sandbox</h1>
+        <p>Edit an 11v11 defence, simulate the same attack hundreds of times, and see whether your change holds up.</p>
+      </div>
+      <div className="studio-toolbar">
+        <p className="studio-next">{hasComparison ? <><a href="#comparison-title">Inspect the paired evidence</a> or search for an adjustment.</>
+          : dirty ? 'Setup edited. Compare it with the original using the same draws.'
+            : hasRun ? 'Drag a defender to test a different starting position.' : 'Drag a defender to test a change, or run the starting setup.'}</p>
+        <div className="actions" role="group" aria-label="Simulation actions">
+          <button className={`button ${primaryAction === 'simulate' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
+          <button className={`button ${primaryAction === 'compare' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /> Compare setups</button>
+          <button className={`button ${primaryAction === 'optimize' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /> Optimize defence</button>
           {hasComparison && <button className="button" onClick={() => setReport(true)}><ClipboardList size={15} /> Coaching report</button>}
-          <button className="button primary" disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /> Optimize defence</button>
+          <button className="button studio-reset" disabled={!draft} onClick={() => { setReport(false); reset() }}><RotateCcw size={15} /> Reset setup</button>
         </div>
       </div>
       {busy && <div className="busy-banner" role="status"><LoaderCircle size={15} className="spinner" />{busy}
@@ -133,57 +146,64 @@ export default function App() {
         <a className="button compact" href="#drill-title">Training</a>
         <button className="button compact" onClick={() => chooseFixture('full-pitch-channel')}>Load 11v11 demo</button>
       </nav>}
-      {draft && <>
-        <TrackingPanel onInitialize={initialize} />
-        <Suspense fallback={null}><VideoDesk onInitialize={initialize} /></Suspense>
-      </>}
       {draft ? <div className="dashboard">
-        <div className="main-column">
-          <section className="panel pitch-panel" aria-labelledby="pitch-title">
-            <div className="pitch-toolbar">
-              <div className="pitch-heading">
-                <Route size={19} className="pitch-icon" />
-                <div><h2 id="pitch-title">Scenario</h2>
-                  <label className="scenario-select"><span className="sr-only">Scenario</span>
-                    <select value={draft.id} onChange={event => chooseFixture(event.target.value)}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-                    <ChevronDown size={14} aria-hidden="true" />
-                  </label>
-                </div>
-              </div>
-              <div className="pitch-toolbar-right">
-                {replay && <button className="button compact" onClick={() => { edit(); setView('2D') }}>Edit setup</button>}
-                <span className={`tag ${dirty ? 'edited' : ''}`}>{dirty ? 'Edited setup' : 'Original setup'}</span>
+        <section className="panel pitch-panel" aria-labelledby="pitch-title">
+          <div className="pitch-toolbar">
+            <div className="pitch-heading">
+              <Route size={19} className="pitch-icon" />
+              <div><h2 id="pitch-title">Scenario</h2>
+                <label className="scenario-select"><span className="sr-only">Scenario</span>
+                  <select value={draft.id} onChange={event => chooseFixture(event.target.value)}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+                  <ChevronDown size={14} aria-hidden="true" />
+                </label>
               </div>
             </div>
-            <PitchView scenario={draft} view={view} setView={setView} />
-            <div className="pitch-caption">
-              <span className="legend"><i className="attack-dot" /> Attack</span>
-              <span className="legend"><i className="defence-dot" /> Defence</span>
-              <span className="legend attack-direction">Attack direction <ArrowRight size={14} style={{ transform: draft.direction === -1 ? 'rotate(180deg)' : undefined }} /></span>
-              <span className="pitch-size">{draft.pitch.length} × {draft.pitch.width} m</span>
+            <div className="pitch-toolbar-right">
+              {replay && <button className="button compact" onClick={() => { edit(); setView('2D') }}>Edit setup</button>}
+              <span className={`tag ${dirty ? 'edited' : ''}`}>{dirty ? 'Edited setup' : 'Original setup'}</span>
             </div>
-            <ReplayTracks />
-            <ReplayControls />
-          </section>
-          {hasComparison ? <ComparisonResults /> : <Results />}
-          <Suspense fallback={null}><ThreatPanel clip={sourceClips[draft.id]} /></Suspense>
-          <StrategyLab />
-          <Suspense fallback={null}><RobustPanel /></Suspense>
-          <BranchExplorer />
-          <AssistantPanel clip={sourceClips[draft.id]} />
-          <Suspense fallback={null}><ModelCard /><TrainingStudio /></Suspense>
-          <CoachPanel onFocus={() => setView('2D')} />
-          <EventLog scenario={draft} />
-        </div>
-        <aside className="side-column">
+          </div>
+          <PitchView scenario={draft} view={view} setView={setView} active={!arena} />
+          <div className="pitch-caption">
+            <span className="legend"><i className="attack-dot" /> Attack · 11</span>
+            <span className="legend"><i className="defence-dot" /> Defence · 11</span>
+            <span className="legend attack-direction">Attack direction <ArrowRight size={14} style={{ transform: draft.direction === -1 ? 'rotate(180deg)' : undefined }} /></span>
+            <span className="pitch-size">{draft.pitch.length} × {draft.pitch.width} m</span>
+          </div>
+          <ReplayTracks />
+          <ReplayControls />
+        </section>
+        <aside className="side-column" aria-label="Setup inspector">
+          <RunOverview />
+          <Inspector scenario={draft} onEdit={() => { edit(); setView('2D') }} />
           <section className="panel scenario-panel"><div className="panel-title"><h2><Activity size={16} /> Match context</h2>
             <span className="tag">{draft.tracking ? 'Simulated continuation' : 'Synthetic'}</span></div>
             <p>{draft.description}</p>
             {draft.tracking && <p>{draft.tracking.kind === 'observed' ? 'Observed source' : 'Synthetic source'} · {draft.tracking.source} · {draft.tracking.license}</p>}
           </section>
-          <RunOverview />
-          <Inspector scenario={draft} onEdit={() => { edit(); setView('2D') }} />
         </aside>
+        <div className="main-column analysis-column">
+          {hasComparison ? <ComparisonResults /> : <Results />}
+          <EventLog scenario={draft} />
+          <section className="tool-group" aria-labelledby="analysis-tools-title">
+            <h2 id="analysis-tools-title">Tactical analysis</h2>
+            <Suspense fallback={null}><ThreatPanel clip={sourceClips[draft.id]} /></Suspense>
+            <StrategyLab onReplay={showPitch} />
+            <Suspense fallback={null}><RobustPanel onReplay={showPitch} /></Suspense>
+            <BranchExplorer />
+          </section>
+          <section className="tool-group" aria-labelledby="coach-tools-title">
+            <h2 id="coach-tools-title">Coaching &amp; practice</h2>
+            <CoachPanel onFocus={() => { setView('2D'); showPitch() }} />
+            <AssistantPanel clip={sourceClips[draft.id]} />
+            <Suspense fallback={null}><TrainingStudio /></Suspense>
+          </section>
+          <section className="tool-group" aria-labelledby="source-tools-title">
+            <h2 id="source-tools-title">Sources &amp; validation</h2>
+            <TrackingPanel onInitialize={initialize} />
+            <Suspense fallback={null}><VideoDesk onInitialize={initialize} /><ModelCard /></Suspense>
+          </section>
+        </div>
       </div> : !loadError && <p className="loading" role="status"><LoaderCircle size={17} className="spinner" /> Loading local scenarios…</p>}
       <footer className="workspace-footer">TactiTwin AI <span>·</span> Uncalibrated simulation model</footer>
     </main>

@@ -64,8 +64,8 @@ export function ModelCard() {
               <option key={group} value={group}>{splitNames[group]}</option>)}
           </select></label>
         </div>
-        <p className="hint">Player ADE averages all sampled position errors; FDE uses the endpoint. Ball errors use available source X/Y positions. Lower is better.</p>
-        {data.scores.length ? <div className="table-scroll"><table className="report-table" aria-label="Trajectory evaluation results">
+        <p className="hint">Observed tracking comparison. ADE is average position error and FDE is endpoint error. Lower values indicate closer positions. Ball errors use available ground-plane samples.</p>
+        {data.scores.length ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Recorded trajectory error table"><table className="report-table" aria-label="Trajectory evaluation results">
           <thead><tr><th>Horizon</th><th>Model</th><th>Player ADE / FDE</th><th>Ball ADE / FDE</th><th>Windows</th><th>Live coverage</th></tr></thead>
           <tbody>{data.scores.filter(row => row.split === split).map(row => <tr key={row.model + row.horizon}>
             <td>{row.horizon} s</td><th scope="row">{modelNames[row.model] ?? row.model}</th>

@@ -15,7 +15,7 @@ function stop(session: Session) {
   if (session.id) void fetch('/api/robust/' + session.id, { method: 'DELETE' }).catch(() => undefined)
 }
 
-export function RobustPanel() {
+export function RobustPanel({ onReplay }: { onReplay: () => void }) {
   const draft = useStudio(state => state.draft)
   const settings = useStudio(state => state.settings)
   const busy = useStudio(state => state.busy)
@@ -97,6 +97,7 @@ export function RobustPanel() {
       const current = useStudio.getState()
       if (!controller.signal.aborted && current.draft === draft && current.settings === settings) {
         preview(comparison.original, comparison.edited, pair)
+        onReplay()
       }
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Policy replay failed.')
@@ -138,8 +139,12 @@ export function RobustPanel() {
       {(settings.trials < 16 || settings.trials > 512) && <p className="hint">Set the simulation trial count between 16 and 512 for robust validation.</p>}
       {error && <p role="alert" className="alert">{error}</p>}
       {data && <>
-        <p role="status" className="robust-finding"><strong>{data.accepted ? 'Move supported' : 'Keep the current setup'}</strong> · {data.reason}</p>
-        <div className="table-scroll"><table className="report-table" aria-label="Robust policy risk">
+        <div className="robust-finding">
+          <p role="status"><strong>{data.accepted ? 'Move supported' : 'Keep the current setup'}</strong> · {data.reason}</p>
+          <p className="hint">Worst-case simulated goal rate {rate(data.unchangedWorst)} → {rate(data.candidateWorst)} · {points(data.candidateWorst - data.unchangedWorst)} ·
+            {' '}95% bootstrap {points(data.worstInterval[0])} to {points(data.worstInterval[1])}</p>
+        </div>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Multi-policy result table"><table className="report-table" aria-label="Robust policy risk">
           <thead><tr><th>Opponent</th><th>Unchanged goals</th><th>Candidate goals</th><th>Paired difference</th><th>95% interval</th><th>Replay</th></tr></thead>
           <tbody>{data.rows.map(row => <tr key={row.style}>
             <th scope="row">{attackNames[row.style]}<small className="table-note">Validation seed {row.validationSeed}</small></th>
@@ -149,8 +154,7 @@ export function RobustPanel() {
             <td><button className="button compact" disabled={!!busy || replaying} onClick={() => void replayPolicy(row.style)}>Replay {attackNames[row.style]}</button></td>
           </tr>)}</tbody>
         </table></div>
-        <p className="hint">Worst case {rate(data.unchangedWorst)} ({attackNames[data.unchangedWorstStyle]}) → {rate(data.candidateWorst)} ({attackNames[data.candidateWorstStyle]}) ·
-          {' '}{points(data.candidateWorst - data.unchangedWorst)} · 95% bootstrap {points(data.worstInterval[0])} to {points(data.worstInterval[1])}</p>
+        <p className="hint">Highest-risk styles · unchanged {attackNames[data.unchangedWorstStyle]} · candidate {attackNames[data.candidateWorstStyle]}</p>
         <p className="hint">Equal-weight mean {rate(data.unchangedMean)} → {rate(data.candidateMean)} ·
           {' '}95% bootstrap {points(data.meanInterval[0])} to {points(data.meanInterval[1])}</p>
         <p className="hint">{data.screeningCandidates}/{data.legalCandidates} legal options screened · {data.searchTrials} screening trials per style · {data.elapsedMs.toFixed(0)} ms · Evidence {data.evidenceId}</p>

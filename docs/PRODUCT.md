@@ -11,7 +11,7 @@ TactiTwin AI is a prototype for a grassroots football coach, player or analyst t
 5. Replay Original, Edited, and Optimized with a shared timeline. Split view shows two synchronized 2D pitches. The 3D view shows a selected track with isometric, broadcast and overhead cameras.
 6. Reset the fixture or save and restore edits from the current browser.
 
-## Delivered scope
+## Original V1 delivery scope
 
 | Priority | Functionality |
 |---|---|

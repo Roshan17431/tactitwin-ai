@@ -11,19 +11,31 @@ interface Drag { id: string; offset: Point; pointerId: number }
 export const teamColor = { A: '#92f4aa', B: '#8db5ff' }
 export const apron = 3
 
+export function markingDimensions({ length, width, goalWidth }: Dimensions) {
+  return {
+    centerRadius: Math.min(9.15, width / 6),
+    penaltyDepth: Math.min(16.5, length * .16),
+    penaltyHalfWidth: Math.min(goalWidth / 2 + 16.5, width * .33),
+    goalAreaDepth: Math.min(5.5, length * .055),
+    goalAreaHalfWidth: Math.min(goalWidth / 2 + 5.5, width * .18),
+    spot: Math.min(11, length * .11),
+  }
+}
+
 export function PitchMarkings({ length, width, goalWidth }: Dimensions) {
   const mid = width / 2
-  const box = Math.min(12, width * 0.32)
-  return <g className="pitch-lines" fill="none" strokeWidth=".12">
+  const { centerRadius, penaltyDepth, penaltyHalfWidth, goalAreaDepth, goalAreaHalfWidth, spot } = markingDimensions({ length, width, goalWidth })
+  const arcHalf = Math.sqrt(Math.max(0, centerRadius ** 2 - (penaltyDepth - spot) ** 2))
+  return <g className="pitch-lines" fill="none" strokeWidth=".15">
     <rect x="0" y="0" width={length} height={width} rx=".24" />
     <path d={`M ${length / 2} 0 V ${width}`} />
-    <circle cx={length / 2} cy={mid} r={Math.min(5.4, width / 6)} />
+    <circle cx={length / 2} cy={mid} r={centerRadius} />
     <circle cx={length / 2} cy={mid} r=".19" fill="currentColor" />
     {[false, true].map(right => <g key={String(right)} transform={right ? `translate(${length} 0) scale(-1 1)` : undefined}>
-      <path d={`M 0 ${mid - box} H 9 V ${mid + box} H 0 M 0 ${mid - goalWidth} H 3.1 V ${mid + goalWidth} H 0`} />
-      <path d={`M 9 ${mid - 3} A 5 5 0 0 1 9 ${mid + 3}`} />
+      <path d={`M 0 ${mid - penaltyHalfWidth} H ${penaltyDepth} V ${mid + penaltyHalfWidth} H 0 M 0 ${mid - goalAreaHalfWidth} H ${goalAreaDepth} V ${mid + goalAreaHalfWidth} H 0`} />
+      <path d={`M ${penaltyDepth} ${mid - arcHalf} A ${centerRadius} ${centerRadius} 0 0 1 ${penaltyDepth} ${mid + arcHalf}`} />
       <rect x="-1.65" y={mid - goalWidth / 2} width="1.65" height={goalWidth} rx=".2" className="goal-lines" />
-      <circle cx="6.8" cy={mid} r=".15" fill="currentColor" />
+      <circle cx={spot} cy={mid} r=".18" fill="currentColor" />
       <path d={`M 0 .8 Q .8 .8 .8 0 M 0 ${width - .8} Q .8 ${width - .8} .8 ${width}`} />
     </g>)}
   </g>
@@ -40,12 +52,12 @@ interface PitchProps {
 }
 
 export function Pitch({ fixedTrack, sourceFrame, ...props }: PitchProps & { fixedTrack?: Track }) {
-  const selected = useStudio(state => state.selected)
+  const selected = useStudio(state => sourceFrame ? '' : state.selected)
   const select = useStudio(state => state.select)
   const move = useStudio(state => state.move)
-  const time = useStudio(state => state.time)
-  const replay = useStudio(state => state.replay)
-  const trace = useStudio(state => state.runs[fixedTrack ?? state.track]?.trace)
+  const time = useStudio(state => sourceFrame ? 0 : state.time)
+  const replay = useStudio(state => !sourceFrame && state.replay)
+  const trace = useStudio(state => sourceFrame ? undefined : state.runs[fixedTrack ?? state.track]?.trace)
   const readOnly = !!fixedTrack || !!sourceFrame
   const frame = sourceFrame ?? ((replay || readOnly) && trace ? frameAt(trace.frames, time) : undefined)
   return <PitchSurface {...props} sourceFrame={frame} selected={selected} select={select} move={move} readOnly={readOnly} replay={replay} />

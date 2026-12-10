@@ -22,8 +22,9 @@ export function useRound() {
       try {
         const next = await request<RoundView>(`${route}/${roundId}`, undefined, controller.signal)
         if (controller.signal.aborted || activeId.current !== roundId) return
-        setRound(next)
-        setError('')
+        // A status request may finish after the user has requested cancellation.
+        setRound(current => !current?.operation || (current.stopping && next.operation && !next.stopping) ? current : next)
+        if (!inFlight.current) setError('')
         if (!next.operation) return
       } catch (cause) {
         if (controller.signal.aborted || activeId.current !== roundId) return
