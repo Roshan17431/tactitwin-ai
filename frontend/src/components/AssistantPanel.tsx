@@ -29,10 +29,10 @@ export function AssistantPanel({ clip }: { clip?: TrackingClip }) {
   const [open, setOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [result, setResult] = useState<{ scope: string; answer: Answer }>()
-  const [pending, setPending] = useState<string>()
+  const [pending, setPending] = useState<{ scope: string; signal: AbortSignal }>()
   const active = useRef<{ tag: string; controller: AbortController } | null>(null)
   const cache = useRef(new Map<string, Answer>())
-  const busy = pending === scope
+  const busy = pending?.scope === scope && !pending.signal.aborted
   useEffect(() => () => {
     active.current?.controller.abort()
     active.current = null
@@ -59,7 +59,7 @@ export function AssistantPanel({ clip }: { clip?: TrackingClip }) {
     }
     const controller = new AbortController()
     active.current = { tag, controller }
-    setPending(scope)
+    setPending({ scope, signal: controller.signal })
     setResult(undefined)
     try {
       const answer = await answerQuestion(intent, { draft, baseline, settings, selected, optimization, branches, pair,

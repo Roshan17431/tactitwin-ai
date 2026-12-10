@@ -29,6 +29,6 @@ Run the adapter from `backend/` with the three files downloaded from the revisio
   --home-keeper A11 --away-keeper B25 --revision e706dd506b360d69d9d123d5b8026e7294b13996
 ```
 
-Import that JSON through **Import tracking**. Missing team frames or a changed lineup are skipped and counted. Missing or just-outside-pitch ball samples are omitted. Coordinates are never clamped to fabricate a source position. The lineage records source file SHA-256 hashes, frame IDs, cadence and simulation role assignments.
+Import that JSON through **Import tracking**. Choose the model's keepers with the CLI flags. To specify a different outfield role assumption, set that player's role consistently on every row of the normalized JSON using the [tracking schema](TRACKING.md). Missing team frames or a changed lineup are skipped and counted. Missing or just-outside-pitch ball samples are omitted. Coordinates are never clamped to fabricate a source position. The lineage records source file SHA-256 hashes, frame IDs, cadence and keeper assignments. The continuation estimates velocity from adjacent valid samples and caps it at the model's speed limit.
 
 For the one-click local demo, place the normalized file at `.tactitwin-local/metrica-episode.json` in the repository root. This path is ignored by Git. **Load local match** reads only that file from the loopback engine. The upload workflow also accepts a locally selected converted JSON.

@@ -49,7 +49,7 @@ Open [TactiTwin AI](http://127.0.0.1:5173). Both processes use loopback and run 
 
 Browser tests use installed Google Chrome. The test runner starts local servers when the respective ports are free.
 
-All fixtures are synthetic. Goal rates are Monte Carlo estimates from an uncalibrated model, and each trace shows one possible outcome. Shot quality is a heuristic proxy.
+Bundled fixtures are synthetic. The optional observed Metrica clip is loaded from a local file. Goal rates are Monte Carlo estimates from an uncalibrated model, and each simulated trace shows one possible outcome. Shot quality is a heuristic proxy.
 
 ## V2 upgrade
 

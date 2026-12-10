@@ -478,3 +478,29 @@ test('rehearses the permitted local Metrica clip offline when installed', async 
   expect(unexpected).toEqual([])
   expect(errors).toEqual([])
 })
+
+test('cancels a coach request on edit even when the prior coordinates are restored', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open assistant' }).click()
+  let release!: () => void
+  let began!: () => void
+  const waiting = new Promise<void>(resolve => { release = resolve })
+  const started = new Promise<void>(resolve => { began = resolve })
+  await page.route('**/api/strategy', async route => {
+    began()
+    await waiting
+    await route.abort().catch(() => undefined)
+  }, { times: 1 })
+  await page.getByRole('button', { name: 'Would a low block work better?', exact: true }).click()
+  await started
+  await expect(page.getByText('Checking simulator evidence…')).toBeVisible()
+  try {
+    await page.getByTestId('token-B4').press('ArrowDown')
+    await expect(page.getByText('Checking simulator evidence…')).toBeHidden()
+    await page.getByTestId('token-B4').press('ArrowUp')
+    await expect(page.getByText('Checking simulator evidence…')).toBeHidden({ timeout: 1_000 })
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('status', { name: 'Coach answer' })).toHaveCount(0)
+})
