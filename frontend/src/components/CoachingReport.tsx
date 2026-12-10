@@ -59,6 +59,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
           {profileFields[sensitivity.key].label} {sensitivity.from} → {sensitivity.to} · Remaining inputs held fixed</p>}
         {source?.lineage && <p>Period {source.lineage.period} · source revision {source.lineage.revision} · local-use clip</p>}
         <p>{optimization ? 'Independent validation' : 'Matched comparison'} · Seed {model.seed} · {model.trials} paired trials · {model.horizon} s horizon</p>
+        {model.evidenceId && <p>Evidence {model.evidenceId} · {evaluation.edited.model.evidenceId}</p>}
         {optimization && <p>Search seed {optimization.searchSeed} · {optimization.searchTrials} trials per policy · {optimization.candidates.length} candidates screened</p>}
       </div>
       <section className="report-section" aria-label="Paired outcomes">

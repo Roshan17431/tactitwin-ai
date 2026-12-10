@@ -6,6 +6,7 @@ import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
 import { Inspector, Results } from './components/Inspector'
+import { AssistantPanel } from './components/AssistantPanel'
 import { BranchExplorer } from './components/BranchExplorer'
 import { CoachingReport } from './components/CoachingReport'
 import { StrategyLab } from './components/StrategyLab'
@@ -13,12 +14,13 @@ import { TrackingPanel } from './components/TrackingPanel'
 import { CoachPanel } from './components/CoachPanel'
 import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
 import { EventLog, ReplayControls } from './components/Replay'
-import type { Scenario } from './types'
+import type { Scenario, TrackingClip } from './types'
 
 export default function App() {
   const [judge, setJudge] = useState(false)
   const [report, setReport] = useState(false)
   const [view, setView] = useState<View>('2D')
+  const [sourceClips, setSourceClips] = useState<Record<string, TrackingClip>>({})
   const [scenarios, setScenarios] = useState<Scenario[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const load = useStudio(state => state.load)
@@ -89,11 +91,13 @@ export default function App() {
         {loadError && <button className="button" onClick={() => void loadScenarios()}>Retry connection</button>}
       </div>}
       {judge && draft && <nav className="panel judge-scenarios" aria-label="Demo scenarios">
+        <a className="button compact" href="#tracking-title">Match library</a>
         <button className="button compact" onClick={() => chooseFixture('full-pitch-channel')}>Load 11v11 demo</button>
         <button className="button compact" onClick={() => chooseFixture('defensive-gap')}>Load 5v5 fallback</button>
       </nav>}
-      {draft && <TrackingPanel onInitialize={scenario => {
-        setScenarios(current => [...current.filter(item => item.id !== scenario.id), scenario])
+      {draft && <TrackingPanel onInitialize={(scenario, clip) => {
+        setSourceClips(current => Object.fromEntries([...Object.entries(current).filter(([id]) => id !== scenario.id).slice(-7), [scenario.id, clip]]))
+        setScenarios(current => [...current.filter(item => item.id !== scenario.id && !item.tracking), ...current.filter(item => item.id !== scenario.id && item.tracking).slice(-7), scenario])
         load(scenario)
         setView('2D')
       }} />}
@@ -128,6 +132,7 @@ export default function App() {
           {hasComparison ? <ComparisonResults /> : <Results />}
           <StrategyLab />
           <BranchExplorer />
+          <AssistantPanel clip={sourceClips[draft.id]} />
           <CoachPanel onFocus={() => setView('2D')} />
           <EventLog scenario={draft} />
         </div>

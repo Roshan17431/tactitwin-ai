@@ -116,6 +116,7 @@ export interface ShotLook {
   keeperClearance: number | null
 }
 export interface Analytics {
+  evidenceId?: string
   version: 2
   frameTime: number | null
   columns: number

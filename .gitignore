@@ -7,3 +7,6 @@ dist/
 playwright-report/
 test-results/
 .DS_Store
+
+# Local third-party recording and derived clips
+.tactitwin-local/

@@ -14,14 +14,17 @@ def measure(base_url, endpoint, payload, samples):
     body = json.dumps(payload).encode()
     times = []
     response = None
+    size = 0
     for index in range(samples + 1):
         request = Request(f"{base_url}/api/{endpoint}", data=body, headers={"Content-Type": "application/json"})
         started = perf_counter()
         with urlopen(request, timeout=25) as reply:
-            response = json.load(reply)
+            raw = reply.read()
+            response = json.loads(raw)
+            size = len(raw)
         if index > 0:
             times.append(1000 * (perf_counter() - started))
-    return response, dict(samples=samples, p50_ms=float(np.median(times)), p95_ms=float(np.percentile(times, 95)))
+    return response, dict(samples=samples, p50_ms=float(np.median(times)), p95_ms=float(np.percentile(times, 95)), response_bytes=size)
 
 
 def main():
@@ -30,6 +33,7 @@ def main():
     parser.add_argument("--samples", type=int, default=20)
     parser.add_argument("--trials", type=int, default=256)
     parser.add_argument("--fixture", choices=["defensive-gap", "full-pitch-channel"], default="defensive-gap")
+    parser.add_argument("--v3", action="store_true", help="Also measure strategy, path grouping, and coach analysis")
     parser.add_argument("--max-defenders", type=int, choices=[1, 2])
     args = parser.parse_args()
     if args.samples < 1 or not 1 <= args.trials <= 1000:
@@ -48,7 +52,7 @@ def main():
     comparison, compare_times = measure(args.url, "compare", {"original": source, "edited": edited, **options}, args.samples)
     optimization, opt_times = measure(args.url, "optimize", {"original": source, "scenario": edited, "maxDefenders": max_defenders, **options}, args.samples)
     validation = optimization["validation"]
-    print(json.dumps({
+    report = {
         "fixture": args.fixture,
         "settings": options,
         "simulate": {**sim_times, "outcomes": simulation["metrics"]["outcomes"]},
@@ -70,7 +74,21 @@ def main():
             "delta": validation["delta"],
             "moves": optimization["moves"],
         },
-    }, indent=2))
+    }
+    if args.v3:
+        low_block = {"policy": "low-block"}
+        counter = {"policy": "zonal", "attackStyle": "direct"}
+        tasks = {
+            "strategy_two_variants": ("strategy", {"scenario": source, "variants": [low_block, counter]}),
+            "branch_explorer": ("branches", {"original": source, "edited": {**source, **low_block}}),
+            "assistant_strategy_analysis": ("strategy", {"scenario": source, "variants": [low_block]}),
+            "spatial_analysis": ("analytics", {"scenario": source}),
+        }
+        for name, (endpoint, payload) in tasks.items():
+            settings = options if endpoint != "analytics" else {}
+            _, timing = measure(args.url, endpoint, {**payload, **settings}, args.samples)
+            report[name] = timing
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

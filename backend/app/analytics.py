@@ -1,5 +1,7 @@
 """Spatial heuristics for starting positions or a supplied replay snapshot."""
 from collections import deque
+from hashlib import sha256
+import json
 
 import numpy as np
 
@@ -110,8 +112,10 @@ def analyze(scenario, frame=None):
             origin=Point(x=start[0], y=start[1]), proxy=quality, distance=distance, openingDegrees=np.degrees(opening),
             nearestDefenderDistance=pressure, keeperClearance=clearance,
         )
+    input_ = [2, scenario.model_dump(mode="json"), None if frame is None else frame.t]
+    evidence = sha256(json.dumps(input_, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
     return Analytics(
-        frameTime=frame.t if frame else None, columns=COLUMNS, rows=ROWS, attackControl=control.tolist(), lanes=lanes,
+        evidenceId=evidence, frameTime=frame.t if frame else None, columns=COLUMNS, rows=ROWS, attackControl=control.tolist(), lanes=lanes,
         gaps=connected_gaps(scenario.pitch, scenario.direction, grid, control, defence), shot=shot,
         method="Arrival-time heuristic using current positions, velocity, reaction delay and acceleration",
     )

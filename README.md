@@ -58,3 +58,11 @@ Choose **Judge mode → Load 11v11 demo** for the full-pitch walkthrough. Inspec
 - [V2 demo walkthrough](docs/V2_DEMO.md)
 - [Local tracking CSV and JSON format](docs/TRACKING.md)
 - [V2 roadmap and verification](docs/V2_STATUS.md)
+
+## V3 upgrade
+
+The Strategy Lab runs matched alternatives from one setup. Player profiles support isolated sensitivity tests, and Attack paths organizes the sampled outcomes into synchronized representative pairs. **Ask the coach** is an offline question interface that links answers to simulator evidence. The match library accepts the local Metrica sample through its adapter or the included synthetic fallback.
+
+- [Two-minute offline demo](docs/V3_DEMO.md)
+- [Metrica source and adapter instructions](docs/V3_DATA_SOURCES.md)
+- [V3 verification and benchmark record](docs/V3_STATUS.md)

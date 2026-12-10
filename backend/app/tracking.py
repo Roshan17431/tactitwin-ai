@@ -16,6 +16,7 @@ MAX_FRAMES = 180
 MAX_ROWS = MAX_FRAMES * 23
 MAX_VELOCITY_GAP = 1.0
 SAMPLE = Path(__file__).resolve().parents[2] / "data" / "tracking" / "synthetic-channel.csv"
+LOCAL_MATCH = SAMPLE.parents[2] / ".tactitwin-local" / "metrica-episode.json"
 REQUIRED_COLUMNS = {"timestamp_s", "player_id", "team", "role", "x_m", "y_m"}
 OPTIONAL_COLUMNS = {"owner_id", "number", "name"}
 TrackingId = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,23}$")]

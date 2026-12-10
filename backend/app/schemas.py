@@ -282,6 +282,7 @@ class ShotLook(Contract):
 
 
 class Analytics(Contract):
+    evidenceId: str
     version: Literal[2] = 2
     frameTime: float | None = None
     columns: int

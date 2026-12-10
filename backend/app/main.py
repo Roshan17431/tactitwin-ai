@@ -8,7 +8,7 @@ from .comparison import compare
 from .engine import MODEL, simulate
 from .optimizer import optimize
 from .scenarios import load_scenarios
-from .tracking import SAMPLE, TrackingImport, TrackingUpload, import_tracking
+from .tracking import LOCAL_MATCH, MAX_FILE_BYTES, SAMPLE, TrackingImport, TrackingUpload, import_tracking
 from .strategy import strategy_lab
 from .schemas import BranchAnalysis, StrategyLab, StrategyRequest, Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
 
@@ -84,4 +84,21 @@ def explore_branches(request: CompareRequest, response: Response) -> BranchAnaly
         response.headers["Server-Timing"] = f"branches;dur={(perf_counter() - started) * 1000:.1f}"
         return result
     except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.get("/api/tracking/local-match")
+def tracking_local_match() -> TrackingImport:
+    try:
+        with LOCAL_MATCH.open("rb") as source:
+            data = source.read(MAX_FILE_BYTES + 1)
+        if len(data) > MAX_FILE_BYTES:
+            raise ValueError("The local match exceeds 1 MiB")
+        result = import_tracking(data.decode("utf-8"), "json")
+        if result.clip.metadata.kind != "observed" or not result.clip.metadata.lineage:
+            raise ValueError("The local match must be an observed clip prepared with the Metrica adapter")
+        return result
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="No local Metrica episode. Import a file or load the synthetic sample.") from error
+    except (ValueError, OSError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error

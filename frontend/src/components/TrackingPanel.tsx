@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, FolderOpen, Upload } from 'lucide-react'
 import { request } from '../api'
 import { initializeTracking, previewSetup } from '../tracking'
-import type { Scenario, TrackingImport } from '../types'
+import type { Scenario, TrackingClip, TrackingImport } from '../types'
 import { Pitch } from './Pitch'
 
 const MAX_FILE_BYTES = 1024 * 1024
 
-export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scenario) => void }) {
+export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scenario, clip: TrackingClip) => void }) {
   const [open, setOpen] = useState(false)
   const [loaded, setLoaded] = useState<TrackingImport>()
   const [index, setIndex] = useState(0)
@@ -92,6 +92,9 @@ export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scena
             if (file) void upload(file)
           }} />
         </label>
+        <button className="button" disabled={loading} onClick={() => void acquire(signal => request<TrackingImport>('/tracking/local-match', undefined, signal))}>
+          Load local match
+        </button>
         <button className="button" disabled={loading} onClick={() => void acquire(signal => request<TrackingImport>('/tracking/sample', undefined, signal))}>
           Load synthetic sample
         </button>
@@ -149,7 +152,7 @@ export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scena
           </label>
           <button className="button primary" disabled={!direction || !ownerId || playing || Boolean(lineage && clip.lineup.length !== 22)} onClick={() => {
             if (!direction || !ownerId) return
-            onInitialize(initializeTracking(clip, index, direction, ownerId))
+            onInitialize(initializeTracking(clip, index, direction, ownerId), clip)
             setOpen(false)
           }}>Start simulated continuation</button>
         </div>

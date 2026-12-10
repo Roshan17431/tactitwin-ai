@@ -285,3 +285,7 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .branch-pitches { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .branch-events { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
 .branch-events ol { margin: 4px 0; padding-left: 0; list-style: none; display: grid; gap: 3px; max-height: 146px; overflow: auto; }
+.assistant-form input { flex: 1; min-width: 170px; color: #edf5ed; background: #101713; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+.assistant-answer { border-left: 3px solid #8baf61; margin: 0; background: #182820; padding: 9px 12px; border-radius: 5px; font-size: 12px; display: grid; gap: 5px; }
+.assistant-answer h3 { font-size: 14px; margin: 0; }
+.assistant-answer a { color: var(--accent); overflow-wrap: anywhere; }

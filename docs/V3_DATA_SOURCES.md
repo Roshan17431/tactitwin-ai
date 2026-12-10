@@ -30,3 +30,5 @@ Run the adapter from `backend/` with the three files downloaded from the revisio
 ```
 
 Import that JSON through **Import tracking**. Missing team frames or a changed lineup are skipped and counted. Missing or just-outside-pitch ball samples are omitted. Coordinates are never clamped to fabricate a source position. The lineage records source file SHA-256 hashes, frame IDs, cadence and simulation role assignments.
+
+For the one-click local demo, place the normalized file at `.tactitwin-local/metrica-episode.json` in the repository root. This path is ignored by Git. **Load local match** reads only that file from the loopback engine. The upload workflow also accepts a locally selected converted JSON.
