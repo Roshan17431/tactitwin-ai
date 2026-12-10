@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException
+from time import perf_counter
+
+from fastapi import FastAPI, HTTPException, Response
 
 from .analytics import analyze
 from .comparison import compare
@@ -35,9 +37,12 @@ def compare_setups(request: CompareRequest) -> Comparison:
 
 
 @app.post("/api/optimize")
-def optimize_setup(request: OptimizeRequest) -> Optimization:
+def optimize_setup(request: OptimizeRequest, response: Response) -> Optimization:
+    started = perf_counter()
     try:
-        return optimize(request)
+        result = optimize(request)
+        response.headers["Server-Timing"] = f"optimization;dur={(perf_counter() - started) * 1000:.1f}"
+        return result
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 

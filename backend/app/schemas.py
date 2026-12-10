@@ -177,7 +177,8 @@ class OptimizeRequest(RunSettings):
     original: Scenario | None = None
     allowedDefenders: list[PlayerId] | None = Field(default=None, max_length=22)
     maxDisplacement: float = Field(default=3, ge=0.5, le=6)
-    searchTrials: int = Field(default=96, ge=16, le=192)
+    maxDefenders: Literal[1, 2] = 1
+    searchTrials: int | None = Field(default=None, ge=16, le=192)
 
 
 class Move(Contract):
@@ -190,12 +191,16 @@ class RankedCandidate(Contract):
     moves: list[Move]
     searchGoalRate: float
     perPolicy: dict[Policy, float]
+    primaryMetrics: Metrics
+    totalDisplacement: float
 
 
 class Optimization(Contract):
     reference: Simulation | None
     validation: Comparison
     attemptedDelta: PairedDelta
+    attemptedMetrics: Metrics
+    attemptedMoves: list[Move]
     recommended: Scenario
     moves: list[Move]
     accepted: bool
@@ -204,6 +209,8 @@ class Optimization(Contract):
     searchSeed: int
     searchTrials: int
     maxDisplacement: float
+    maxDefenders: Literal[1, 2]
+    minSpacing: float
     policies: list[Policy]
 
 

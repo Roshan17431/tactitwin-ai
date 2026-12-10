@@ -45,8 +45,7 @@ export function ComparisonResults() {
   const tracks = (Object.keys(trackLabels) as Track[]).filter(key => runs[key])
   const model = result.original.model
   const change = optimization?.attemptedDelta ?? result.delta
-  const move = optimization?.moves[0]
-  const movedPlayer = move ? draft?.players.find(player => player.id === move.id) : undefined
+  const playerName = (id: string) => draft?.players.find(player => player.id === id)?.name ?? id
   const unchanged = optimization && !optimization.candidates[0].moves.length
   const direction = change.goalRate < 0 ? <ArrowDownRight size={18} /> : change.goalRate > 0 ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />
   return <section className="panel results comparison-results" aria-labelledby="comparison-title">
@@ -61,8 +60,9 @@ export function ComparisonResults() {
           ? 'Edited → optimized · Independent validation' : 'The leading candidate missed the independent validation threshold.'
           : 'Matched seed bank across both setups'}</p>
         <p>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</p>
-        {move && <p>{movedPlayer?.name ?? move.id} moves {Math.hypot(move.to.x - move.origin.x, move.to.y - move.origin.y).toFixed(1)} m
-          to ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m.</p>}
+        {optimization?.moves.map(move => <p key={move.id}>{playerName(move.id)} moves {Math.hypot(move.to.x - move.origin.x, move.to.y - move.origin.y).toFixed(1)} m
+          to ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m.</p>)}
+        {optimization && <p>Fresh-bank goal rate {rate(result.original.metrics.goalRate)} → {rate(optimization.attemptedMetrics.goalRate)} for the search leader.</p>}
         <p>{change.fewerGoals} paired trials prevented a goal · {change.moreGoals} conceded a goal that the reference avoided.</p>
       </div>
     </div>
@@ -75,11 +75,14 @@ export function ComparisonResults() {
     </div>
     {optimization && <details className="model-details">
       <summary>Candidate ranking · {optimization.candidates.length} simulated / {optimization.generatedCount} feasible</summary>
-      <p className="hint search-metadata">{optimization.searchTrials} trials per policy · {optimization.policies.join(' + ')} · Search seed {optimization.searchSeed} · Up to {optimization.maxDisplacement} m</p>
-      <ol className="candidate-list">{optimization.candidates.map((candidate, index) => <li key={index}>
-        <span>{candidate.moves.length ? candidate.moves.map(move =>
-          `${draft?.players.find(player => player.id === move.id)?.name ?? move.id} to (${move.to.x.toFixed(1)}, ${move.to.y.toFixed(1)}) m`).join(', ') : 'Unchanged setup'}</span>
-        <strong>{rate(candidate.searchGoalRate)}</strong>
+      <p className="hint search-metadata">{optimization.searchTrials} trials per policy · {optimization.policies.join(' + ')} · Search seed {optimization.searchSeed} ·
+        Up to {optimization.maxDefenders} defenders, {optimization.maxDisplacement} m each · {optimization.minSpacing} m minimum spacing</p>
+      <ol className="candidate-list top-candidates" aria-label="Top three screening options">{optimization.candidates.slice(0, 3).map((candidate, index) => <li key={index}>
+        <div><span>{candidate.moves.length ? candidate.moves.map(move =>
+          `${playerName(move.id)} to (${move.to.x.toFixed(1)}, ${move.to.y.toFixed(1)}) m`).join(' · ') : 'Unchanged setup'}</span>
+          <small>{index > 0 ? 'Exploratory' : 'Search leader'} · {candidate.totalDisplacement.toFixed(1)} m total · {rate(candidate.primaryMetrics.turnoverRate)} turnovers ·
+            {' '}{rate(candidate.primaryMetrics.passCompletion)} pass completion · {candidate.primaryMetrics.interceptions} interceptions</small></div>
+        <strong className="screening-rate">{rate(candidate.searchGoalRate)}</strong>
       </li>)}</ol>
     </details>}
     <details className="model-details"><summary>Model assumptions</summary>

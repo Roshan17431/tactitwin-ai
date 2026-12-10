@@ -23,6 +23,7 @@ export default function App() {
   const simulate = useStudio(state => state.simulate)
   const compare = useStudio(state => state.compare)
   const optimize = useStudio(state => state.optimize)
+  const cancel = useStudio(state => state.cancel)
   const hasComparison = useStudio(state => Boolean(state.comparison || state.optimization))
   const reset = useStudio(state => state.reset)
   const replay = useStudio(state => state.replay)
@@ -65,7 +66,9 @@ export default function App() {
           <button className="button primary" disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /> Optimize defence</button>
         </div>
       </div>
-      {busy && <div className="busy-banner" role="status"><LoaderCircle size={15} className="spinner" />{busy}</div>}
+      {busy && <div className="busy-banner" role="status"><LoaderCircle size={15} className="spinner" />{busy}
+        <button className="button compact" onClick={cancel}>Cancel run</button>
+      </div>}
       {(loadError || error) && <div className="alert" role="alert"><CircleAlert size={17} />
         <span>{loadError ?? error}</span>
         {loadError && <button className="button" onClick={() => void loadScenarios()}>Retry connection</button>}

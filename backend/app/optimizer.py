@@ -1,14 +1,17 @@
 from dataclasses import dataclass
-from math import cos, pi, sin
+from itertools import combinations
+from math import cos, hypot, pi, sin
 
 import numpy as np
 
 from .comparison import check_pair, describe, paired_delta
-from .engine import GOAL, rollouts
+from .engine import rollouts, summarize
 from .schemas import Comparison, Move, Optimization, OptimizeRequest, Point, RankedCandidate, Scenario
 from .tactics import lane_margin, norm
 
 SHORTLIST = 12
+PAIR_SHORTLIST = 6
+MIN_SPACING = 0.85
 MINIMUM_GAIN = 0.01
 
 
@@ -46,7 +49,7 @@ def geometric_priority(scenario):
     return float(control.mean() + 0.25 * pressure)
 
 
-def candidates(scenario, allowed, radius):
+def candidates(scenario, allowed, radius, max_defenders=1):
     defenders = {
         player.id for player in scenario.players if player.team == "B"
         and player.role != "Keeper" and player.id != scenario.ball.owner
@@ -65,7 +68,7 @@ def candidates(scenario, allowed, radius):
                 y = player.y + sin(theta) * displacement
                 if not (0 <= x <= scenario.pitch.length and 0 <= y <= scenario.pitch.width):
                     continue
-                if any((x - p.x)**2 + (y - p.y)**2 < 0.85**2 for p in scenario.players if p.id != player.id):
+                if any((x - p.x)**2 + (y - p.y)**2 < MIN_SPACING**2 for p in scenario.players if p.id != player.id):
                     continue
                 moved = player.model_copy(update={"x": x, "y": y})
                 updated = scenario.model_copy(update={
@@ -73,12 +76,29 @@ def candidates(scenario, allowed, radius):
                 })
                 move = Move(id=player.id, origin=Point(x=player.x, y=player.y), to=Point(x=x, y=y))
                 result.append(Candidate(updated, [move], geometric_priority(updated), displacement))
+    if max_defenders == 2:
+        result.extend(combined_candidates(scenario, shortlist(result)[1:]))
     return result
+
+
+def combined_candidates(scenario, singles):
+    for left, right in combinations(singles, 2):
+        a, b = left.moves[0], right.moves[0]
+        if a.id == b.id or hypot(a.to.x - b.to.x, a.to.y - b.to.y) < MIN_SPACING:
+            continue
+        positions = {a.id: a.to, b.id: b.to}
+        players = [
+            player.model_copy(update=positions[player.id].model_dump()) if player.id in positions else player
+            for player in scenario.players
+        ]
+        setup = scenario.model_copy(update={"players": players})
+        yield Candidate(setup, [a, b], geometric_priority(setup), left.displacement + right.displacement)
 
 
 def shortlist(pool):
     unchanged, *moves = pool
-    by_geometry = sorted(moves, key=lambda item: item.geometry, reverse=True)
+    by_geometry = sorted((item for item in moves if len(item.moves) == 1), key=lambda item: item.geometry, reverse=True)
+    pairs = sorted((item for item in moves if len(item.moves) == 2), key=lambda item: item.geometry, reverse=True)
     # Include the strongest geometry for each defender before filling from the overall ranking.
     representatives = {}
     for item in by_geometry:
@@ -86,24 +106,29 @@ def shortlist(pool):
     leaders = list(representatives.values())[:SHORTLIST]
     visited = {id(item) for item in leaders}
     extra = [item for item in by_geometry if id(item) not in visited]
-    return [unchanged, *(leaders + extra)[:SHORTLIST]]
+    return [unchanged, *(leaders + extra)[:SHORTLIST], *pairs[:PAIR_SHORTLIST]]
 
 
 def optimize(request: OptimizeRequest):
     scenario = request.scenario
     if request.original is not None:
         check_pair(request.original, scenario)
-    pool = candidates(scenario, request.allowedDefenders, request.maxDisplacement)
+    pool = candidates(scenario, request.allowedDefenders, request.maxDisplacement, request.maxDefenders)
+    search_trials = request.searchTrials or (48 if len(scenario.players) == 22 else 96)
     policies = [scenario.policy, "low-block" if scenario.policy != "low-block" else "press"]
     ranked = []
     for item in shortlist(pool):
-        splits = {}
+        metrics = {}
         for policy in policies:
             setup = item.scenario.model_copy(update={"policy": policy})
-            batch = rollouts(setup, seed=request.seed, trials=request.searchTrials, horizon=request.horizon)
-            splits[policy] = float((batch.outcomes == GOAL).mean())
+            batch = rollouts(setup, seed=request.seed, trials=search_trials, horizon=request.horizon)
+            metrics[policy] = summarize(batch)
+        splits = {policy: report.goalRate for policy, report in metrics.items()}
         goal_rate = (2 * splits[policies[0]] + splits[policies[1]]) / 3
-        ranked.append((item, RankedCandidate(moves=item.moves, searchGoalRate=goal_rate, perPolicy=splits)))
+        ranked.append((item, RankedCandidate(
+            moves=item.moves, searchGoalRate=goal_rate, perPolicy=splits,
+            primaryMetrics=metrics[policies[0]], totalDisplacement=item.displacement,
+        )))
     ranked.sort(key=lambda row: (row[1].searchGoalRate, row[0].displacement))
     best = ranked[0][0]
 
@@ -129,9 +154,10 @@ def optimize(request: OptimizeRequest):
             original=original_result, edited=edited_result,
             delta=attempted_delta if accepted else paired_delta(before, before, identical=True),
         ),
-        attemptedDelta=attempted_delta, recommended=recommended,
+        attemptedDelta=attempted_delta, attemptedMetrics=summarize(attempt),
+        attemptedMoves=best.moves, recommended=recommended,
         moves=best.moves if accepted else [], accepted=accepted,
         candidates=[row[1] for row in ranked], generatedCount=len(pool),
-        searchSeed=request.seed, searchTrials=request.searchTrials,
-        maxDisplacement=request.maxDisplacement, policies=policies,
+        searchSeed=request.seed, searchTrials=search_trials, maxDefenders=request.maxDefenders,
+        maxDisplacement=request.maxDisplacement, minSpacing=MIN_SPACING, policies=policies,
     )

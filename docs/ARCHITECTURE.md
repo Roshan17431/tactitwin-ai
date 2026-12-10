@@ -40,3 +40,7 @@ The original fixture and active draft are independent. Position, settings and po
 The synthetic 11v11 scenario is an additive version 1 fixture. It uses the same engine, position bounds, ball ownership contract and replay snapshots. Optional attack and defence formation fields select team-relative anchors for ten ordered outfield players. The two goalkeeper identities remain fixed across comparisons.
 
 Analytics response version 2 accepts an optional discrete replay `frame`. It includes sampled lane margins and potential contacts, connected weak areas near the defended goal, and an uncalibrated geometric shot look. The renderer pauses snapshot analysis while playback advances.
+
+## Two-defender search
+
+The `maxDefenders` option selects one or up to two outfield defenders. The pair beam combines shortlisted singles with distinct IDs and tests combined clearance. The screening cap is 13 one-move-or-unchanged candidates and 6 pairs. The default screening bank has 48 trials per policy for 11v11 and 96 for small-sided setups. The app reports the active budget, seed, ranked alternatives, adverse metrics, and fresh-bank result. The HTTP response includes optimizer duration in `Server-Timing`.

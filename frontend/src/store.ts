@@ -20,6 +20,7 @@ interface Studio {
   selected: string
   dirty: boolean
   busy: string | null
+  maxDefenders: 1 | 2
   error: string | null
   runs: Runs
   track: Track
@@ -41,6 +42,8 @@ interface Studio {
   simulate: () => Promise<void>
   compare: () => Promise<void>
   optimize: () => Promise<void>
+  setMaxDefenders: (count: 1 | 2) => void
+  cancel: () => void
   setTrack: (track: Track) => void
   edit: () => void
   toggle: () => void
@@ -95,6 +98,7 @@ export const useStudio = create<Studio>((set, get) => {
     selected: 'ball',
     dirty: false,
     busy: null,
+    maxDefenders: 1,
     error: null,
     ...clearResults,
     speed: 1,
@@ -106,7 +110,7 @@ export const useStudio = create<Studio>((set, get) => {
         selected: (scenario.players.find(player => player.role === 'Centre Back' && player.team === 'B') ??
           scenario.players.find(player => player.team === 'B'))?.id ?? 'ball',
         settings: { ...initialSettings, seed: scenario.seed }, dirty: false,
-        busy: null, error: null, ...clearResults,
+        busy: null, maxDefenders: scenario.players.length === 22 ? 2 : 1, error: null, ...clearResults,
       })
     },
     reset() {
@@ -165,11 +169,19 @@ export const useStudio = create<Studio>((set, get) => {
       await evaluate<Comparison>('/compare', 'Comparing setups…', { original, edited: draft, ...settings },
         result => present({ original: result.original, edited: result.edited }, 'edited', result))
     },
+    cancel() {
+      cancelRequest()
+      set({ busy: null, error: null })
+    },
+    setMaxDefenders(maxDefenders) {
+      cancelRequest()
+      set({ ...(get().optimization ? clearResults : {}), maxDefenders, busy: null, error: null })
+    },
     async optimize() {
-      const { draft, baseline, settings } = get()
+      const { draft, baseline, settings, maxDefenders } = get()
       if (!draft || !baseline) return
       const original = { ...baseline, policy: draft.policy }
-      await evaluate<Optimization>('/optimize', 'Searching defender positions…', { original, scenario: draft, ...settings },
+      await evaluate<Optimization>('/optimize', 'Searching defender positions…', { original, scenario: draft, maxDefenders, ...settings },
         result => present({
           original: result.reference ?? undefined, edited: result.validation.original, optimized: result.validation.edited,
         }, 'optimized', undefined, result))

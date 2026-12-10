@@ -32,6 +32,8 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
   const setSettings = useStudio(state => state.setSettings)
   const setPolicy = useStudio(state => state.setPolicy)
   const setFormation = useStudio(state => state.setFormation)
+  const maxDefenders = useStudio(state => state.maxDefenders)
+  const setMaxDefenders = useStudio(state => state.setMaxDefenders)
   const replay = useStudio(state => state.replay)
   const player = scenario.players.find(person => person.id === selected)
   const entity = player ?? scenario.ball
@@ -79,6 +81,12 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
           </select>
         </label>)}
       </div>}
+      <label className="number-label policy-select">Defenders to optimize
+        <select className="entity-select" value={maxDefenders} onChange={event => setMaxDefenders(event.target.value === '2' ? 2 : 1)}>
+          <option value={1}>One defender</option>
+          <option value={2}>Up to two defenders</option>
+        </select>
+      </label>
       <SavedSetup key={scenario.id} scenario={scenario} />
     </section>
   </div>

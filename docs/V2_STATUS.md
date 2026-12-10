@@ -6,8 +6,8 @@ V2 started on December 10, 2026, on branch `v2-upgrade` from verified V1 commit 
 | Baseline v1 | Passed | Clean `main` at `043b8d7`, Pytest 18 passed. Prior V1 browser gate had 9 tests in each Chrome mode. Fresh 5v5 timing below. |
 | 7 | Passed | Pytest 20, Vitest 10, Playwright 10, typecheck and build passed. An edited 22-player setup reached the compare API, and 2D/3D retained the same replay time. |
 | 8 | Passed | Pytest 23, Vitest 10, Playwright 11, typecheck and build passed. Mirrored control grids and lane contacts, controlled blocker, replay-frame validation and two-panel overlays verified. |
-| 9 | In progress | One- and two-defender search. |
-| 10 | Pending | |
+| 9 | Passed | Pytest 24, Vitest 10, Playwright 12, typecheck and build passed. Pair feasibility, replay and fresh validation verified. |
+| 10 | In progress | Evidence-linked offline coaching panel. |
 | 11 | Pending | |
 | 12 | Pending | |
 
@@ -35,3 +35,9 @@ The source pack's new files were copied at their documented paths. V1 phase file
 - Pass risk samples five positions and labels the minimum time margin, potential interceptor and contact location. Connected attacker-controlled cells in the last 44% of the attack direction form up to three gap overlays. The nearest defender is a spatial association.
 - The shot look weighs distance, opening angle, nearby pressure and keeper position. Full-pitch shot decisions use this score. The pre-existing small-sided rollout thresholds remain in place.
 - The editor labels setup overlays and uses actual snapshots when paused on a replay frame. Split replay can analyze original and edited frames independently.
+
+## Phase 9
+
+- The original single-move path remains available. The 11v11 default searches one or two distinct outfield defenders, each within 3 m and at least 0.85 m from other starting players. Browser cancellation discards the pending response. Server compute is bounded by the requested budget.
+- Eight warmed loopback requests for the unchanged 11v11 fixture at seed 1107, 10 s and 256 fresh trials measured 3.186 / 3.291 s p50 / p95. The search screened 19 of 225 feasible options over two policies at 48 trials each. The screening leader had a zero fresh-bank goal-rate change and the result kept the original shape.
+- The top three screening alternatives carry goals, turnover rate, completed passes, interceptions and displacement. The final recommendation uses the separate validation comparison only.

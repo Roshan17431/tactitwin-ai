@@ -66,11 +66,19 @@ export interface PairedDelta {
 }
 export interface Comparison { original: Simulation; edited: Simulation; delta: PairedDelta }
 export interface Move { id: string; origin: Point; to: Point }
-export interface RankedCandidate { moves: Move[]; searchGoalRate: number; perPolicy: Partial<Record<Policy, number>> }
+export interface RankedCandidate {
+  moves: Move[]
+  searchGoalRate: number
+  perPolicy: Partial<Record<Policy, number>>
+  primaryMetrics: Metrics
+  totalDisplacement: number
+}
 export interface Optimization {
   reference: Simulation | null
   validation: Comparison
   attemptedDelta: PairedDelta
+  attemptedMetrics: Metrics
+  attemptedMoves: Move[]
   recommended: Scenario
   moves: Move[]
   accepted: boolean
@@ -79,6 +87,8 @@ export interface Optimization {
   searchSeed: number
   searchTrials: number
   maxDisplacement: number
+  maxDefenders: 1 | 2
+  minSpacing: number
   policies: Policy[]
 }
 

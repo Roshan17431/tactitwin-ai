@@ -76,3 +76,33 @@ def test_optimizer_validates_an_improvement_on_the_defensive_gap_fixture():
     assert result.validation.delta.goalRate < -0.01
     assert result.validation.delta.interval[1] < 0
     assert result.validation.edited.metrics.goalRate < result.validation.original.metrics.goalRate
+
+
+def test_two_defender_search_is_bounded_distinct_and_reproducible():
+    from app.optimizer import candidates, optimize
+    from app.scenarios import load_scenarios
+    from app.schemas import OptimizeRequest
+
+    scenario = next(item for item in load_scenarios() if item.id == "full-pitch-channel")
+    pool = candidates(scenario, ["B4", "B5"], 3, max_defenders=2)
+    combined = [candidate for candidate in pool if len(candidate.moves) == 2]
+    assert combined
+    for candidate in combined:
+        assert {move.id for move in candidate.moves} == {"B4", "B5"}
+        for move in candidate.moves:
+            assert 0 < hypot(move.to.x - move.origin.x, move.to.y - move.origin.y) <= 3 + 1e-8
+            assert 0 <= move.to.x <= 105 and 0 <= move.to.y <= 68
+        assert hypot(candidate.moves[0].to.x - candidate.moves[1].to.x,
+                     candidate.moves[0].to.y - candidate.moves[1].to.y) >= 0.85
+    request = OptimizeRequest(
+        scenario=scenario, seed=24, trials=32, horizon=4, maxDefenders=2, searchTrials=16, allowedDefenders=["B4", "B5"],
+    )
+    result = optimize(request)
+    assert result == optimize(request)
+    assert result.maxDefenders == 2
+    assert len(result.candidates) <= 19
+    assert any(len(option.moves) == 2 for option in result.candidates)
+    assert any(not option.moves for option in result.candidates)
+    assert result.validation.original.model.seed != result.searchSeed
+    assert result.validation.original.model.trials == 32
+    assert result.attemptedMetrics.goalRate - result.validation.original.metrics.goalRate == pytest.approx(result.attemptedDelta.goalRate)
