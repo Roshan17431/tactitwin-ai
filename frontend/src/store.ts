@@ -1,0 +1,183 @@
+import { create } from 'zustand'
+import { request } from './api'
+import type { Comparison, Optimization, Point, Policy, RunSettings, Scenario, Simulation, Track } from './types'
+
+export function clamp(value: number, low: number, high: number) {
+  return Math.min(high, Math.max(low, value))
+}
+
+const initialSettings = { seed: 2718, trials: 256, horizon: 10 }
+type Runs = Partial<Record<Track, Simulation>>
+const initialReplay = { time: 0, duration: 0, playing: false, replay: false }
+
+const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined }
+
+interface Studio {
+  baseline?: Scenario
+  draft?: Scenario
+  settings: RunSettings
+  selected: string
+  dirty: boolean
+  busy: string | null
+  error: string | null
+  runs: Runs
+  track: Track
+  comparison?: Comparison
+  optimization?: Optimization
+  time: number
+  duration: number
+  playing: boolean
+  replay: boolean
+  speed: number
+  load: (scenario: Scenario) => void
+  reset: () => void
+  select: (id: string) => void
+  move: (id: string, point: Point) => void
+  setPolicy: (policy: Policy) => void
+  restore: (draft: Scenario, settings: RunSettings) => void
+  setSettings: (settings: Partial<RunSettings>) => void
+  simulate: () => Promise<void>
+  compare: () => Promise<void>
+  optimize: () => Promise<void>
+  setTrack: (track: Track) => void
+  edit: () => void
+  toggle: () => void
+  seek: (time: number) => void
+  advance: (seconds: number) => void
+  setSpeed: (value: number) => void
+}
+
+let activeRequest: AbortController | null = null
+
+function cancelRequest() {
+  activeRequest?.abort()
+  activeRequest = null
+}
+
+function edited(baseline: Scenario | undefined, draft: Scenario) {
+  return baseline?.policy !== draft.policy || baseline.ball.owner !== draft.ball.owner ||
+    baseline.ball.x !== draft.ball.x || baseline.ball.y !== draft.ball.y ||
+    draft.players.some((player, index) => {
+      const original = baseline.players[index]
+      return original.x !== player.x || original.y !== player.y
+    })
+}
+
+export const useStudio = create<Studio>((set, get) => {
+  function present(runs: Runs, track: Track, comparison?: Comparison, optimization?: Optimization) {
+    const duration = Math.max(0, ...Object.values(runs).map(run => run.trace.frames.at(-1)?.t ?? 0))
+    set({ runs, track, comparison, optimization, duration, time: 0, replay: true, playing: false })
+  }
+
+  async function evaluate<T>(path: string, label: string, payload: unknown, onResult: (result: T) => void) {
+    cancelRequest()
+    const controller = new AbortController()
+    activeRequest = controller
+    set({ busy: label, error: null, playing: false })
+    try {
+      const result = await request<T>(path, payload, controller.signal)
+      if (activeRequest === controller) onResult(result)
+    } catch (error) {
+      if (activeRequest === controller) set({ error: error instanceof Error ? error.message : 'Simulation request failed.' })
+    } finally {
+      if (activeRequest === controller) {
+        activeRequest = null
+        set({ busy: null })
+      }
+    }
+  }
+
+  return {
+    settings: initialSettings,
+    selected: 'ball',
+    dirty: false,
+    busy: null,
+    error: null,
+    ...clearResults,
+    speed: 1,
+
+    load(scenario) {
+      cancelRequest()
+      set({
+        baseline: structuredClone(scenario), draft: structuredClone(scenario),
+        selected: (scenario.players.find(player => player.role === 'Centre Back' && player.team === 'B') ??
+          scenario.players.find(player => player.team === 'B'))?.id ?? 'ball',
+        settings: { ...initialSettings, seed: scenario.seed }, dirty: false,
+        busy: null, error: null, ...clearResults,
+      })
+    },
+    reset() {
+      const { baseline, load } = get()
+      if (baseline) load(baseline)
+    },
+    select: selected => set({ selected }),
+    move(id, point) {
+      const { draft, baseline } = get()
+      if (!draft) return
+      const x = clamp(Math.round(point.x * 10) / 10, 0, draft.pitch.length)
+      const y = clamp(Math.round(point.y * 10) / 10, 0, draft.pitch.width)
+      const entity = id === 'ball' ? draft.ball : draft.players.find(player => player.id === id)
+      if (!entity || (entity.x === x && entity.y === y && (id !== 'ball' || !draft.ball.owner))) return
+      const next = {
+        ...draft,
+        players: id === 'ball' ? draft.players : draft.players.map(player => player.id === id ? { ...player, x, y } : player),
+        ball: id === 'ball' ? { x, y, owner: null } : draft.ball.owner === id ? { ...draft.ball, x, y } : draft.ball,
+      }
+      cancelRequest()
+      set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
+    },
+    setPolicy(policy) {
+      const { draft, baseline } = get()
+      if (!draft || draft.policy === policy) return
+      const next = { ...draft, policy }
+      cancelRequest()
+      set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
+    },
+    restore(draft, settings) {
+      cancelRequest()
+      set({ draft, settings, dirty: edited(get().baseline, draft), busy: null, error: null, ...clearResults })
+    },
+    setSettings(settings) {
+      cancelRequest()
+      set({ settings: { ...get().settings, ...settings }, busy: null, error: null, ...clearResults })
+    },
+    async simulate() {
+      const { draft, settings } = get()
+      if (!draft) return
+      await evaluate<Simulation>('/simulate', 'Running simulation…', { scenario: draft, ...settings },
+        run => present({ edited: run }, 'edited'))
+    },
+    async compare() {
+      const { draft, baseline, settings } = get()
+      if (!draft || !baseline) return
+      const original = { ...baseline, policy: draft.policy }
+      await evaluate<Comparison>('/compare', 'Comparing setups…', { original, edited: draft, ...settings },
+        result => present({ original: result.original, edited: result.edited }, 'edited', result))
+    },
+    async optimize() {
+      const { draft, baseline, settings } = get()
+      if (!draft || !baseline) return
+      const original = { ...baseline, policy: draft.policy }
+      await evaluate<Optimization>('/optimize', 'Searching defender positions…', { original, scenario: draft, ...settings },
+        result => present({
+          original: result.reference ?? undefined, edited: result.validation.original, optimized: result.validation.edited,
+        }, 'optimized', undefined, result))
+    },
+    setTrack(track) {
+      if (get().runs[track]) set({ track, replay: true })
+    },
+    edit: () => set({ replay: false, playing: false }),
+    toggle() {
+      const { duration, playing, time } = get()
+      if (duration <= 0) return
+      set({ replay: true, time: time >= duration ? 0 : time, playing: !playing })
+    },
+    seek: time => set({ time: clamp(time, 0, get().duration), playing: false, replay: true }),
+    advance(seconds) {
+      const { time, duration, speed } = get()
+      const next = Math.min(time + speed * seconds, duration)
+      set({ time: next, playing: next < duration })
+    },
+    setSpeed: speed => set({ speed }),
+  }
+})

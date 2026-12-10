@@ -1,0 +1,215 @@
+from math import hypot
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Policy = Literal["balanced", "press", "low-block"]
+PlayerId = Annotated[str, Field(min_length=1, max_length=24)]
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class Point(Contract):
+    x: float
+    y: float
+
+
+class Pitch(Contract):
+    length: float = Field(ge=24, le=110)
+    width: float = Field(ge=16, le=75)
+    goalWidth: float = Field(ge=2, le=8)
+
+
+class Player(Point):
+    id: PlayerId
+    number: int = Field(ge=1, le=99)
+    name: str = Field(min_length=1, max_length=40)
+    team: Literal["A", "B"]
+    role: Literal["Wing", "Midfield", "Striker", "Keeper", "Fullback", "Centre Back"]
+    vx: float = Field(default=0, ge=-9, le=9)
+    vy: float = Field(default=0, ge=-9, le=9)
+    maxSpeed: float = Field(default=6.5, ge=1, le=9)
+    acceleration: float = Field(default=4.5, ge=1, le=10)
+    reactionTime: float = Field(default=0.28, ge=0, le=1.5)
+    passAccuracy: float = Field(default=0.76, ge=0, le=1)
+
+
+class Ball(Point):
+    owner: PlayerId | None = None
+
+
+class Scenario(Contract):
+    version: Literal[1]
+    id: str = Field(min_length=1, max_length=48)
+    name: str = Field(min_length=1, max_length=80)
+    description: str = Field(max_length=280)
+    synthetic: bool = True
+    pitch: Pitch
+    seed: int = Field(ge=0, le=2**32 - 1)
+    policy: Policy
+    direction: Literal[-1, 1]
+    players: list[Player] = Field(min_length=2, max_length=22)
+    ball: Ball
+
+    @model_validator(mode="after")
+    def validate_setup(self):
+        ids = {player.id for player in self.players}
+        if len(ids) != len(self.players):
+            raise ValueError("Player IDs must be unique")
+        if {player.team for player in self.players} != {"A", "B"}:
+            raise ValueError("Include players for both sides")
+        if self.ball.owner is not None and self.ball.owner not in ids:
+            raise ValueError("Ball owner must be a player in the setup")
+        for entity in [*self.players, self.ball]:
+            if not (0 <= entity.x <= self.pitch.length and 0 <= entity.y <= self.pitch.width):
+                raise ValueError("Positions must be within the pitch")
+        for player in self.players:
+            if hypot(player.vx, player.vy) > player.maxSpeed + 1e-9:
+                raise ValueError(f"Starting speed exceeds the limit for {player.id}")
+        if self.ball.owner is not None:
+            owner = next(player for player in self.players if player.id == self.ball.owner)
+            if hypot(owner.x - self.ball.x, owner.y - self.ball.y) > 1e-6:
+                raise ValueError("An owned ball must start at its owner")
+        return self
+
+
+class RunSettings(Contract):
+    seed: int = Field(default=2718, ge=0, le=2**32 - 1)
+    trials: int = Field(default=256, ge=1, le=1000)
+    horizon: float = Field(default=10, ge=2, le=12)
+
+
+class SimulateRequest(RunSettings):
+    scenario: Scenario
+
+
+Outcome = Literal["goal", "turnover", "timeout"]
+EventKind = Literal["pass", "receive", "shot", "interception", "tackle", "save", "wide", "goal", "timeout", "recovery"]
+
+
+class PlayerFrame(Point):
+    id: PlayerId
+    vx: float
+    vy: float
+
+
+class Frame(Contract):
+    t: float
+    players: list[PlayerFrame]
+    ball: Ball
+
+
+class Event(Contract):
+    t: float
+    kind: EventKind
+    player: PlayerId | None = None
+    target: PlayerId | None = None
+
+
+class Trace(Contract):
+    trial: int
+    outcome: Outcome
+    frames: list[Frame]
+    events: list[Event]
+
+
+class Metrics(Contract):
+    outcomes: dict[Outcome, int]
+    goalRate: float
+    goalInterval: tuple[float, float]
+    turnoverRate: float
+    passAttempts: int
+    completedPasses: int
+    passCompletion: float | None
+    interceptions: int
+    shots: int
+    shotQuality: float | None
+
+
+class ModelInfo(RunSettings):
+    version: str
+    step: float
+    policy: Policy
+    assumptions: list[str]
+
+
+class Simulation(Contract):
+    metrics: Metrics
+    trace: Trace
+    model: ModelInfo
+
+
+class CompareRequest(RunSettings):
+    original: Scenario
+    edited: Scenario
+
+
+class PairedDelta(Contract):
+    goalRate: float
+    interval: tuple[float, float]
+    turnoverRate: float
+    fewerGoals: int
+    moreGoals: int
+
+
+class Comparison(Contract):
+    original: Simulation
+    edited: Simulation
+    delta: PairedDelta
+
+
+class OptimizeRequest(RunSettings):
+    scenario: Scenario
+    original: Scenario | None = None
+    allowedDefenders: list[PlayerId] | None = Field(default=None, max_length=22)
+    maxDisplacement: float = Field(default=3, ge=0.5, le=6)
+    searchTrials: int = Field(default=96, ge=16, le=192)
+
+
+class Move(Contract):
+    id: PlayerId
+    origin: Point
+    to: Point
+
+
+class RankedCandidate(Contract):
+    moves: list[Move]
+    searchGoalRate: float
+    perPolicy: dict[Policy, float]
+
+
+class Optimization(Contract):
+    reference: Simulation | None
+    validation: Comparison
+    attemptedDelta: PairedDelta
+    recommended: Scenario
+    moves: list[Move]
+    accepted: bool
+    candidates: list[RankedCandidate]
+    generatedCount: int
+    searchSeed: int
+    searchTrials: int
+    maxDisplacement: float
+    policies: list[Policy]
+
+
+class AnalyticsRequest(Contract):
+    scenario: Scenario
+
+
+class LaneRisk(Contract):
+    target: PlayerId
+    start: Point
+    end: Point
+    margin: float
+    risk: float
+
+
+class Analytics(Contract):
+    columns: int
+    rows: int
+    attackControl: list[float]
+    lanes: list[LaneRisk]
+    method: str

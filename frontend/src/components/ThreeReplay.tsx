@@ -1,0 +1,201 @@
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import type { ComponentRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei/core/OrbitControls.js'
+import type { Group } from 'three'
+import { frameAt } from '../playback'
+import { useStudio } from '../store'
+import type { Pitch, Player, Scenario } from '../types'
+import { teamColor } from './Pitch'
+import type { CameraPreset } from './PitchView'
+
+function marks({ length, width, goalWidth }: Pitch) {
+  const result: number[] = []
+  const middle = width / 2
+  const box = Math.min(12, width * 0.32)
+  function path(points: [number, number][], y = 0.014) {
+    for (let index = 1; index < points.length; index += 1) {
+      for (const [x, z] of [points[index - 1], points[index]]) result.push(x - length / 2, y, z - middle)
+    }
+  }
+  path([[0, 0], [length, 0], [length, width], [0, width], [0, 0]])
+  path([[length / 2, 0], [length / 2, width]])
+  const centerRadius = Math.min(5.4, width / 6)
+  path(Array.from({ length: 49 }, (_, index) => {
+    const theta = index * Math.PI / 24
+    return [length / 2 + Math.cos(theta) * centerRadius, middle + Math.sin(theta) * centerRadius]
+  }))
+  for (const right of [false, true]) {
+    const lineX = (x: number) => right ? length - x : x
+    path([[lineX(0), middle - box], [lineX(9), middle - box], [lineX(9), middle + box], [lineX(0), middle + box]])
+    path([[lineX(0), middle - goalWidth], [lineX(3.1), middle - goalWidth], [lineX(3.1), middle + goalWidth], [lineX(0), middle + goalWidth]])
+    path(Array.from({ length: 17 }, (_, index) => {
+      const z = -3 + index * 6 / 16
+      return [lineX(5 + Math.sqrt(25 - z * z)), middle + z]
+    }))
+    path([[lineX(6.8), middle - .15], [lineX(6.8), middle + .15]])
+  }
+  return new Float32Array(result)
+}
+
+function Goal({ x, direction, width }: { x: number; direction: 1 | -1; width: number }) {
+  const height = 1.95
+  const depth = 1.65
+  const net = useMemo(() => {
+    const points: number[] = []
+    for (let index = 0; index <= 8; index += 1) {
+      const z = width * (index / 8 - .5)
+      points.push(0, height, z, depth, height / 2, z, depth, height / 2, z, depth, 0, z)
+    }
+    for (let index = 0; index <= 4; index += 1) {
+      const y = index * height / 8
+      points.push(depth, y, -width / 2, depth, y, width / 2)
+      points.push(depth, y, -width / 2, 0, 2 * y, -width / 2)
+      points.push(depth, y, width / 2, 0, 2 * y, width / 2)
+    }
+    return new Float32Array(points)
+  }, [width])
+  return <group position={[x, 0, 0]} scale={[direction, 1, 1]}>
+    {[-width / 2, width / 2].map(z => <mesh key={z} position={[0, height / 2, z]}>
+      <boxGeometry args={[.09, height, .09]} /><meshStandardMaterial color="#d6f0df" />
+    </mesh>)}
+    <mesh position={[0, height, 0]}><boxGeometry args={[.09, .09, width + .09]} /><meshStandardMaterial color="#d6f0df" /></mesh>
+    <lineSegments>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[net, 3]} /></bufferGeometry>
+      <lineBasicMaterial color="#a2cbb4" transparent opacity={.55} />
+    </lineSegments>
+  </group>
+}
+
+function Field({ pitch }: { pitch: Pitch }) {
+  const { length, width, goalWidth } = pitch
+  const geometry = useMemo(() => marks(pitch), [pitch])
+  return <group>
+    <mesh position={[0, -.30, 0]}><boxGeometry args={[length + 6, .53, width + 6]} /><meshStandardMaterial color="#1b3c30" /></mesh>
+    {Array.from({ length: 10 }, (_, index) => <mesh key={index} position={[length * ((index + .5) / 10 - .5), 0, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[length / 10, width]} /><meshStandardMaterial color={index % 2 ? '#225041' : '#26594a'} />
+    </mesh>)}
+    <lineSegments>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[geometry, 3]} /></bufferGeometry>
+      <lineBasicMaterial color="#a7ccb6" />
+    </lineSegments>
+    <Goal x={-length / 2} direction={-1} width={goalWidth} />
+    <Goal x={length / 2} direction={1} width={goalWidth} />
+  </group>
+}
+
+function Figure({ player, selected }: { player: Player; selected: boolean }) {
+  const color = teamColor[player.team]
+  return <>
+    <mesh position={[0, .023, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[.65, 18]} /><meshBasicMaterial color="#061511" transparent opacity={.43} depthWrite={false} />
+    </mesh>
+    {selected && <mesh position={[0, .033, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[.69, .77, 26]} /><meshBasicMaterial color="#eaffbc" />
+    </mesh>}
+    <mesh position={[0, 1.16, 0]}><capsuleGeometry args={[.34, .48, 4, 9]} /><meshStandardMaterial color={color} /></mesh>
+    <mesh position={[0, 1.91, .07]}><sphereGeometry args={[.25, 12, 8]} /><meshStandardMaterial color="#dfba96" /></mesh>
+    {[-1, 1].map(side => <group key={side}>
+      <mesh position={[side * .385, 1.13, .01]} rotation={[0, 0, side * .22]}>
+        <capsuleGeometry args={[.11, .32, 3, 6]} /><meshStandardMaterial color={color} />
+      </mesh>
+      <mesh position={[side * .16, .45, 0]}>
+        <capsuleGeometry args={[.115, .45, 3, 6]} /><meshStandardMaterial color="#233036" />
+      </mesh>
+      <mesh position={[side * .16, .105, .10]}>
+        <boxGeometry args={[.22, .16, .35]} /><meshStandardMaterial color="#e8f2ec" />
+      </mesh>
+    </group>)}
+  </>
+}
+
+function Participants({ scenario }: { scenario: Scenario }) {
+  const renderPlayers = useRef<(Group | null)[]>([])
+  const renderBall = useRef<Group>(null)
+  const selected = useStudio(state => state.selected)
+  const halfLength = scenario.pitch.length / 2
+  const halfWidth = scenario.pitch.width / 2
+  const invalidate = useThree(state => state.invalidate)
+  useEffect(() => useStudio.subscribe(() => invalidate()), [invalidate])
+
+  useFrame(() => {
+    const studio = useStudio.getState()
+    const trace = studio.runs[studio.track]?.trace
+    const frame = studio.replay && trace ? frameAt(trace.frames, studio.time) : undefined
+    scenario.players.forEach((player, index) => {
+      const figure = renderPlayers.current[index]
+      const pose = frame?.players[index] ?? player
+      if (!figure) return
+      figure.position.set(pose.x - halfLength, 0, pose.y - halfWidth)
+      figure.rotation.y = Math.hypot(pose.vx, pose.vy) > .15
+        ? Math.atan2(pose.vx, pose.vy) : (Math.PI / 2) * scenario.direction * (player.team === 'A' ? 1 : -1)
+    })
+    const ball = frame?.ball ?? scenario.ball
+    renderBall.current?.position.set(
+      ball.x - halfLength + (ball.owner ? .62 * scenario.direction : 0), 0,
+      ball.y - halfWidth + (ball.owner ? .52 : 0),
+    )
+  })
+
+  return <>
+    {scenario.players.map((player, index) => <group key={player.id} ref={mesh => { renderPlayers.current[index] = mesh }}>
+      <Figure player={player} selected={selected === player.id} />
+    </group>)}
+    <group ref={renderBall}>
+      <mesh position={[0, .024, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[.34, 14]} /><meshBasicMaterial color="#081510" opacity={.5} transparent depthWrite={false} />
+      </mesh>
+      <mesh position={[0, .29, 0]}><sphereGeometry args={[.28, 12, 9]} /><meshStandardMaterial color="#fff3cc" /></mesh>
+    </group>
+  </>
+}
+
+function Camera({ preset, pitch }: { preset: CameraPreset; pitch: Pitch }) {
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
+  const camera = useThree(state => state.camera)
+  const aspect = useThree(state => state.size.width / Math.max(1, state.size.height))
+  const invalidate = useThree(state => state.invalidate)
+  const span = Math.max(pitch.length, pitch.width * 1.3)
+  useLayoutEffect(() => {
+    const coordinates: Record<CameraPreset, [number, number, number]> = {
+      Isometric: [.76, .90, .73],
+      Overhead: [0, .96, .006],
+      Broadcast: [-.16, .54, .92],
+    }
+    const [x, y, z] = coordinates[preset]
+    const fit = span * Math.max(1, 1.55 / aspect)
+    camera.position.set(x * fit, y * fit, z * fit)
+    const targetOffset = preset === 'Isometric' ? .20 : preset === 'Broadcast' ? .10 : 0
+    controls.current?.target.set(x * fit * targetOffset, 0, z * fit * targetOffset)
+    controls.current?.update()
+    invalidate()
+  }, [preset, span, aspect, camera, invalidate])
+  return <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={span * .36}
+    maxDistance={span * 2} maxPolarAngle={Math.PI * .46} />
+}
+
+function ContextListener({ onError }: { onError: () => void }) {
+  const canvas = useThree(state => state.gl.domElement)
+  useEffect(() => {
+    canvas.addEventListener('webglcontextlost', onError)
+    return () => canvas.removeEventListener('webglcontextlost', onError)
+  }, [canvas, onError])
+  return null
+}
+
+export default function ThreeReplay({ scenario, preset, onError }: {
+  scenario: Scenario; preset: CameraPreset; onError: () => void
+}) {
+  return <div className="three-stage" data-testid="three-stage" aria-label="3D tactical replay">
+    <Canvas dpr={[1, 1.5]} camera={{ fov: 45, near: .1, far: 350 }} frameloop="demand" gl={{ antialias: true }}>
+      <color attach="background" args={['#0d1b17']} />
+      <hemisphereLight args={['#e7f6ed', '#607566', 2.1]} />
+      <directionalLight position={[-22, 25, 14]} color="#f7ffe8" intensity={2.15} />
+      <Field pitch={scenario.pitch} />
+      <Participants scenario={scenario} />
+      <Camera preset={preset} pitch={scenario.pitch} />
+      <ContextListener onError={onError} />
+    </Canvas>
+  </div>
+}

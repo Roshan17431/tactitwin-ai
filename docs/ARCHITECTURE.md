@@ -1,0 +1,36 @@
+# Architecture
+
+The React and TypeScript frontend uses a Zustand store, an SVG pitch editor, and a lazy-loaded Three.js scene built with React Three Fiber and Drei. FastAPI runs a NumPy engine against synthetic JSON fixtures in `data/scenarios/`. Vite proxies API requests to the loopback backend. Geometry, icons and fonts are available locally.
+
+## Coordinates and time
+
+Pitch positions use meters from the top-left in the SVG. X spans 0 to pitch length and Y spans 0 to pitch width. Team A attacks toward the goal set by the fixture's direction. The engine mirrors negative-X attacks into one canonical coordinate system and transforms output back. Three.js maps X and Y to world X and Z. Time is in seconds with a 0.1 s fixed timestep and a shortened final step for fractional horizons.
+
+## Endpoints
+
+| Method and route | Request | Response |
+|---|---|---|
+| GET `/api/health` | — | Engine status and model version |
+| GET `/api/scenarios` | — | Validated fixtures with normalized defaults |
+| POST `/api/simulate` | `scenario`, `seed`, `trials`, `horizon` | Counts, rates, model metadata and a representative event trace |
+| POST `/api/compare` | `original`, `edited` and run settings | Both simulations and paired goal and turnover differences |
+| POST `/api/optimize` | `scenario`, run settings, optional `original`, `allowedDefenders`, `maxDisplacement`, `searchTrials` | Ranked search candidates, fresh-bank comparison, recommendation and traces |
+| POST `/api/analytics` | `scenario` | Setup-time pitch control grid and passing-lane risk estimates |
+
+Schema version 1 uses string player IDs, an ordered lineup, a single nullable ball owner and a direction of 1 or −1. Pydantic validates bounds, unique IDs, initial speed, valid ownership and team membership. API run settings allow a 32-bit unsigned seed, 1–1,000 trials and a 2–12 s horizon. Comparisons require matching pitch, attack direction and ordered identities and capabilities. The browser applies its chosen opponent policy to both setups.
+
+## Simulation and uncertainty
+
+The engine batches independent trials. Acceleration-limited players react to seeded delays and move toward tactical targets. A ball carrier weighs projected lane margins, space, pressure and progress before passing or shooting. A kick has an explicit speed and destination with seeded placement error. Swept player and ball contact detects interceptions, receptions and saves. Pressure can cause tackles, and goalkeeper movement approximates lateral goal coverage. A goal, turnover, or timeout ends the trial. Local steering nudges overlapping bodies apart. Pass and shot trajectories use the pitch plane.
+
+Fixed-size random draw rows keep paired trials aligned when the setups branch. Trial one stays stable if the trial budget changes, and the replay is captured from that same engine run. Goal rates use Wilson 95% intervals. Paired deltas use paired standard errors for populated discordant counts and conservative bounds from adjusted Wilson intervals for sparse counts. These intervals quantify sampling variability. The model and the shot-quality proxy are uncalibrated.
+
+## Constrained search and overlays
+
+The optimizer includes the current setup and tries single outfield-defender moves at two radii and eight bearings. It enforces the displacement radius, pitch bounds and starting clearance. Defaults are 3 m and 96 trials per policy. Arrival-time geometry selects up to 12 moves for rollouts alongside the unchanged candidate. Ranking weighs the active opponent policy twice and a sensitivity policy once. The leader and starting setup are paired on a fresh seed derived from the input seed. A recommendation needs at least a one percentage point reduction in attack goals and a fresh paired interval entirely below zero. The optional fixture reference is also run on that validation bank.
+
+Grid cells report a smooth estimate from the difference in fastest arrival times. Passing lanes use ball arrival versus defenders' arrival at five segment samples. Both reflect the current setup. The editor visualizes representative ghost paths and highlights any recommended starting positions.
+
+## Integration
+
+The original fixture and active draft are independent. Position, settings and policy edits clear stale results, and superseded requests are aborted in the browser. Save and load retain validated editable data in versioned local storage for each scenario. Trial results are recomputed. SVG and WebGL share the same interpolated snapshots, with one playback clock across individual tracks and split 2D. WebGL loads on demand and can fall back to SVG.

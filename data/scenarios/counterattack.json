@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "counterattack",
+  "name": "3v2 Counterattack",
+  "description": "Three attackers break toward a retreating centre back and keeper. Narrow the passing angles before the overload reaches goal.",
+  "synthetic": true,
+  "pitch": { "length": 52, "width": 32, "goalWidth": 5 },
+  "seed": 2141,
+  "policy": "balanced",
+  "direction": 1,
+  "players": [
+    { "id": "A7", "number": 7, "name": "M. Silva", "team": "A", "role": "Wing", "x": 23, "y": 8, "vx": 2.8 },
+    { "id": "A8", "number": 8, "name": "L. Costa", "team": "A", "role": "Midfield", "x": 19, "y": 16, "vx": 3.1 },
+    { "id": "A11", "number": 11, "name": "I. Okafor", "team": "A", "role": "Wing", "x": 24, "y": 24, "vx": 2.6 },
+    { "id": "B4", "number": 4, "name": "S. Morgan", "team": "B", "role": "Centre Back", "x": 34, "y": 16, "vx": 0.8 },
+    { "id": "B1", "number": 1, "name": "K. Novak", "team": "B", "role": "Keeper", "x": 49, "y": 16 }
+  ],
+  "ball": { "x": 19, "y": 16, "owner": "A8" }
+}

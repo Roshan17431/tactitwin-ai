@@ -1,0 +1,47 @@
+from fastapi import FastAPI, HTTPException
+
+from .analytics import analyze
+from .comparison import compare
+from .engine import simulate
+from .optimizer import optimize
+from .scenarios import load_scenarios
+from .schemas import Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
+
+app = FastAPI(title="TactiTwin AI", version="0.1.0")
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "model": "tactitwin-v1"}
+
+
+
+@app.get("/api/scenarios")
+def scenarios() -> list[Scenario]:
+    return load_scenarios()
+
+
+@app.post("/api/simulate")
+def run_simulation(request: SimulateRequest) -> Simulation:
+    return simulate(request.scenario, seed=request.seed, trials=request.trials, horizon=request.horizon)
+
+
+@app.post("/api/compare")
+def compare_setups(request: CompareRequest) -> Comparison:
+    try:
+        return compare(request.original, request.edited, seed=request.seed, trials=request.trials, horizon=request.horizon)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/optimize")
+def optimize_setup(request: OptimizeRequest) -> Optimization:
+    try:
+        return optimize(request)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/analytics")
+def analyze_setup(request: AnalyticsRequest) -> Analytics:
+    return analyze(request.scenario)

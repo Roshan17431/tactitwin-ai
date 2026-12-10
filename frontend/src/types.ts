@@ -1,0 +1,84 @@
+export type Team = 'A' | 'B'
+export type Policy = 'balanced' | 'press' | 'low-block'
+export type Role = 'Wing' | 'Midfield' | 'Striker' | 'Keeper' | 'Fullback' | 'Centre Back'
+export interface Point { x: number; y: number }
+export interface Pitch { length: number; width: number; goalWidth: number }
+export interface Player extends Point {
+  id: string
+  number: number
+  name: string
+  team: Team
+  role: Role
+  vx: number
+  vy: number
+  maxSpeed: number
+  acceleration: number
+  reactionTime: number
+  passAccuracy: number
+}
+export interface Ball extends Point { owner: string | null }
+export interface Scenario {
+  version: 1
+  id: string
+  name: string
+  description: string
+  synthetic: boolean
+  pitch: Pitch
+  seed: number
+  policy: Policy
+  direction: -1 | 1
+  players: Player[]
+  ball: Ball
+}
+export interface RunSettings { seed: number; trials: number; horizon: number }
+export interface SimulateRequest extends RunSettings { scenario: Scenario }
+
+export type Outcome = 'goal' | 'turnover' | 'timeout'
+export type EventKind = 'pass' | 'receive' | 'shot' | 'interception' | 'tackle' | 'save' | 'wide' | 'goal' | 'timeout' | 'recovery'
+export interface PlayerFrame extends Point { id: string; vx: number; vy: number }
+export interface Frame { t: number; players: PlayerFrame[]; ball: Ball }
+export interface ReplayEvent { t: number; kind: EventKind; player: string | null; target: string | null }
+export interface Trace { trial: number; outcome: Outcome; frames: Frame[]; events: ReplayEvent[] }
+export interface Metrics {
+  outcomes: Record<Outcome, number>
+  goalRate: number
+  goalInterval: [number, number]
+  turnoverRate: number
+  passAttempts: number
+  completedPasses: number
+  passCompletion: number | null
+  interceptions: number
+  shots: number
+  shotQuality: number | null
+}
+export interface ModelInfo extends RunSettings { version: string; step: number; policy: Policy; assumptions: string[] }
+export interface Simulation { metrics: Metrics; trace: Trace; model: ModelInfo }
+
+export type Track = 'original' | 'edited' | 'optimized'
+export interface PairedDelta {
+  goalRate: number
+  interval: [number, number]
+  turnoverRate: number
+  fewerGoals: number
+  moreGoals: number
+}
+export interface Comparison { original: Simulation; edited: Simulation; delta: PairedDelta }
+export interface Move { id: string; origin: Point; to: Point }
+export interface RankedCandidate { moves: Move[]; searchGoalRate: number; perPolicy: Partial<Record<Policy, number>> }
+export interface Optimization {
+  reference: Simulation | null
+  validation: Comparison
+  attemptedDelta: PairedDelta
+  recommended: Scenario
+  moves: Move[]
+  accepted: boolean
+  candidates: RankedCandidate[]
+  generatedCount: number
+  searchSeed: number
+  searchTrials: number
+  maxDisplacement: number
+  policies: Policy[]
+}
+
+export interface LaneRisk { target: string; start: Point; end: Point; margin: number; risk: number }
+export interface Analytics { columns: number; rows: number; attackControl: number[]; lanes: LaneRisk[]; method: string }

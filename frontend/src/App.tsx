@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Activity, ArrowRight, ChevronDown, CircleAlert, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split } from 'lucide-react'
+import { request } from './api'
+import { useStudio } from './store'
+import { PlaybackClock } from './playback'
+import { PitchView } from './components/PitchView'
+import type { View } from './components/PitchView'
+import { Inspector, Results } from './components/Inspector'
+import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
+import { EventLog, ReplayControls } from './components/Replay'
+import type { Scenario } from './types'
+
+export default function App() {
+  const [judge, setJudge] = useState(false)
+  const [view, setView] = useState<View>('2D')
+  const [scenarios, setScenarios] = useState<Scenario[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const load = useStudio(state => state.load)
+  const draft = useStudio(state => state.draft)
+  const busy = useStudio(state => state.busy)
+  const dirty = useStudio(state => state.dirty)
+  const error = useStudio(state => state.error)
+  const simulate = useStudio(state => state.simulate)
+  const compare = useStudio(state => state.compare)
+  const optimize = useStudio(state => state.optimize)
+  const hasComparison = useStudio(state => Boolean(state.comparison || state.optimization))
+  const reset = useStudio(state => state.reset)
+  const replay = useStudio(state => state.replay)
+  const edit = useStudio(state => state.edit)
+  const loadScenarios = useCallback(async () => {
+    setLoadError(null)
+    try {
+      const fixtures = await request<Scenario[]>('/scenarios')
+      const first = fixtures.find(scenario => scenario.id === 'defensive-gap') ?? fixtures[0]
+      if (!first) throw new Error('No local scenarios found.')
+      setScenarios(fixtures)
+      load(first)
+    } catch (cause) {
+      setLoadError(cause instanceof Error ? cause.message : 'Could not load local scenarios.')
+    }
+  }, [load])
+
+  useEffect(() => { void loadScenarios() }, [loadScenarios])
+
+  return <>
+    <PlaybackClock />
+    <header className="app-header">
+      <div className="header-inner">
+        <div className="brand"><span className="brand-mark"><LocateFixed size={22} strokeWidth={2.2} /></span>
+          <span>TactiTwin<span className="brand-ai"> AI</span></span></div>
+        <div className="header-actions"><span className="header-status"><span className={`status-dot ${draft && !error ? 'online' : ''}`} />
+          {error ? 'Engine request failed' : draft ? 'Local engine ready' : loadError ? 'Engine unavailable' : 'Connecting…'}
+        </span>
+          <button className="button compact judge-button" aria-pressed={judge} onClick={() => setJudge(!judge)}><Maximize size={14} /> Judge mode</button>
+        </div>
+      </div>
+    </header>
+    <main className={`workspace ${judge ? 'judge-mode' : ''}`}>
+      <div className="workspace-intro">
+        <div><h1>Tactical Sandbox</h1><p>Test how positioning changes the next phase of play.</p></div>
+        <div className="actions">
+          <button className="button" disabled={!draft} onClick={reset}><RotateCcw size={15} /> Reset setup</button>
+          <button className="button" disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
+          <button className="button" disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /> Compare setups</button>
+          <button className="button primary" disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /> Optimize defence</button>
+        </div>
+      </div>
+      {busy && <div className="busy-banner" role="status"><LoaderCircle size={15} className="spinner" />{busy}</div>}
+      {(loadError || error) && <div className="alert" role="alert"><CircleAlert size={17} />
+        <span>{loadError ?? error}</span>
+        {loadError && <button className="button" onClick={() => void loadScenarios()}>Retry connection</button>}
+      </div>}
+      {draft ? <div className="dashboard">
+        <div className="main-column">
+          <section className="panel pitch-panel" aria-labelledby="pitch-title">
+            <div className="pitch-toolbar">
+              <div className="pitch-heading">
+                <Route size={19} className="pitch-icon" />
+                <div><h2 id="pitch-title">Scenario</h2>
+                  <label className="scenario-select"><span className="sr-only">Scenario</span>
+                    <select value={draft.id} onChange={event => {
+                      const fixture = scenarios.find(item => item.id === event.target.value)
+                      if (fixture) load(fixture)
+                    }}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </label>
+                </div>
+              </div>
+              <div className="pitch-toolbar-right">
+                {replay && <button className="button compact" onClick={() => { edit(); setView('2D') }}>Edit setup</button>}
+                <span className={`tag ${dirty ? 'edited' : ''}`}>{dirty ? 'Edited setup' : 'Original setup'}</span>
+              </div>
+            </div>
+            <PitchView scenario={draft} view={view} setView={setView} />
+            <div className="pitch-caption">
+              <span className="legend"><i className="attack-dot" /> Attack</span>
+              <span className="legend"><i className="defence-dot" /> Defence</span>
+              <span className="legend attack-direction">Attack direction <ArrowRight size={14} style={{ transform: draft.direction === -1 ? 'rotate(180deg)' : undefined }} /></span>
+              <span className="pitch-size">{draft.pitch.length} × {draft.pitch.width} m</span>
+            </div>
+            <ReplayTracks />
+            <ReplayControls />
+          </section>
+          {hasComparison ? <ComparisonResults /> : <Results />}
+          <EventLog scenario={draft} />
+        </div>
+        <aside className="side-column">
+          <section className="panel scenario-panel"><div className="panel-title"><h2><Activity size={16} /> Match context</h2>
+            <span className="tag">Synthetic</span></div>
+            <p>{draft.description}</p>
+          </section>
+          <RunOverview />
+          <Inspector scenario={draft} onEdit={() => { edit(); setView('2D') }} />
+        </aside>
+      </div> : !loadError && <p className="loading" role="status"><LoaderCircle size={17} className="spinner" /> Loading local scenarios…</p>}
+      <footer className="workspace-footer">TactiTwin AI <span>·</span> Uncalibrated simulation model</footer>
+    </main>
+  </>
+}

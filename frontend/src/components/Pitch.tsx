@@ -1,0 +1,133 @@
+import { useId, useRef } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
+import { useStudio } from '../store'
+import { frameAt } from '../playback'
+import { Ghosts, PitchOverlays } from './Overlays'
+import type { Analytics, Pitch as Dimensions, Point, Scenario, Track } from '../types'
+
+interface Drag { id: string; offset: Point; pointerId: number }
+
+export const teamColor = { A: '#92f4aa', B: '#8db5ff' }
+export const apron = 3
+
+export function PitchMarkings({ length, width, goalWidth }: Dimensions) {
+  const mid = width / 2
+  const box = Math.min(12, width * 0.32)
+  return <g className="pitch-lines" fill="none" strokeWidth=".12">
+    <rect x="0" y="0" width={length} height={width} rx=".24" />
+    <path d={`M ${length / 2} 0 V ${width}`} />
+    <circle cx={length / 2} cy={mid} r={Math.min(5.4, width / 6)} />
+    <circle cx={length / 2} cy={mid} r=".19" fill="currentColor" />
+    {[false, true].map(right => <g key={String(right)} transform={right ? `translate(${length} 0) scale(-1 1)` : undefined}>
+      <path d={`M 0 ${mid - box} H 9 V ${mid + box} H 0 M 0 ${mid - goalWidth} H 3.1 V ${mid + goalWidth} H 0`} />
+      <path d={`M 9 ${mid - 3} A 5 5 0 0 1 9 ${mid + 3}`} />
+      <rect x="-1.65" y={mid - goalWidth / 2} width="1.65" height={goalWidth} rx=".2" className="goal-lines" />
+      <circle cx="6.8" cy={mid} r=".15" fill="currentColor" />
+      <path d={`M 0 .8 Q .8 .8 .8 0 M 0 ${width - .8} Q .8 ${width - .8} .8 ${width}`} />
+    </g>)}
+  </g>
+}
+
+export function Pitch({ scenario, analytics, control = false, lanes = false, ghosts = false, fixedTrack, label }: {
+  scenario: Scenario; analytics?: Analytics; control?: boolean; lanes?: boolean; ghosts?: boolean; fixedTrack?: Track; label?: string
+}) {
+  const prefix = useId()
+  const svg = useRef<SVGSVGElement>(null)
+  const drag = useRef<Drag | null>(null)
+  const selected = useStudio(state => state.selected)
+  const select = useStudio(state => state.select)
+  const move = useStudio(state => state.move)
+  const time = useStudio(state => state.time)
+  const replay = useStudio(state => state.replay)
+  const trace = useStudio(state => state.runs[fixedTrack ?? state.track]?.trace)
+  const { length, width } = scenario.pitch
+  const readOnly = !!fixedTrack
+  const frame = (replay || readOnly) && trace ? frameAt(trace.frames, time) : undefined
+  const ball = frame?.ball ?? scenario.ball
+
+  function local(event: PointerEvent) {
+    const transform = svg.current?.getScreenCTM()
+    return transform ? new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse()) : null
+  }
+
+  function grab(event: PointerEvent<SVGGElement>, id: string, entity: Point) {
+    if (event.button !== 0 || !event.isPrimary) return
+    select(id)
+    const point = local(event)
+    if (!point || replay) return
+    drag.current = { id, offset: { x: point.x - entity.x, y: point.y - entity.y }, pointerId: event.pointerId }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function slide(event: PointerEvent) {
+    const current = drag.current
+    if (!current || current.pointerId !== event.pointerId) return
+    const point = local(event)
+    if (point) move(current.id, { x: point.x - current.offset.x, y: point.y - current.offset.y })
+  }
+
+  function keyboard(event: KeyboardEvent, id: string, current: Point) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      select(id)
+      return
+    }
+    const offset = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+    if (!offset || replay) return
+    event.preventDefault()
+    const step = event.shiftKey ? 2 : 0.5
+    select(id)
+    move(id, { x: current.x + offset[0] * step, y: current.y + offset[1] * step })
+  }
+
+  const ballPosition = ball.owner ? { x: ball.x + 1.25 * scenario.direction, y: ball.y + 1.28 } : ball
+  return <svg
+    ref={svg} className="pitch" data-testid="pitch" aria-label={label ?? 'Tactical pitch'} role={readOnly ? 'img' : undefined}
+    viewBox={`${-apron} ${-apron} ${length + 2 * apron} ${width + 2 * apron}`}
+    onPointerMove={slide} onPointerUp={() => { drag.current = null }}
+    onPointerCancel={() => { drag.current = null }} onLostPointerCapture={() => { drag.current = null }}
+  >
+    <defs>
+      <linearGradient id={`${prefix}-turf`} x2="1" y2="1" gradientUnits="objectBoundingBox">
+        <stop stopColor="#184036" /><stop offset="1" stopColor="#122820" />
+      </linearGradient>
+      <pattern id={`${prefix}-grid`} width="2" height="2" patternUnits="userSpaceOnUse">
+        <path d="M 2 0 H 0 V 2" stroke="#a5ebbb" opacity=".10" strokeWidth=".05" fill="none" />
+      </pattern>
+    </defs>
+    <rect x={-apron} y={-apron} width={length + 2 * apron} height={width + 2 * apron} fill="#0f211c" />
+    <rect width={length} height={width} fill={`url(#${prefix}-turf)`} />
+    {Array.from({ length: 5 }, (_, index) =>
+      <rect key={index} x={index * length / 5} width={length / 10} height={width} fill="#d8ffdf" opacity=".026" />)}
+    <rect width={length} height={width} fill={`url(#${prefix}-grid)`} />
+    <PitchOverlays analytics={analytics} pitch={scenario.pitch} control={control} lanes={false} />
+    <PitchMarkings {...scenario.pitch} />
+    <PitchOverlays analytics={analytics} pitch={scenario.pitch} control={false} lanes={lanes} />
+    {ghosts && <Ghosts editing={!frame} />}
+    {scenario.players.map((player, index) => {
+      const point = frame?.players[index] ?? player
+      const isSelected = selected === player.id
+      return <g
+        key={player.id} transform={`translate(${point.x} ${point.y})`} data-testid={`token-${player.id}`}
+        role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-label={`${player.name}, ${player.role}, ${player.team === 'A' ? 'attack' : 'defence'}`}
+        aria-pressed={readOnly ? undefined : isSelected} className={`token ${replay ? 'watching' : ''}`}
+        onPointerDown={readOnly ? undefined : event => grab(event, player.id, point)} onKeyDown={readOnly ? undefined : event => keyboard(event, player.id, point)}
+      >
+        <circle r="2.52" fill="transparent" />
+        <circle cy=".19" r="1.48" fill="#040b08" opacity=".48" />
+        {isSelected && <circle r="1.97" fill="none" stroke="#e9fff1" strokeWidth=".15" strokeDasharray=".45 .2" />}
+        <circle className="token-body" r="1.41" fill={teamColor[player.team]} stroke={player.role === 'Keeper' ? '#f4fbff' : '#0b171b'} strokeWidth=".13" />
+        <text textAnchor="middle" dy=".39" className="token-number" aria-hidden="true">{player.number}</text>
+      </g>
+    })}
+    <g role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-label="Ball" aria-pressed={readOnly ? undefined : selected === 'ball'} data-testid="token-ball"
+      transform={`translate(${ballPosition.x} ${ballPosition.y})`} className={`token ${replay ? 'watching' : ''}`}
+      onPointerDown={readOnly ? undefined : event => grab(event, 'ball', ball)} onKeyDown={readOnly ? undefined : event => keyboard(event, 'ball', ball)}>
+      <circle r={ball.owner ? '.80' : '1.65'} fill="transparent" />
+      {selected === 'ball' && <circle r="1.15" fill="none" stroke="white" strokeWidth=".12" strokeDasharray=".28 .18" />}
+      <circle cy=".12" r=".61" fill="#080d0c" />
+      <circle className="token-body" r=".53" fill="#fff7db" stroke="#192e26" strokeWidth=".10" />
+      <circle r=".16" fill="#22322b" />
+    </g>
+  </svg>
+}

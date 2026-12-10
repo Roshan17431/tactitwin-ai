@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "high-press",
+  "name": "High Press",
+  "description": "Defenders jump toward a crowded midfield. Test whether the press cuts off the outlet or leaves a runner open.",
+  "synthetic": true,
+  "pitch": { "length": 60, "width": 38, "goalWidth": 5 },
+  "seed": 4571,
+  "policy": "press",
+  "direction": 1,
+  "players": [
+    { "id": "A7", "number": 7, "name": "M. Silva", "team": "A", "role": "Wing", "x": 23, "y": 6 },
+    { "id": "A8", "number": 8, "name": "L. Costa", "team": "A", "role": "Midfield", "x": 18, "y": 17 },
+    { "id": "A9", "number": 9, "name": "T. Reyes", "team": "A", "role": "Striker", "x": 32, "y": 18 },
+    { "id": "A11", "number": 11, "name": "I. Okafor", "team": "A", "role": "Wing", "x": 24, "y": 31 },
+    { "id": "A1", "number": 1, "name": "J. Park", "team": "A", "role": "Keeper", "x": 6, "y": 19 },
+    { "id": "B2", "number": 2, "name": "R. Chen", "team": "B", "role": "Fullback", "x": 29, "y": 8 },
+    { "id": "B4", "number": 4, "name": "S. Morgan", "team": "B", "role": "Centre Back", "x": 27, "y": 13 },
+    { "id": "B5", "number": 5, "name": "A. Patel", "team": "B", "role": "Centre Back", "x": 32, "y": 25 },
+    { "id": "B6", "number": 6, "name": "D. Wilson", "team": "B", "role": "Midfield", "x": 25, "y": 22 },
+    { "id": "B1", "number": 1, "name": "K. Novak", "team": "B", "role": "Keeper", "x": 57, "y": 19 }
+  ],
+  "ball": { "x": 18, "y": 17, "owner": "A8" }
+}

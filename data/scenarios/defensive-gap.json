@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "defensive-gap",
+  "name": "Defensive Gap",
+  "description": "A central ball carrier faces a stretched back line. Close the channel before the runners get through.",
+  "synthetic": true,
+  "pitch": { "length": 60, "width": 38, "goalWidth": 5 },
+  "seed": 2718,
+  "policy": "balanced",
+  "direction": 1,
+  "players": [
+    { "id": "A7", "number": 7, "name": "M. Silva", "team": "A", "role": "Wing", "x": 27, "y": 7 },
+    { "id": "A8", "number": 8, "name": "L. Costa", "team": "A", "role": "Midfield", "x": 23, "y": 19 },
+    { "id": "A9", "number": 9, "name": "T. Reyes", "team": "A", "role": "Striker", "x": 34, "y": 22 },
+    { "id": "A11", "number": 11, "name": "I. Okafor", "team": "A", "role": "Wing", "x": 29, "y": 32 },
+    { "id": "A1", "number": 1, "name": "J. Park", "team": "A", "role": "Keeper", "x": 5, "y": 19 },
+    { "id": "B2", "number": 2, "name": "R. Chen", "team": "B", "role": "Fullback", "x": 39, "y": 6 },
+    { "id": "B4", "number": 4, "name": "S. Morgan", "team": "B", "role": "Centre Back", "x": 43, "y": 12 },
+    { "id": "B5", "number": 5, "name": "A. Patel", "team": "B", "role": "Centre Back", "x": 43, "y": 28 },
+    { "id": "B6", "number": 6, "name": "D. Wilson", "team": "B", "role": "Midfield", "x": 34, "y": 30 },
+    { "id": "B1", "number": 1, "name": "K. Novak", "team": "B", "role": "Keeper", "x": 57, "y": 19 }
+  ],
+  "ball": { "x": 23, "y": 19, "owner": "A8" }
+}
