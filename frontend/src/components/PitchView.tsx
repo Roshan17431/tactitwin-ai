@@ -174,8 +174,8 @@ export function PitchView({ scenario, view, setView, active, heading }: { headin
       {requested && time !== null && !analysis && <span role="status">Computing overlays…</span>}
       {requested && <label className="overlay-opacity">Opacity <input type="range" aria-label="Overlay opacity" min="0.15" max="1" step="0.05"
         value={opacity} onChange={event => setOpacity(event.currentTarget.valueAsNumber)} /></label>}
-      {requested && layers.control && <span>Pitch control · Smoothed grid <b className="coverage-swatch" /> Attack ↔ Neutral ↔ Defence</span>}
-      {requested && layers.threat && <span>Threat proxy · Smoothed grid <b className="threat-swatch" /> 0 low ↔ 1 high · Geometry × control × pass access</span>}
+      {requested && layers.control && <span>Pitch control · Smoothed grid <b className="coverage-swatch" /> Attack ↔ Even ↔ Defence · Estimated first arrival</span>}
+      {requested && layers.threat && <span>Threat proxy · Smoothed grid <b className="threat-swatch" /> 0 low ↔ 1 high · Goal proximity, control and pass access</span>}
       {requested && layers.lanes && <span>Pass risk <b className="risk-swatch" /> Lower ↔ Higher · Dots mark interception points</span>}
       {requested && layers.gaps && <span>Amber · Attacker-controlled space near goal (m²)</span>}
       {requested && layers.shot && analysis?.data?.map((data, index) => data.shot && <span key={index}>

@@ -84,14 +84,14 @@ export function AssistantPanel({ clip }: { clip?: TrackingClip }) {
   }
 
   return <section className="panel tracking-panel assistant-panel" aria-labelledby="assistant-title">
-    <div className="panel-title">
-      <h2 id="assistant-title"><MessagesSquare size={16} /> Ask the coach</h2>
+    <div className="panel-title desk-heading">
+      <div><h2 id="assistant-title"><MessagesSquare size={16} /> Ask the coach</h2><p className="desk-purpose">Ask about a pass, a defensive gap or a strategy. Each answer draws on the current setup or a local run.</p></div>
       <button className="button compact" aria-expanded={open} onClick={() => { cancel(); setOpen(!open) }}>
         {open ? 'Hide assistant' : 'Open assistant'}
       </button>
     </div>
     {open && <div className="tracking-content">
-      <p className="hint">Offline intent-based assistant · Read-only analysis</p>
+      <p className="hint">Choose a question or type your own. Opening the evidence link takes you to the supporting analysis.</p>
       <div className="tracking-actions">{suggestions.map(prompt => <button className="button compact" key={prompt}
         onClick={() => void ask(prompt)}>{prompt}</button>)}</div>
       <form className="tracking-actions assistant-form" onSubmit={event => { event.preventDefault(); void ask(question) }}>

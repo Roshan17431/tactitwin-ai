@@ -18,7 +18,7 @@ type Loaded = { file: File; synthetic: boolean }
 export function VideoDesk({ onInitialize }: { onInitialize: Initialize }) {
   const [open, setOpen] = useState(false)
   return <section className="panel tracking-panel" aria-labelledby="video-title">
-    <div className="panel-title"><h2 id="video-title"><Film size={16} /> Video Desk</h2>
+    <div className="panel-title desk-heading"><div><h2 id="video-title"><Film size={16} /> Video Desk</h2><p className="desk-purpose">Map a paused video frame onto the pitch by marking its corners and players.</p></div>
       <button className="button compact" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? 'Close video desk' : 'Open video desk'}
       </button>

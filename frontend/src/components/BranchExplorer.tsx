@@ -73,7 +73,7 @@ export function BranchExplorer() {
   const example = analysis?.representatives[selection] ?? analysis?.representatives[0]
 
   return <section className="panel tracking-panel" aria-labelledby="branches-title">
-    <div className="panel-title"><h2 id="branches-title"><GitFork size={16} /> Attack paths</h2>
+    <div className="panel-title desk-heading"><div><h2 id="branches-title"><GitFork size={16} /> Attack paths</h2><p className="desk-purpose">See how often the simulated attack followed each path, then replay a representative trial.</p></div>
       <button className="button compact" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide paths' : 'Explore paths'}</button>
     </div>
     {open && <div className="tracking-content">

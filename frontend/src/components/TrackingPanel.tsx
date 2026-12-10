@@ -80,7 +80,7 @@ export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scena
   }
 
   return <section className="panel tracking-panel" aria-labelledby="tracking-title">
-    <div className="panel-title"><h2 id="tracking-title"><FolderOpen size={16} /> Tracking data</h2>
+    <div className="panel-title desk-heading"><div><h2 id="tracking-title"><FolderOpen size={16} /> Tracking data</h2><p className="desk-purpose">Inspect a recorded clip and choose a complete starting frame for a simulated continuation.</p></div>
       <button className="button compact" aria-expanded={open} onClick={() => { setOpen(!open); setPlaying(false) }}>
         {open ? 'Hide tracking' : 'Import tracking'}
       </button>

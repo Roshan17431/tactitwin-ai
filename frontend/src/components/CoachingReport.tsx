@@ -54,6 +54,14 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         <h2 id="report-title">Coaching report</h2>
         <p>{draft.name} · {draft.pitch.length} × {draft.pitch.width} m · {policyNames[model.policy]}</p>
       </header>
+      <section className="report-section" aria-label="Recommendation">
+        <h3>Recommendation</h3>
+        <p>{assessment.recommendation}</p>
+        {moves.length > 0 && <ul className="report-moves">{moves.map(move => <li key={move.id}>
+          {draft.players.find(player => player.id === move.id)?.name ?? move.id} · ({move.origin.x.toFixed(1)}, {move.origin.y.toFixed(1)}) m → ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m
+        </li>)}</ul>}
+        {editedPlayers.length > 0 && <p>{editedPlayers.length} player starting {editedPlayers.length === 1 ? 'position edited' : 'positions edited'} in the comparison.</p>}
+      </section>
       <div className="report-meta">
         <p>{source ? `${source.kind === 'observed' ? 'Observed' : 'Synthetic'} tracking source · ${source.sourceTime.toFixed(2)} s${source.sourceFrame == null ? '' : ` · frame ${source.sourceFrame}`} · ${source.source} · ${source.license}`
           : 'Synthetic scenario · Simulated outcomes'}</p>
@@ -82,14 +90,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
           Paired 95% interval {points(optimization.attemptedDelta.interval[0])} to {points(optimization.attemptedDelta.interval[1])}
         </p>}
       </section>
-      <section className="report-section" aria-label="Recommendation">
-        <h3>Recommendation</h3>
-        <p>{assessment.recommendation}</p>
-        {moves.length > 0 && <ul className="report-moves">{moves.map(move => <li key={move.id}>
-          {draft.players.find(player => player.id === move.id)?.name ?? move.id} · ({move.origin.x.toFixed(1)}, {move.origin.y.toFixed(1)}) m → ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m
-        </li>)}</ul>}
-        {editedPlayers.length > 0 && <p>{editedPlayers.length} player starting {editedPlayers.length === 1 ? 'position edited' : 'positions edited'} in the comparison.</p>}
-      </section>
+
       {branches && <section className="report-section" aria-label="Simulated path evidence">
         <h3>Simulated paths</h3>
         <p>Evidence {branches.edited.model.evidenceId} · {branches.edited.model.trials} paired trials · Seed {branches.edited.model.seed}</p>

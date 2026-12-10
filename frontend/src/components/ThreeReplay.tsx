@@ -19,9 +19,9 @@ function fieldTexture(length: number, width: number, goalWidth: number) {
   const ctx = surface.getContext('2d')!
   ctx.scale(surface.width / length, surface.height / width)
   const light = ctx.createRadialGradient(length * .55, width * .45, 1, length / 2, width / 2, length * .6)
-  light.addColorStop(0, '#547e48')
-  light.addColorStop(.75, '#42733e')
-  light.addColorStop(1, '#385f37')
+  light.addColorStop(0, '#427959')
+  light.addColorStop(.75, '#336648')
+  light.addColorStop(1, '#244c3c')
   ctx.fillStyle = light
   ctx.fillRect(0, 0, length, width)
   ctx.fillStyle = 'rgba(210,230,176,.10)'
@@ -258,12 +258,14 @@ export default function ThreeReplay({ scenario, preset, onError, source }: {
   scenario: Scenario; preset: CameraPreset; onError: () => void; source?: ReplaySource
 }) {
   return <div className="three-stage" data-testid="three-stage" aria-label="3D tactical replay">
+    <div className="camera-caption">{preset} camera <span>Drag to orbit · Scroll to zoom</span></div>
     <Canvas dpr={[1, 1.5]} camera={{ fov: 45, near: .1, far: 350 }} frameloop="demand" gl={{ antialias: true }}>
       <color attach="background" args={['#111b23']} />
       <fog attach="fog" args={['#17242c', 150, 350]} />
       <Stadium pitch={scenario.pitch} />
       <hemisphereLight args={['#e7f6ed', '#607566', 2.1]} />
       <directionalLight position={[-22, 25, 14]} color="#f7ffe8" intensity={2.15} />
+      <directionalLight position={[35, 19, -25]} color="#b8d8ff" intensity={.62} />
       <Field pitch={scenario.pitch} />
       <Participants scenario={scenario} source={source} />
       <Camera preset={preset} pitch={scenario.pitch} />

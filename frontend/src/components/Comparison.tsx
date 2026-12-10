@@ -1,10 +1,42 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Gauge, Layers3 } from 'lucide-react'
+import { Gauge, Layers3, Scale } from 'lucide-react'
 import { useStudio } from '../store'
-import type { Track } from '../types'
+import type { Metrics, Track } from '../types'
 import { profileFields } from '../profiles'
 import { metricRows, points, rate } from '../format'
+import './evidence.css'
 
 export const trackLabels: Record<Track, string> = { original: 'Original', edited: 'Edited', optimized: 'Optimized' }
+
+// Symmetric limits make zero and the direction of a change comparable at a glance.
+export function IntervalPlot({ estimate, bounds, label = 'Paired 95% interval' }: {
+  estimate: number; bounds: [number, number]; label?: string
+}) {
+  const limit = Math.max(0.01, Math.ceil(Math.max(...bounds.map(Math.abs), Math.abs(estimate)) * 100) / 100)
+  const position = (value: number) => 50 * (1 + value / limit)
+  return <figure className="evidence-interval">
+    <figcaption><span>{label}</span><strong>{points(bounds[0])} to {points(bounds[1])}</strong></figcaption>
+    <div className="evidence-interval-plot" role="img" aria-label={`${label} from ${points(bounds[0])} to ${points(bounds[1])}. Estimated change ${points(estimate)}. Negative values indicate fewer goals conceded.`}>
+      <i className="evidence-zero" />
+      <i className="evidence-range" style={{ left: position(bounds[0]) + '%', width: (position(bounds[1]) - position(bounds[0])) + '%' }} />
+      <i className="evidence-point" style={{ left: position(estimate) + '%' }} />
+    </div>
+    <div className="evidence-scale" aria-hidden="true"><span>−{Math.round(limit * 100)} pp</span><span>0</span><span>+{Math.round(limit * 100)} pp</span></div>
+  </figure>
+}
+
+export function OutcomeBreakdown({ series, trials }: { series: { name: string; metrics: Metrics }[]; trials: number }) {
+  return <figure className="outcome-chart">
+    <figcaption><strong>How the trials ended</strong><span>{trials} trials per setup</span></figcaption>
+    <div className="outcome-legend" aria-hidden="true"><span>Goal</span><span>Turnover</span><span>Time limit</span></div>
+    {series.map(({ name, metrics }) => <div className="outcome-row" key={name}>
+      <span>{name}</span>
+      <div className="outcome-stack" role="img" aria-label={`${name}. ${metrics.outcomes.goal} goals, ${metrics.outcomes.turnover} turnovers and ${metrics.outcomes.timeout} time limits.`}>
+        {(['goal', 'turnover', 'timeout'] as const).map(outcome => <i key={outcome} data-outcome={outcome} style={{ width: (100 * metrics.outcomes[outcome] / trials) + '%' }} />)}
+      </div>
+      <span className="outcome-counts" aria-hidden="true">{metrics.outcomes.goal} / {metrics.outcomes.turnover} / {metrics.outcomes.timeout}</span>
+    </div>)}
+  </figure>
+}
 
 export function ReplayTracks() {
   const runs = useStudio(state => state.runs)
@@ -40,32 +72,37 @@ export function ComparisonResults() {
     : change.interval[0] === 0 && change.interval[1] === 0 ? 'No paired goal difference'
       : change.interval[0] <= 0 && change.interval[1] >= 0 ? 'Difference is inconclusive'
         : change.goalRate < 0 ? 'Edited setup conceded fewer goals' : 'Edited setup conceded more goals'
-  const extent = Math.max(.01, ...change.interval.map(Math.abs), Math.abs(change.goalRate))
-  const axisPosition = (value: number) => `${50 + 45 * value / extent}%`
-  const direction = change.goalRate < 0 ? <ArrowDownRight size={18} /> : change.goalRate > 0 ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />
+  const referenceName = optimization ? 'Current setup' : 'Original setup'
+  const candidateName = optimization ? 'Search leader' : 'Edited setup'
+  const includesZero = change.interval[0] <= 0 && change.interval[1] >= 0
   return <section className="panel results comparison-results" aria-labelledby="comparison-title">
-    <div className="panel-title">
+    <div className="panel-title evidence-panel-title">
       <h2 id="comparison-title"><Gauge size={17} /> Simulation comparison</h2>
-      <span className="mini-label">{model.trials} paired trials · {optimization ? 'Validation seed' : 'Seed'} {model.seed} · {model.horizon} s</span>
+      <span className="mini-label">{optimization ? 'Independent validation' : 'Matched draws'} · Seed {model.seed} · {model.horizon} s</span>
     </div>
-    <div className="comparison-reading">
-      <div className="comparison-heading"><h3>Simulated opponent goal rate</h3><span>{optimization ? 'Independent validation' : 'Common test draws'}</span></div>
+    <div className="comparison-reading evidence-reading">
+      <div className="comparison-verdict evidence-verdict">
+        <Scale size={22} aria-hidden="true" />
+        <div><h3>{verdict}</h3>
+          <p>{optimization ? unchanged ? 'The unchanged setup ranked first in search.' : optimization.accepted
+            ? 'The leading move met the improvement threshold on a fresh set of trials.' : 'The leading move missed the improvement threshold on a fresh set of trials.'
+            : includesZero ? 'The paired interval includes zero. These trials leave the direction of the effect unresolved.'
+              : `The paired interval stays ${change.goalRate < 0 ? 'below' : 'above'} zero across this bank of simulated attacks.`}</p>
+          {sensitivity && <p>{playerName(sensitivity.id)} · {profileFields[sensitivity.key].label} {sensitivity.from} → {sensitivity.to} · Remaining inputs held fixed</p>}
+          {optimization?.moves.map(move => <p key={move.id}>{playerName(move.id)} moves {Math.hypot(move.to.x - move.origin.x, move.to.y - move.origin.y).toFixed(1)} m
+            to ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m.</p>)}
+        </div>
+      </div>
+      <div className="comparison-heading"><h3>Simulated opponent goal rate</h3><span>Lower favours the defence</span></div>
       <div className="comparison-metrics">
-        <div><span>{optimization ? 'Current setup' : 'Original setup'}</span><strong>{rate(reference.goalRate)}</strong><div className="metric-meter" aria-hidden="true"><i style={{ width: rate(reference.goalRate) }} /></div><small>{reference.outcomes.goal} / {model.trials} goals</small></div>
-        <div><span>{optimization ? 'Search leader' : 'Edited setup'}</span><strong>{rate(candidate.goalRate)}</strong><div className="metric-meter edited" aria-hidden="true"><i style={{ width: rate(candidate.goalRate) }} /></div><small>{candidate.outcomes.goal} / {model.trials} goals</small></div>
-        <div><span>Goal-rate difference</span><strong className="delta-value">{direction}{points(change.goalRate)}</strong>
-          <div className="interval-axis" aria-hidden="true"><i style={{ left: axisPosition(change.interval[0]), right: axisPosition(-change.interval[1]) }} /><b style={{ left: axisPosition(change.goalRate) }} /></div>
-          <small>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</small></div>
+        <div><span>{referenceName}</span><strong>{rate(reference.goalRate)}</strong><div className="metric-meter" aria-hidden="true"><i style={{ width: rate(reference.goalRate) }} /></div><small>{reference.outcomes.goal} / {model.trials} goals</small></div>
+        <div><span>{candidateName}</span><strong>{rate(candidate.goalRate)}</strong><div className="metric-meter edited" aria-hidden="true"><i style={{ width: rate(candidate.goalRate) }} /></div><small>{candidate.outcomes.goal} / {model.trials} goals</small></div>
+        <div><span>Goal-rate difference</span><strong className="delta-value">{points(change.goalRate)}</strong>
+          <small>{change.fewerGoals} paired trials avoided a goal.<br />{change.moreGoals} conceded a new goal.</small></div>
       </div>
-      <div className="comparison-verdict"><strong>{verdict}</strong>
-        <p>{optimization ? unchanged ? 'The unchanged setup ranked first in search.' : optimization.accepted
-          ? 'The leading move met the independent validation threshold.' : 'The leading move missed the independent validation threshold.'
-          : sensitivity ? `${playerName(sensitivity.id)} · ${profileFields[sensitivity.key].label} ${sensitivity.from} → ${sensitivity.to} · Remaining inputs held fixed`
-            : `${change.fewerGoals} paired trials avoided a goal in the edited setup. ${change.moreGoals} conceded a goal that the original avoided.`}</p>
-        {optimization?.moves.map(move => <p key={move.id}>{playerName(move.id)} moves {Math.hypot(move.to.x - move.origin.x, move.to.y - move.origin.y).toFixed(1)} m
-          to ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m.</p>)}
-      </div>
+      <IntervalPlot estimate={change.goalRate} bounds={change.interval} />
     </div>
+    <OutcomeBreakdown trials={model.trials} series={[{ name: referenceName, metrics: reference }, { name: candidateName, metrics: candidate }]} />
     <div className="table-scroll" tabIndex={0} role="region" aria-label="Supporting simulation metrics">
       <table className="compare-table" aria-label="Setup comparison">
         <thead><tr><th scope="col">Simulated estimate</th>{tracks.map(track => <th key={track} scope="col">{trackLabels[track]}</th>)}</tr></thead>

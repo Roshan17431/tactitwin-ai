@@ -45,8 +45,8 @@ export function ModelCard() {
   }, [open, attempt])
 
   return <section className="panel tracking-panel" aria-labelledby="model-card-title">
-    <div className="panel-title">
-      <h2 id="model-card-title"><ChartNoAxesCombined size={16} /> Model card</h2>
+    <div className="panel-title desk-heading">
+      <div><h2 id="model-card-title"><ChartNoAxesCombined size={16} /> Model card</h2><p className="desk-purpose">Compare simulated movement with held-out tracking and two simple motion baselines.</p></div>
       <button className="button compact" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? 'Hide model card' : 'Open model card'}
       </button>

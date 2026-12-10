@@ -1,0 +1,10 @@
+.field-guide { font: 600 .97px var(--mono); fill: #cfdfd4; }
+.field-guide path { fill: none; stroke: #b1cbb6; stroke-width: .1; }
+.field-axis-unit, .field-third { fill: #c1dac4; }
+.field-third text { font-size: .84px; letter-spacing: .04em; }
+.legend i.defence-dot { border-radius: 0; clip-path: polygon(0 10%,50% 0,100% 10%,100% 59%,50% 100%,0 59%); }
+.report-section[aria-label="Recommendation"] { border-left: 3px solid #758d48; padding: 6px 12px; }
+@media screen { .report-section[aria-label="Recommendation"] { background: #202b23; border-color: var(--accent); } }
+.three-stage { position: relative; }
+.camera-caption { z-index: 1; pointer-events: none; position: absolute; bottom: 9px; left: 10px; padding: 5px 8px; background: #111a20db; border: 1px solid #48525a; border-radius: 4px; color: #e3ebee; font: 600 10px Inter,sans-serif; }
+.camera-caption span { margin-left: 7px; color: #ccd6da; font-weight: 400; }

@@ -108,28 +108,32 @@ export default function App() {
         <div className="header-actions"><span className="header-status"><span className={`status-dot ${draft && !error ? 'online' : ''}`} />
           {error ? 'Engine request failed' : draft ? 'Local engine ready' : loadError ? 'Engine unavailable' : 'Connecting…'}
         </span>
-          {!arena && <button className="button compact judge-button" aria-pressed={judge} onClick={() => setJudge(!judge)}><Maximize size={14} /> Judge mode</button>}
+          {!arena && <button className="button compact judge-button" title="Focus on the pitch and show shortcuts to the demo tools" aria-pressed={judge} onClick={() => setJudge(!judge)}><Maximize size={14} /> Judge mode</button>}
         </div>
       </div>
     </header>
     <main hidden={arena} id="studio" className={`workspace ${judge ? 'judge-mode' : ''}`}>
       <div className="workspace-intro">
         <div className="hero-copy">
-          <div className="masthead-label"><i /> Simulation workspace</div>
+          <div className="masthead-label"><i />{draft?.tracking ? '11v11 · Tracking snapshot' : '11v11 · Synthetic scenario'}</div>
           <h1>Tactical Sandbox</h1>
-          <p>Move a defender and compare goal risk across matched simulations.</p>
-          <div className="run-facts"><span><Layers3 />{settings.trials} trials</span><span><Timer />{settings.horizon} s horizon</span><span><Hash />Seed {settings.seed}</span></div>
+          <p>Can a defender close the channel? Move a player, then test both defences against the same attacks.</p>
         </div>
+        <dl className="run-facts" aria-label="Current simulation settings">
+          <div><dt><Layers3 />Trials</dt><dd>{settings.trials}</dd></div>
+          <div><dt><Timer />Horizon</dt><dd>{settings.horizon}<small> s</small></dd></div>
+          <div><dt><Hash />Seed</dt><dd>{settings.seed}</dd></div>
+        </dl>
       </div>
       <div className="studio-toolbar">
         <div className="actions" role="group" aria-label="Simulation actions">
-          <button className={`button ${primaryAction === 'simulate' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
-          <button className={`button ${primaryAction === 'compare' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /> Compare setups</button>
-          <button className={`button ${primaryAction === 'optimize' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /> Optimize defence</button>
+          <button aria-label="Run simulation" className={`button lab-action ${primaryAction === 'simulate' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /><span><strong>Run simulation</strong><small>Test the current setup</small></span></button>
+          <button aria-label="Compare setups" className={`button lab-action ${primaryAction === 'compare' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /><span><strong>Compare setups</strong><small>Pair original and edited trials</small></span></button>
+          <button aria-label="Optimize defence" className={`button lab-action ${primaryAction === 'optimize' ? 'primary' : ''}`} disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /><span><strong>Optimize defence</strong><small>Validate a defensive adjustment</small></span></button>
           {hasComparison && <button className="button" onClick={() => setReport(true)}><ClipboardList size={15} /> Coaching report</button>}
           <button className="button studio-reset" disabled={!draft} onClick={() => { setReport(false); reset() }}><RotateCcw size={15} /> Reset setup</button>
         </div>
-        {draft && <span className="source-label"><i />{draft.tracking ? 'Tracking snapshot' : 'Synthetic scenario'}</span>}
+
       </div>
       {busy && <div className="busy-banner" role="status"><LoaderCircle size={15} className="spinner" />{busy}
         <button className="button compact" onClick={cancel}>Cancel run</button>
@@ -172,9 +176,9 @@ export default function App() {
           </div>
           <ReplayTracks />
           <ReplayControls />
-          <p className="studio-next">{hasComparison ? <><a href="#comparison-title">Inspect the paired evidence</a> or search for an adjustment.</>
+          <p className="studio-next"><strong>{hasComparison ? 'After comparison' : dirty ? 'Edit ready' : hasRun ? 'Replay ready' : 'On the pitch'}</strong> {hasComparison ? <><a href="#comparison-title">Inspect the paired evidence</a> or search for an adjustment.</>
           : dirty ? 'Setup edited. Compare it with the original using the same draws.'
-            : hasRun ? 'Drag a defender to test a different starting position.' : 'Drag a defender to test a change, or run the starting setup.'}</p>
+            : hasRun ? 'Drag a defender to test a different starting position.' : 'Drag a defender or edit X and Y in Selection. Compare setups to measure the change.'}</p>
         </section>
         <aside className="side-column" aria-label="Setup inspector">
           <RunOverview />

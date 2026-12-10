@@ -43,10 +43,17 @@
 .masthead-label i { display: block; background: var(--accent); width: 19px; height: 2px; }
 .workspace-intro h1, .arena-shell .arena-hero h1 { font-family: var(--display); text-transform: uppercase; color: #f5f6f2; font-size: clamp(50px, 4.9vw, 76px); line-height: .99; letter-spacing: -.018em; font-weight: 700; margin: 6px 0; }
 .workspace-intro p, .arena-shell .arena-hero p:not(.arena-kicker) { color: #d0d6d5; font-size: 13px; line-height: 1.45; margin: 0; max-width: 53ch; }
-.run-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin-top: 14px; }
-.run-facts span { display: inline-flex; align-items: center; gap: 6px; color: #dae0de; font: 10px var(--mono); }
-.run-facts span + span { border-left: 1px solid #56615c; margin-left: 12px; padding-left: 12px; }
-.run-facts svg { width: 13px; height: 13px; color: #acb8ad; }
+/* The masthead pairs the tactical question with the actual experiment settings. */
+.workspace-intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 167px; background-position: right 68%; }
+.workspace-intro .hero-copy { max-width: 64ch; }
+.workspace-intro p { max-width: 52ch; }
+.run-facts { display: flex; align-items: stretch; margin: 0; padding: 9px 3px; border: 1px solid #ebf8ed35; border-radius: 7px; background: #0b1419eb; }
+.run-facts > div { padding: 0 13px; }
+.run-facts > div + div { border-left: 1px solid #44504b; }
+.run-facts dt { display: flex; align-items: center; gap: 5px; color: #beccc6; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
+.run-facts svg { width: 11px; height: 11px; color: #b0cc93; }
+.run-facts dd { margin: 2px 0 0; font: 700 25px/1.05 var(--display); font-variant-numeric: tabular-nums; color: #f2f7ed; }
+.run-facts dd small { font-size: 15px; }
 .studio-toolbar { background: transparent; border: 0; margin: 0; padding: 15px 0; gap: 10px; }
 .button { min-height: 35px; font-weight: 600; border-radius: 6px; }
 .button svg { stroke-width: 1.8; }
@@ -244,4 +251,36 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
   .panel-title { flex-wrap: wrap; }
   .metric-grid > div { padding: 8px; }
   .report-paper { padding: 15px; }
+}
+
+
+/* Simulation actions and desk descriptions */
+.studio-toolbar .actions { width: 100%; align-items: center; }
+.studio-toolbar .lab-action { justify-content: flex-start; min-height: 46px; gap: 10px; padding-inline: 13px; }
+.lab-action > svg { width: 17px; height: 17px; }
+.lab-action > span { display: grid; gap: 2px; text-align: left; }
+.lab-action strong { font-size: 12px; font-weight: 660; }
+.lab-action small { color: var(--muted); font-size: 10px; font-weight: 450; }
+.lab-action.primary small { color: #32431f; }
+.studio-reset { margin-left: auto; }
+.studio-next strong { color: #dce9d4; margin-right: 6px; }
+.desk-heading > div { flex: 1 1 12rem; }
+.desk-purpose { font-size: 12px; font-weight: 450; line-height: 1.45; color: var(--muted); max-width: 60ch; margin: 4px 0 0; }
+@media (max-width: 900px) {
+  .workspace-intro .hero-copy { flex-basis: 55%; }
+  .run-facts > div { padding-inline: 9px; }
+}
+@media (max-width: 650px) {
+  .workspace-intro { display: block; padding-block: 16px; }
+  .run-facts { display: inline-flex; margin-top: 12px; padding: 5px 0; background: #111a1dcc; }
+  .run-facts > div { display: flex; gap: 5px; align-items: center; }
+  .run-facts dd, .run-facts dd small { margin: 0; font: 600 11px var(--mono); }
+  .run-facts svg { display: none; }
+  .run-facts dt { font-size: 8px; }
+}
+@media (max-width: 570px) {
+  .studio-toolbar .lab-action { min-width: 0; min-height: 42px; gap: 6px; padding: 6px 8px; white-space: normal; }
+  .studio-reset { margin: 0; }
+  .lab-action strong { font-size: 11px; }
+  .lab-action small { font-size: 9px; line-height: 1.25; }
 }

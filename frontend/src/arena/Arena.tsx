@@ -128,7 +128,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
       <div>
         <div className="masthead-label"><i /> Sealed attack bank</div>
         <h1>Tactical Challenge <em>Arena</em></h1>
-        <p>Test your defence against the simulator and the original setup. All three face the same sealed test draws.</p>
+        <p>Can your defence concede fewer goals than the original or the simulator’s? Lock the attacks, place your defenders and reveal the result.</p>
       </div>
       <div className="arena-hero-data">
         <span className="arena-pill">Synthetic · 11v11</span>
