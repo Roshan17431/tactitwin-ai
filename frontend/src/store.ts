@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { request } from './api'
 import { attribute, minimumFor, profileAttributes } from './profiles'
 import { formTeam } from './formations'
-import type { BranchAnalysis, Comparison, Formation, Optimization, PlayerProfile, Point, Policy, ProfileAttribute, ProfileSource, RunSettings, Scenario, SetupPair, Simulation, StrategyChoice, Team, Track } from './types'
+import type { BranchAnalysis, Comparison, Formation, Optimization, PlayerProfile, Point, Policy, ProfileAttribute, ProfileSource, RobustResult, RunSettings, Scenario, SetupPair, Simulation, StrategyChoice, Team, Track } from './types'
 
 export function clamp(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value))
@@ -12,7 +12,7 @@ const initialSettings = { seed: 2718, trials: 256, horizon: 10 }
 type Runs = Partial<Record<Track, Simulation>>
 const initialReplay = { time: 0, duration: 0, playing: false, replay: false }
 
-const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined, pair: undefined, sensitivity: undefined, branches: undefined }
+const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined, pair: undefined, sensitivity: undefined, branches: undefined, robust: undefined }
 
 interface Studio {
   baseline?: Scenario
@@ -29,6 +29,8 @@ interface Studio {
   optimization?: Optimization
   pair?: SetupPair
   branches?: BranchAnalysis
+  robust?: RobustResult
+  setRobust: (result: RobustResult | undefined) => void
   sensitivity?: { id: string; key: ProfileAttribute; from: number; to: number }
   time: number
   duration: number
@@ -128,6 +130,7 @@ export const useStudio = create<Studio>((set, get) => {
       const { baseline, load } = get()
       if (baseline) load(baseline)
     },
+    setRobust: robust => set({ robust }),
     select: selected => set({ selected }),
     move(id, point) {
       const { draft, baseline } = get()

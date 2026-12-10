@@ -242,3 +242,37 @@ export interface BranchAnalysis {
   representatives: RepresentativePair[]
   selectionRule: string
 }
+
+export interface PolicyRisk {
+  style: AttackStyle
+  trials: number
+  searchSeed: number
+  validationSeed: number
+  unchangedGoals: number
+  candidateGoals: number
+  delta: PairedDelta
+}
+
+export interface RobustResult {
+  evidenceId: string
+  elapsedMs: number
+  screeningCandidates: number
+  legalCandidates: number
+  searchTrials: number
+  horizon: number
+  maxDisplacement: number
+  minSpacing: number
+  rows: PolicyRisk[]
+  attemptedMoves: Move[]
+  attempted: Scenario
+  accepted: boolean
+  reason: string
+  unchangedMean: number
+  candidateMean: number
+  unchangedWorst: number
+  candidateWorst: number
+  unchangedWorstStyle: AttackStyle
+  candidateWorstStyle: AttackStyle
+  worstInterval: [number, number]
+  meanInterval: [number, number]
+}

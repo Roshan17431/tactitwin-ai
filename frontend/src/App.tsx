@@ -16,6 +16,7 @@ import { ComparisonResults, ReplayTracks, RunOverview } from './components/Compa
 import { EventLog, ReplayControls } from './components/Replay'
 import type { Scenario, TrackingClip } from './types'
 
+const RobustPanel = lazy(() => import('./components/RobustPanel').then(module => ({ default: module.RobustPanel })))
 const VideoDesk = lazy(() => import('./components/VideoDesk').then(module => ({ default: module.VideoDesk })))
 
 export default function App() {
@@ -138,6 +139,7 @@ export default function App() {
           </section>
           {hasComparison ? <ComparisonResults /> : <Results />}
           <StrategyLab />
+          <Suspense fallback={null}><RobustPanel /></Suspense>
           <BranchExplorer />
           <AssistantPanel clip={sourceClips[draft.id]} />
           <CoachPanel onFocus={() => setView('2D')} />

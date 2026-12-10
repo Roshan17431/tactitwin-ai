@@ -311,3 +311,8 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .video-consent { font-size: .82rem; }
 @media (max-width: 720px) { .video-columns { grid-template-columns: 1fr; } }
 .video-controls input[type="number"] { width: 5.3rem; }
+
+.robust-progress { display: flex; align-items: center; gap: .8rem; }
+.robust-progress progress { width: min(16rem, 40%); accent-color: #70ecc0; }
+.robust-finding strong { color: var(--accent); }
+.table-note { display: block; margin-top: .25rem; font-weight: normal; color: var(--muted); }

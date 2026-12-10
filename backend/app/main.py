@@ -9,10 +9,12 @@ from .engine import MODEL, simulate
 from .optimizer import optimize
 from .scenarios import load_scenarios
 from .tracking import LOCAL_MATCH, MAX_FILE_BYTES, SAMPLE, TrackingImport, TrackingUpload, import_tracking
+from .robust import RobustJobs, RobustRequest
 from .strategy import strategy_lab
-from .schemas import BranchAnalysis, StrategyLab, StrategyRequest, Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
+from .schemas import AttackStyle, BranchAnalysis, StrategyLab, StrategyRequest, Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
 
 app = FastAPI(title="TactiTwin AI", version="0.1.0")
+robust_jobs = RobustJobs()
 
 
 @app.get("/api/health")
@@ -101,4 +103,39 @@ def tracking_local_match() -> TrackingImport:
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="No local Metrica episode. Import a file or load the synthetic sample.") from error
     except (ValueError, OSError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/robust", status_code=202)
+def start_robust(request: RobustRequest):
+    try:
+        return {"id": robust_jobs.start(request)}
+    except RuntimeError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@app.get("/api/robust/{job_id}")
+def robust_status(job_id: str):
+    try:
+        return robust_jobs.status(job_id)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Robust search expired. Run it again.") from error
+
+
+@app.delete("/api/robust/{job_id}", status_code=204)
+def cancel_robust(job_id: str):
+    try:
+        robust_jobs.cancel(job_id)
+    except KeyError:
+        pass
+
+
+@app.get("/api/robust/{job_id}/replay/{style}")
+def robust_replay(job_id: str, style: AttackStyle):
+    try:
+        comparison, before, after = robust_jobs.replay(job_id, style)
+        return {"comparison": comparison, "pair": {"original": before, "edited": after}}
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Robust search expired. Run it again.") from error
+    except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
