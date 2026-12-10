@@ -4,7 +4,7 @@
 
 ## Scope and checkpoint
 
-This pass polishes the existing 11v11 release. `submission-polish` starts from `7b08c43`, the latest verified `v5-final` commit. Authenticated GitHub inspection confirmed that the private repository's default branch already pointed to the same commit at the start. The older warning about a V2 default branch was out of date.
+This pass polishes the existing 11v11 release. `submission-polish` starts from `7b08c43`, the latest verified `v5-final` commit. `c6cf7f8` identifies the application code and screenshot set tested from the clean clone. Authenticated GitHub inspection confirmed that the private repository's default branch points to `7b08c43`.
 
 The browser audit at 1440 × 900 and 1280 × 800 found that source controls displaced the primary pitch and the most prominent action was optimization. The Sandbox now emphasizes the initial simulation, the paired comparison after an edit and optimization after a comparison. The pitch and inspector come first. Evidence, coaching, and source tools have separate groups. The Arena keeps its original judge workflow, with the sealed test bank, movement rules and comparable results visible. The final layout was inspected at desktop and tablet widths and checked for overflow at 390 px.
 
@@ -32,12 +32,46 @@ The four WebP images in [the README](../README.md) are captures from the product
 - **Optimizer.** Seed 1107 for screening and **3177836818** for independent validation. The screening leader moved B10 from `(78, 50)` to `(76.5, 50)` m. The current setup and screening leader both conceded **124/256** on the validation bank, with a paired interval from **−1.9 to +1.9** points. The optimizer kept the current setup.
 - **Arena.** Fresh round `3901fbba` used Standard, Direct and Controlled possession. The worst-case result was **126/256** (49.2% displayed) for all three. The unchanged and simulator entries shared first rank at an equal mean and displacement. The unselected fresh round returned a **tie**. The browser verified the lock and the CLI independently reproduced the downloaded receipt. A fresh round can produce a different result.
 
+## M2 MacBook Air benchmark
+
+Mac14,2 with Apple M2, 8 GB RAM, macOS 27.0, Python 3.13.0, Node 22.16.0. Local production proxy with outbound traffic blocked. Each operation had one warmup and ten measured runs. The common budget was 256 trials and a 10 s modeled horizon. The ordinary comparison used B4 at `(86, 26)` m. The Arena used fresh banks and B4 at `(86.5, 25)` m. Times include loopback HTTP, decode and status polling where applicable. Arena excludes editing time.
+
+| Operation | p50 | p95 |
+|---|---:|---:|
+| Single simulation | 285 ms | 290 ms |
+| Paired comparison | 608 ms | 690 ms |
+| Ordinary two-defender optimization | 3.70 s | 4.59 s |
+| Paired strategy variants | 939 ms | 947 ms |
+| Attack-path grouping | 699 ms | 777 ms |
+| Coach strategy query | 647 ms | 653 ms |
+| Spatial analysis | 2.40 ms | 2.56 ms |
+| Cached threat snapshot | 1.32 ms | 1.53 ms |
+| Three-style robust optimization | 4.09 s | 4.59 s |
+| Arena simulator submission | 3.23 s | 3.51 s |
+| Arena common evaluation | 1.87 s | 2.11 s |
+| Arena end to end | 5.23 s | 5.32 s |
+
+The earlier 11v11-only checkpoint measured 5.31 s p95 for the same Arena workload. The current result is comparable. Ordinary optimization was slower than the earlier 3.54 s p95 in the archived 11v11 run, with the same engine code and settings. These small local samples describe latency on this machine. The polish reduces off-screen browser work, and these requests measure backend latency.
+
+A separate Chrome playback sample saw 132 position updates in 2.217 s in SVG (**59.55/s**) and 126 WebGL draw intervals in 2.217 s (**56.84/s**). These are short activity samples. Ten loads of the original synthetic fixed-camera clip reached its first decoded frame in **144 ms p50 / 147 ms p95**.
+
+```sh
+.venv/bin/python backend/benchmark.py --url http://127.0.0.1:4173 --fixture full-pitch-channel --samples 10 --v3 --v4 --arena
+```
+
 ## Regression and startup
 
-Before polish, the verified V5 checkpoint passed 68 Pytest, 25 Vitest, typecheck, the production build and 32 production Playwright scenarios. Final results, clean checkout details and timing are recorded below once measured.
+Before polish, the verified V5 checkpoint passed 68 Pytest, 25 Vitest, typecheck, the production build and 32 production Playwright scenarios. The first polish pass surfaced a browser assertion tied to the old optimizer copy. The regression now verifies the live validation goal count in the new result card. A separate browser case covers release and restoration of the hidden WebGL scene.
+
+- The fresh clone ran the README setup and startup commands. Python packages came from the verified local wheel cache and npm used its offline cache. `pip check` passed, and 172 npm packages were installed from the lockfile. The first browser rehearsal had no local match or Model Card files. Both dev and preview listened on the documented ports with a freshly started engine.
+- The clean clone passed **68 Pytest** in 15.60 s, **25 Vitest**, TypeScript checking and the production build. The pre-existing Starlette test-client warning and the Vite advisory for the lazy 240 kB gzipped Three.js chunk remain.
+- Chrome 157.0.8103.79 passed **all 33 Playwright scenarios** in both development (45.6 s) and production (42.5 s) with two workers and outbound connections blocked. Optional Metrica and Model Card artifacts were linked from local storage only after the synthetic-first rehearsal. Both runs included their browser checks. No third-party input was added to the release.
+- The clean-production browser rehearsal took **1.52 s** from navigation through a returned paired comparison and **5.27 s** through optimization using scripted inputs at 1440 × 900. It took **16.87 s** for the complete automated path including Arena, receipt, reports, fallback and resize checks. These timings measure automation after startup. The 60-second README walkthrough is a reading and navigation guide. No external page requests or uncaught browser errors were observed.
+- The synthetic rehearsal's new Arena round `ce6cefcf` reproduced from its download, as did the bundled recorded round. Chrome printed the coaching report and Arena receipt to one A4 page each. The README uses screenshots captured on the previous run of the same UI and lists the measured values shown in those screenshots.
+- A production smoke check ran all four formations with distinct starting geometry and 22-player traces. The supporting local-data walkthrough checked 77 source frames and both recorded events, three-style robust validation, the held-out Model Card and an edited evidence-linked drill. The drill and coaching reports each printed to one A4 page.
 
 ## Submission access and provenance
 
 The GitHub repository is private. Reviewer entitlements and event-specific rules could not be verified without the judging venue or reviewer details. The user can review the local polish branch before deciding whether to publish it. This pass makes no remote or visibility changes.
 
-The workspace's local Metrica inputs and evaluation artifacts were used only for the optional regression pass. The README captures use project-generated geometry and the synthetic fixture. There is no standalone code license in the repository. See [credits and source terms](V3_DATA_SOURCES.md) and [the local evaluation protocol](V4_SOURCES.md).
+The workspace's local Metrica inputs and evaluation artifacts were used only for the optional regression pass. The README captures use project-generated geometry and the synthetic fixture. The four screenshots total 305,234 bytes. A scan of 180 tracked files found no credential-pattern matches, restricted-input names or files larger than 1 MiB. No standalone code license is present. The submission walkthrough uses the screenshot sequence. [Credits and source terms](V3_DATA_SOURCES.md) · [Local evaluation protocol](V4_SOURCES.md)

@@ -1,5 +1,7 @@
 # V5 final release status
 
+The [submission verification record](SUBMISSION.md) documents the current polish branch, fresh-checkout run and measured 11v11 evidence.
+
 ## Current 11v11-only release
 
 The Arena and Sandbox both load Defensive Channel with 11 players per team. The public simulation and optimization endpoints reject incomplete lineups. Incomplete tracking clips remain available for source preview. Video Desk annotations must cover every player on both teams before they can enter the Sandbox. The 11v11 video sample and the recorded Arena backup were regenerated. Previous Arena JSON receipts remain reproducible with their original fixture and are outside the playable catalog.

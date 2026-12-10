@@ -32,7 +32,7 @@ Choose **Challenge Arena** in the header, then **Lock attack bank**. Move up to 
 
 ## Quick start
 
-Use **Python 3.13** and **Node.js 22**. The tested setup uses macOS on Apple silicon and Google Chrome for browser checks. Dependencies download once. The app then runs on loopback without accounts or API keys.
+Use **Python 3.13** and **Node.js 22**. The tested setup uses macOS on Apple silicon and Google Chrome for browser checks. Clone with a GitHub account that has repository access. Dependencies download once. The app then runs on loopback without accounts or API keys.
 
 ```sh
 git clone https://github.com/Roshan17431/tactitwin-ai.git
@@ -92,7 +92,9 @@ The same command can verify the committed synthetic backup at `frontend/public/a
 
 ## Verification and performance
 
-See the [submission verification record](docs/SUBMISSION.md) for the exact test counts, timings, measured results and fresh-checkout rehearsal.
+On an Apple M2 MacBook Air with 8 GB RAM, ten warmed 11v11 runs measured **0.29 s p95** for one simulation and **0.69 s p95** for a paired comparison. Ten fresh three-style Arena rounds measured **5.32 s p95** from bank creation to reveal, excluding human editing time. All used 256 trials and a 10 s horizon. [Test, benchmark and rehearsal details](docs/SUBMISSION.md)
+
+The clean-checkout release gate passed **68 backend tests, 25 frontend tests and 33 Playwright scenarios in each of development and production** with outbound requests blocked after installation. The core demo ran with only the committed synthetic assets.
 
 ```sh
 (cd backend && ../.venv/bin/python -m pytest -q)
