@@ -4,7 +4,7 @@
 
 ## Scope and checkpoint
 
-This pass polishes the existing 11v11 release. `submission-polish` starts from `7b08c43`, the latest verified `v5-final` commit. `c6cf7f8` identifies the application code and screenshot set tested from the clean clone. Authenticated GitHub inspection confirmed that the private repository's default branch points to `7b08c43`.
+This pass polishes the existing 11v11 release. `submission-polish` starts from `7b08c43`, the latest verified `v5-final` commit. `c6cf7f8` identifies the application code and screenshot set tested from the clean clone. Before the submission update, the private repository's default branch was at `7b08c43`.
 
 The browser audit at 1440 × 900 and 1280 × 800 found that source controls displaced the primary pitch and the most prominent action was optimization. The Sandbox now emphasizes the initial simulation, the paired comparison after an edit and optimization after a comparison. The pitch and inspector come first. Evidence, coaching, and source tools have separate groups. The Arena keeps its original judge workflow, with the sealed test bank, movement rules and comparable results visible. The final layout was inspected at desktop and tablet widths and checked for overflow at 390 px.
 
@@ -72,6 +72,6 @@ Before polish, the verified V5 checkpoint passed 68 Pytest, 25 Vitest, typecheck
 
 ## Submission access and provenance
 
-The GitHub repository is private. Reviewer entitlements and event-specific rules could not be verified without the judging venue or reviewer details. The user can review the local polish branch before deciding whether to publish it. This pass makes no remote or visibility changes.
+The GitHub repository is private. Reviewer access and event-specific rules remain unverified. Repository access is required to read the submission or clone the app from GitHub.
 
 The workspace's local Metrica inputs and evaluation artifacts were used only for the optional regression pass. The README captures use project-generated geometry and the synthetic fixture. The four screenshots total 305,234 bytes. A scan of 180 tracked files found no credential-pattern matches, restricted-input names or files larger than 1 MiB. No standalone code license is present. The submission walkthrough uses the screenshot sequence. [Credits and source terms](V3_DATA_SOURCES.md) · [Local evaluation protocol](V4_SOURCES.md)
