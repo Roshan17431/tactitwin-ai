@@ -1,6 +1,6 @@
 # TactiTwin AI
 
-TactiTwin AI is a local football tactics simulator. Edit a synthetic setup, compare the original and edited positions using matched trials, then search for a defensive adjustment and replay both outcomes.
+TactiTwin AI is a local football tactics simulator. In the Challenge Arena, test your defence against the unchanged setup and the simulator on one locked attack bank. In the Tactical Sandbox, edit 5v5 or 11v11 setups, inspect spatial analytics, optimize moves and replay the results.
 
 ## Launch on a Mac
 
@@ -77,7 +77,13 @@ The Strategy Lab runs matched alternatives from one setup. Player profiles suppo
 
 ## V5 final release
 
-Open **Challenge Arena** to choose and lock a pool of attacks. Place up to two defenders, let the simulator submit its own defence, then evaluate all three entries on the same hidden test draws. Compare the policy counts and worst risk, replay trial 1 under the shared clock, and print or download the evidence receipt. The **Tactical Sandbox** link preserves the V4 workflows.
+Open [Challenge Arena](http://127.0.0.1:4173/#arena) in the production preview to choose and lock a pool of attacks. Place up to two defenders, let the simulator submit its own defence, then evaluate all three entries on the same hidden test draws. Compare the policy counts and worst risk, replay trial 1 under the shared clock, and print or download the evidence receipt. Return to the V4 workspace through **Tactical Sandbox**.
+
+From the project directory, verify and reproduce a downloaded JSON receipt offline.
+
+```sh
+.venv/bin/python backend/arena_receipt.py /path/to/tactitwin-arena-receipt.json
+```
 
 - [Two-minute V5 judge walkthrough](docs/V5_JUDGE_DEMO.md)
 - [Verification, benchmarks and limitations](docs/V5_STATUS.md)

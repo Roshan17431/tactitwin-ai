@@ -20,6 +20,8 @@ Open [Tactical Challenge Arena](http://127.0.0.1:4173/#arena) from the productio
 - If the Arena backend fails, open **Open recorded receipt** and introduce it as **Recorded result · previous round**. **Open V4 demo** goes to the established 11v11 showing when the backend is available.
 - A cancelled run keeps its bank and locked entries for retry. **Start a new round** generates a new bank and represents a separate, exploratory comparison.
 
+The offline judge rehearsal took 114.0 s. On fresh round `738b9b18`, the human placement reduced estimated worst-case risk from 36.33% to 35.55%. The shared test returned **Inconclusive**. The JSON receipt reproduced the result, and the printout fit on one A4 page. A new live bank can produce a different result. [Rehearsal and benchmark record](V5_STATUS.md)
+
 ## Judge questions
 
 - **What is the AI doing?** The V4 optimizer searches feasible defensive moves, separately validates its leading option and submits the unchanged setup if the design evidence is insufficient. Local recorded-data evaluation remains available in V4.
