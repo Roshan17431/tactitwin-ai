@@ -7,6 +7,7 @@ from .comparison import compare
 from .engine import simulate
 from .optimizer import optimize
 from .scenarios import load_scenarios
+from .tracking import SAMPLE, TrackingImport, TrackingUpload, import_tracking
 from .schemas import Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
 
 app = FastAPI(title="TactiTwin AI", version="0.1.0")
@@ -53,3 +54,16 @@ def analyze_setup(request: AnalyticsRequest) -> Analytics:
         return analyze(request.scenario, request.frame)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/tracking")
+def tracking_upload(request: TrackingUpload) -> TrackingImport:
+    try:
+        return import_tracking(request.content, request.format)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.get("/api/tracking/sample")
+def tracking_sample() -> TrackingImport:
+    return import_tracking(SAMPLE.read_text(encoding="utf-8"), "csv")

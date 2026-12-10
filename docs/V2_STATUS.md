@@ -8,8 +8,8 @@ V2 started on December 10, 2026, on branch `v2-upgrade` from verified V1 commit 
 | 8 | Passed | Pytest 23, Vitest 10, Playwright 11, typecheck and build passed. Mirrored control grids and lane contacts, controlled blocker, replay-frame validation and two-panel overlays verified. |
 | 9 | Passed | Pytest 24, Vitest 10, Playwright 12, typecheck and build passed. Pair feasibility, replay and fresh validation verified. |
 | 10 | Passed | Pytest 24, Vitest 13, Playwright 13, typecheck and build passed. Tested favourable, harmful, inconclusive and missing results plus pitch focus. |
-| 11 | In progress | Local tracking import and separate source preview. |
-| 12 | Pending | |
+| 11 | Passed | Pytest 34, Vitest 13, Playwright 15, typecheck and build passed. CSV/JSON round trip, bounds, bad input, frame choice, required possession/direction and simulated comparison/optimization verified. |
+| 12 | In progress | Printable report, judge rehearsal and final regression. |
 
 ## V1 checkpoint benchmark
 
@@ -46,3 +46,8 @@ The source pack's new files were copied at their documented paths. V1 phase file
 
 - The tactical coach builds its assessment from the selected comparison or independent validation, including actual rates, seed, trials, interval and adverse metrics. It identifies a forward lane or gap from the setup analytics and can focus the corresponding defender on the 2D pitch.
 - Advice comes from deterministic templates. Unavailable values are omitted, and the panel distinguishes sampling variability from model uncertainty.
+
+## Phase 11
+
+- Bounded local CSV and JSON readers validate pitch units, timestamps, fixed lineups, possession and coordinate origin. The bundled 11v11 clip contains 11 sampled frames from a synthetic rollout and is labeled accordingly.
+- Source playback, source JSON export and simulation initialization share the chosen snapshot while keeping source and model timelines separate. The normalized export can be reimported. See [TRACKING.md](TRACKING.md) for schema and limits. Observed data support is import-ready and has no real-data validation claim.

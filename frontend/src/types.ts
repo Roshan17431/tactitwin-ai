@@ -24,6 +24,7 @@ export interface Scenario {
   name: string
   description: string
   synthetic: boolean
+  tracking?: TrackingProvenance | null
   pitch: Pitch
   seed: number
   policy: Policy
@@ -121,3 +122,34 @@ export interface Analytics {
   shot: ShotLook | null
   method: string
 }
+
+
+export interface TrackingProvenance {
+  kind: 'synthetic' | 'observed'
+  source: string
+  license: string
+  sourceTime: number
+}
+export interface TrackingMetadata {
+  name: string
+  kind: TrackingProvenance['kind']
+  source: string
+  license: string
+  units: 'm'
+  coordinateOrigin: 'top-left'
+  attackDirection: Scenario['direction'] | null
+  pitch: Pitch
+}
+export interface SourceFrame {
+  t: number
+  players: PlayerFrame[]
+  ball: Ball | null
+  ownerKnown: boolean
+}
+export interface TrackingClip {
+  id: string
+  metadata: TrackingMetadata
+  lineup: Player[]
+  frames: SourceFrame[]
+}
+export interface TrackingImport { clip: TrackingClip; normalized: unknown }

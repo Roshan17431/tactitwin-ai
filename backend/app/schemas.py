@@ -5,6 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Formation = Literal["4-3-3", "4-4-2", "3-5-2", "4-2-3-1"]
 Policy = Literal["balanced", "press", "low-block"]
+Role = Literal["Wing", "Midfield", "Striker", "Keeper", "Fullback", "Centre Back"]
+Team = Literal["A", "B"]
 PlayerId = Annotated[str, Field(min_length=1, max_length=24)]
 
 
@@ -27,8 +29,8 @@ class Player(Point):
     id: PlayerId
     number: int = Field(ge=1, le=99)
     name: str = Field(min_length=1, max_length=40)
-    team: Literal["A", "B"]
-    role: Literal["Wing", "Midfield", "Striker", "Keeper", "Fullback", "Centre Back"]
+    team: Team
+    role: Role
     vx: float = Field(default=0, ge=-9, le=9)
     vy: float = Field(default=0, ge=-9, le=9)
     maxSpeed: float = Field(default=6.5, ge=1, le=9)
@@ -46,12 +48,20 @@ class Formations(Contract):
     B: Formation
 
 
+class TrackingProvenance(Contract):
+    kind: Literal["synthetic", "observed"]
+    source: str = Field(min_length=1, max_length=180)
+    license: str = Field(min_length=1, max_length=120)
+    sourceTime: float = Field(ge=0)
+
+
 class Scenario(Contract):
     version: Literal[1]
     id: str = Field(min_length=1, max_length=48)
     name: str = Field(min_length=1, max_length=80)
     description: str = Field(max_length=280)
     synthetic: bool = True
+    tracking: TrackingProvenance | None = None
     pitch: Pitch
     seed: int = Field(ge=0, le=2**32 - 1)
     policy: Policy

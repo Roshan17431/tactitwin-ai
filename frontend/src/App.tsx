@@ -6,6 +6,7 @@ import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
 import { Inspector, Results } from './components/Inspector'
+import { TrackingPanel } from './components/TrackingPanel'
 import { CoachPanel } from './components/CoachPanel'
 import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
 import { EventLog, ReplayControls } from './components/Replay'
@@ -74,6 +75,11 @@ export default function App() {
         <span>{loadError ?? error}</span>
         {loadError && <button className="button" onClick={() => void loadScenarios()}>Retry connection</button>}
       </div>}
+      {draft && <TrackingPanel onInitialize={scenario => {
+        setScenarios(current => [...current.filter(item => item.id !== scenario.id), scenario])
+        load(scenario)
+        setView('2D')
+      }} />}
       {draft ? <div className="dashboard">
         <div className="main-column">
           <section className="panel pitch-panel" aria-labelledby="pitch-title">
@@ -111,8 +117,9 @@ export default function App() {
         </div>
         <aside className="side-column">
           <section className="panel scenario-panel"><div className="panel-title"><h2><Activity size={16} /> Match context</h2>
-            <span className="tag">Synthetic</span></div>
+            <span className="tag">{draft.tracking ? 'Simulated continuation' : 'Synthetic'}</span></div>
             <p>{draft.description}</p>
+            {draft.tracking && <p>{draft.tracking.kind === 'observed' ? 'Observed source' : 'Synthetic source'} · {draft.tracking.source} · {draft.tracking.license}</p>}
           </section>
           <RunOverview />
           <Inspector scenario={draft} onEdit={() => { edit(); setView('2D') }} />

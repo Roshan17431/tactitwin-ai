@@ -4,7 +4,7 @@ import { useStudio } from '../store'
 import { frameAt } from '../playback'
 import { Ghosts, PitchOverlays } from './Overlays'
 import type { OverlayLayers } from './Overlays'
-import type { Analytics, Pitch as Dimensions, Point, Scenario, Track } from '../types'
+import type { Analytics, Pitch as Dimensions, Point, Scenario, SourceFrame, Track } from '../types'
 
 interface Drag { id: string; offset: Point; pointerId: number }
 
@@ -29,8 +29,8 @@ export function PitchMarkings({ length, width, goalWidth }: Dimensions) {
   </g>
 }
 
-export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = false, fixedTrack, label }: {
-  scenario: Scenario; analytics?: Analytics; layers?: OverlayLayers; opacity?: number; ghosts?: boolean; fixedTrack?: Track; label?: string
+export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = false, fixedTrack, label, sourceFrame }: {
+  scenario: Scenario; analytics?: Analytics; layers?: OverlayLayers; opacity?: number; ghosts?: boolean; fixedTrack?: Track; label?: string; sourceFrame?: SourceFrame
 }) {
   const prefix = useId()
   const svg = useRef<SVGSVGElement>(null)
@@ -42,9 +42,9 @@ export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = fal
   const replay = useStudio(state => state.replay)
   const trace = useStudio(state => state.runs[fixedTrack ?? state.track]?.trace)
   const { length, width } = scenario.pitch
-  const readOnly = !!fixedTrack
-  const frame = (replay || readOnly) && trace ? frameAt(trace.frames, time) : undefined
-  const ball = frame?.ball ?? scenario.ball
+  const readOnly = !!fixedTrack || !!sourceFrame
+  const frame = sourceFrame ?? ((replay || readOnly) && trace ? frameAt(trace.frames, time) : undefined)
+  const ball = frame ? frame.ball : scenario.ball
 
   function local(event: PointerEvent) {
     const transform = svg.current?.getScreenCTM()
@@ -81,7 +81,7 @@ export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = fal
     move(id, { x: current.x + offset[0] * step, y: current.y + offset[1] * step })
   }
 
-  const ballPosition = ball.owner ? { x: ball.x + 1.25 * scenario.direction, y: ball.y + 1.28 } : ball
+  const ballPosition = ball?.owner ? { x: ball.x + 1.25 * scenario.direction, y: ball.y + 1.28 } : ball
   return <svg
     ref={svg} className="pitch" data-testid="pitch" aria-label={label ?? 'Tactical pitch'} role={readOnly ? 'img' : undefined}
     viewBox={`${-apron} ${-apron} ${length + 2 * apron} ${width + 2 * apron}`}
@@ -121,7 +121,7 @@ export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = fal
         <text textAnchor="middle" dy=".39" className="token-number" aria-hidden="true">{player.number}</text>
       </g>
     })}
-    <g role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-label="Ball" aria-pressed={readOnly ? undefined : selected === 'ball'} data-testid="token-ball"
+    {ball && ballPosition && <g role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-label="Ball" aria-pressed={readOnly ? undefined : selected === 'ball'} data-testid="token-ball"
       transform={`translate(${ballPosition.x} ${ballPosition.y})`} className={`token ${replay ? 'watching' : ''}`}
       onPointerDown={readOnly ? undefined : event => grab(event, 'ball', ball)} onKeyDown={readOnly ? undefined : event => keyboard(event, 'ball', ball)}>
       <circle r={ball.owner ? '.80' : '1.65'} fill="transparent" />
@@ -129,6 +129,6 @@ export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = fal
       <circle cy=".12" r=".61" fill="#080d0c" />
       <circle className="token-body" r=".53" fill="#fff7db" stroke="#192e26" strokeWidth=".10" />
       <circle r=".16" fill="#22322b" />
-    </g>
+    </g>}
   </svg>
 }

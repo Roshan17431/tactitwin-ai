@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 test('edits a defender by pointer, runs the local engine, and controls a real replay', async ({ page }) => {
@@ -261,4 +262,65 @@ test('links the offline coach to actual comparison evidence and a player on the 
   await focus.click()
   const selected = await page.getByRole('combobox', { name: 'Select player or ball' }).inputValue()
   await expect(page.getByTestId(`token-${selected}`)).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('round-trips a local tracking clip and starts simulated what-ifs from the chosen source frame', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Import tracking' }).click()
+  const file = page.getByLabel('Tracking file', { exact: true })
+  await file.setInputFiles({ name: 'truncated.json', mimeType: 'application/json', buffer: Buffer.from('{"rows":[') })
+  await expect(page.getByRole('alert')).toContainText('Invalid tracking JSON')
+  await page.getByRole('button', { name: 'Load synthetic sample' }).click()
+  await expect(page.getByRole('heading', { name: 'Synthetic source replay' })).toBeVisible()
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export source JSON' }).click()
+  const exportFile = await downloaded
+  await file.setInputFiles({
+    name: exportFile.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await exportFile.path()),
+  })
+  await expect(page.getByRole('img', { name: 'Tracking source pitch' })).toBeVisible()
+  await page.getByRole('slider', { name: 'Source frame' }).press('ArrowRight')
+  await expect(page.getByText('Source time 0.30 s')).toBeVisible()
+  await page.getByRole('button', { name: 'Start simulated continuation' }).click()
+  await expect(page.getByText('Simulated continuation', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Synthetic source replay' })).toBeHidden()
+
+  const request = page.waitForRequest(item => item.url().endsWith('/api/compare'))
+  const response = page.waitForResponse(item => item.url().endsWith('/api/compare'))
+  await page.getByRole('button', { name: 'Compare setups' }).click()
+  const payload = (await request).postDataJSON()
+  expect(payload.original.tracking.sourceTime).toBe(0.3)
+  expect(payload.original.tracking.kind).toBe('synthetic')
+  const comparison = await (await response).json()
+  expect(comparison.original.trace.frames[0].t).toBe(0)
+  expect(comparison.original.trace.frames[0].players).toHaveLength(22)
+  const optimization = page.waitForResponse(item => item.url().endsWith('/api/optimize'))
+  await page.getByRole('button', { name: 'Optimize defence' }).click()
+  expect((await optimization).status()).toBe(200)
+})
+
+test('requires explicit direction and ball owner for a source clip missing them', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Import tracking' }).click()
+  const content = {
+    version: 1,
+    metadata: {
+      name: 'Two timestamps', kind: 'synthetic', source: 'Local test', license: 'Test fixture',
+      units: 'm', coordinateOrigin: 'top-left', pitch: { length: 60, width: 38, goalWidth: 5 },
+    },
+    rows: [0, 0.4].flatMap(t => [
+      { timestamp_s: t, player_id: 'A8', team: 'A', role: 'Midfield', x_m: 23 + t, y_m: 19 },
+      { timestamp_s: t, player_id: 'B1', team: 'B', role: 'Keeper', x_m: 57, y_m: 19 },
+    ]),
+  }
+  await page.getByLabel('Tracking file', { exact: true }).setInputFiles({
+    name: 'explicit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content)),
+  })
+  const initialize = page.getByRole('button', { name: 'Start simulated continuation' })
+  await expect(initialize).toBeDisabled()
+  await page.getByRole('combobox', { name: 'Attack direction' }).selectOption('-1')
+  await expect(initialize).toBeDisabled()
+  await page.getByRole('combobox', { name: 'Ball owner at start' }).selectOption('A8')
+  await initialize.click()
+  await expect(page.getByText('Simulated continuation from local tracking at 0.00 s.')).toBeVisible()
 })

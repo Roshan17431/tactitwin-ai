@@ -222,3 +222,15 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
   border-bottom: 1px solid var(--soft-line); font-size: 12px; line-height: 1.45; }
 .coach-item p { color: var(--muted); }
 .coach > .button { margin-top: 10px; }
+.tracking-panel { padding: 8px 13px; margin-bottom: 12px; }
+.tracking-content { display: grid; gap: 10px; padding: 9px 0 3px; }
+.tracking-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tracking-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+.tracking-file input { max-width: 210px; }
+.tracking-preview { display: grid; gap: 7px; }
+.tracking-preview h3 { font-size: 14px; margin: 0; }
+.tracking-preview .pitch { height: clamp(190px, 34vh, 380px); border: 1px solid var(--line); border-radius: 6px; }
+.tracking-timeline { display: flex; align-items: center; gap: 9px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.tracking-timeline input { min-width: 60px; flex: 1; accent-color: var(--accent); }
+.tracking-setup { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.tracking-setup .entity-select { margin-top: 0; max-width: 180px; }
