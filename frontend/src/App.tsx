@@ -17,6 +17,7 @@ import { EventLog, ReplayControls } from './components/Replay'
 import type { Scenario, TrackingClip } from './types'
 
 const RobustPanel = lazy(() => import('./components/RobustPanel').then(module => ({ default: module.RobustPanel })))
+const ModelCard = lazy(() => import('./components/ModelCard').then(module => ({ default: module.ModelCard })))
 const ThreatPanel = lazy(() => import('./components/ThreatPanel').then(module => ({ default: module.ThreatPanel })))
 const VideoDesk = lazy(() => import('./components/VideoDesk').then(module => ({ default: module.VideoDesk })))
 
@@ -144,6 +145,7 @@ export default function App() {
           <Suspense fallback={null}><RobustPanel /></Suspense>
           <BranchExplorer />
           <AssistantPanel clip={sourceClips[draft.id]} />
+          <Suspense fallback={null}><ModelCard /></Suspense>
           <CoachPanel onFocus={() => setView('2D')} />
           <EventLog scenario={draft} />
         </div>

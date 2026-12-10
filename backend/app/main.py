@@ -6,6 +6,7 @@ from .analytics import analyze, cached_threat
 from .branches import branch_analysis
 from .comparison import compare
 from .engine import MODEL, simulate
+from .evaluation import CARD_LIMIT, MODEL_CARD, ModelCard
 from .optimizer import optimize
 from .scenarios import load_scenarios
 from .tracking import LOCAL_MATCH, MAX_FILE_BYTES, SAMPLE, TrackingImport, TrackingUpload, import_tracking
@@ -143,3 +144,17 @@ def robust_replay(job_id: str, style: AttackStyle):
         raise HTTPException(status_code=404, detail="Robust search expired. Run it again.") from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.get("/api/model-card")
+def model_card() -> ModelCard | None:
+    try:
+        with MODEL_CARD.open("rb") as handle:
+            data = handle.read(CARD_LIMIT + 1)
+        if len(data) > CARD_LIMIT:
+            raise ValueError("Model card exceeds the local size limit")
+        return ModelCard.model_validate_json(data)
+    except FileNotFoundError:
+        return None
+    except (ValueError, OSError) as error:
+        raise HTTPException(status_code=422, detail="Local model card is unreadable. Re-run the offline evaluator.") from error

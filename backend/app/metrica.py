@@ -24,8 +24,9 @@ def coordinates(x, y, *, ball=False):
     return a * LENGTH, b * WIDTH
 
 
-def team_samples(content, side, prefix, period, first, last):
-    reader = csv.reader(StringIO(content.lstrip("\ufeff")), strict=True)
+def team_samples(content, side, prefix, period, first, last, *, wanted=None, omit_outside=False):
+    stream = StringIO(content.lstrip("\ufeff")) if isinstance(content, str) else content
+    reader = csv.reader(stream, strict=True)
     teams, _, header = (next(reader, []) for _ in range(3))
     if header[:3] != ["Period", "Frame", "Time [s]"] or len(header) % 2 != 1:
         raise ValueError("Expected Metrica's three-row CSV header and X/Y pairs")
@@ -36,7 +37,7 @@ def team_samples(content, side, prefix, period, first, last):
         if label == "Ball" and ball_column is None:
             ball_column = column
             continue
-        match = re.fullmatch(r"Player(\d{1,2})", label)
+        match = re.fullmatch(r"Player ?(\d{1,2})", label)
         if not match or column >= len(teams) or teams[column].strip() != side:
             raise ValueError(f"Invalid {side} player column: {label}")
         number = int(match[1])
@@ -52,19 +53,19 @@ def team_samples(content, side, prefix, period, first, last):
         if len(row) != len(header):
             raise ValueError(f"Malformed {side} tracking row {reader.line_num}")
         p, frame = int(row[0]), int(row[1])
-        if p != period or not first <= frame <= last:
+        if p != period or not first <= frame <= last or (wanted is not None and frame not in wanted):
             continue
         if frame in result:
             raise ValueError(f"Duplicate {side} tracking frame {period}:{frame}")
         time = float(row[2])
         if not isfinite(time) or time < 0:
             raise ValueError(f"Invalid time at {side} frame {frame}")
-        positions = {f"{prefix}{n}": coordinates(*row[i:i + 2]) for n, i in players.items()}
+        positions = {f"{prefix}{n}": coordinates(*row[i:i + 2], ball=omit_outside) for n, i in players.items()}
         result[frame] = time, {key: value for key, value in positions.items() if value is not None}, coordinates(*row[ball_column:ball_column + 2], ball=True)
     return result
 
 
-def recorded_events(content, period, first, last):
+def recorded_events(content, period, first, last, *, limit=80):
     if not content:
         return []
     reader = csv.DictReader(StringIO(content.lstrip("\ufeff")))
@@ -86,7 +87,7 @@ def recorded_events(content, period, first, last):
                 if point is not None:
                     event[key] = dict(x=point[0], y=point[1])
         result.append(event)
-        if len(result) > 80:
+        if limit is not None and len(result) > limit:
             raise ValueError("Select a smaller interval with at most 80 recorded events")
     return sorted(result, key=lambda item: item["sourceFrame"])
 
