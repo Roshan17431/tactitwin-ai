@@ -27,3 +27,7 @@ A fresh local checkout starts using documented commands. A judge can edit a play
 ## V2 upgrade
 
 For upgrades on `v2-upgrade`, use [START_V2.md](START_V2.md), [docs/V2_PLAN.md](docs/V2_PLAN.md), and the phase 07–12 files in order. Preserve the V1 fixtures and verify both modes at each gate. Record V2 checks and measurements in [docs/V2_STATUS.md](docs/V2_STATUS.md), leaving the V1 delivery record intact.
+
+## V3 upgrade
+
+Use [START_V3.md](START_V3.md), [docs/V3_PLAN.md](docs/V3_PLAN.md) and phases 13–17 in order on `v3-upgrade`. Keep the V2 checkpoint and synthetic demos available. Record phase evidence in [docs/V3_STATUS.md](docs/V3_STATUS.md). Keep third-party raw or derived tracking data outside Git unless redistribution is expressly permitted.

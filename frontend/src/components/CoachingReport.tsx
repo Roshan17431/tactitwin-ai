@@ -49,8 +49,9 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         <p>{draft.name} · {draft.pitch.length} × {draft.pitch.width} m · {policyNames[model.policy]}</p>
       </header>
       <div className="report-meta">
-        <p>{source ? `${source.kind === 'observed' ? 'Observed' : 'Synthetic'} tracking source · ${source.sourceTime.toFixed(2)} s · ${source.source} · ${source.license}`
+        <p>{source ? `${source.kind === 'observed' ? 'Observed' : 'Synthetic'} tracking source · ${source.sourceTime.toFixed(2)} s${source.sourceFrame == null ? '' : ` · frame ${source.sourceFrame}`} · ${source.source} · ${source.license}`
           : 'Synthetic scenario · Simulated outcomes'}</p>
+        {source?.lineage && <p>Period {source.lineage.period} · source revision {source.lineage.revision} · local-use clip</p>}
         <p>{optimization ? 'Independent validation' : 'Matched comparison'} · Seed {model.seed} · {model.trials} paired trials · {model.horizon} s horizon</p>
         {optimization && <p>Search seed {optimization.searchSeed} · {optimization.searchTrials} trials per policy · {optimization.candidates.length} candidates screened</p>}
       </div>

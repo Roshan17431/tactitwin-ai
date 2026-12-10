@@ -48,11 +48,30 @@ class Formations(Contract):
     B: Formation
 
 
+class TrackingLineage(Contract):
+    provider: Literal["Metrica Sports"]
+    revision: str = Field(min_length=1, max_length=80)
+    match: str = Field(min_length=1, max_length=80)
+    period: int = Field(ge=1, le=4)
+    sourceFrames: list[int] = Field(min_length=2, max_length=180)
+    droppedFrames: int = Field(ge=0, le=1000)
+    ballFrames: int = Field(ge=0, le=180)
+    sourceHz: float = Field(gt=0, le=100)
+    stride: int = Field(ge=1, le=25)
+    homeSha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    awaySha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    eventsSha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    homeKeeper: PlayerId
+    awayKeeper: PlayerId
+
+
 class TrackingProvenance(Contract):
     kind: Literal["synthetic", "observed"]
     source: str = Field(min_length=1, max_length=180)
     license: str = Field(min_length=1, max_length=120)
     sourceTime: float = Field(ge=0)
+    sourceFrame: int | None = Field(default=None, ge=0)
+    lineage: TrackingLineage | None = None
 
 
 class Scenario(Contract):

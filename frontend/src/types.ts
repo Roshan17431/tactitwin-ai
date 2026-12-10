@@ -124,11 +124,30 @@ export interface Analytics {
 }
 
 
+export interface TrackingLineage {
+  provider: 'Metrica Sports'
+  revision: string
+  match: string
+  period: number
+  sourceFrames: number[]
+  droppedFrames: number
+  ballFrames: number
+  sourceHz: number
+  stride: number
+  homeSha256: string
+  awaySha256: string
+  eventsSha256?: string | null
+  homeKeeper: string
+  awayKeeper: string
+}
+export interface RecordedEvent { sourceFrame: number; t: number; team: Team; type: string; subtype: string; player: string | null }
 export interface TrackingProvenance {
   kind: 'synthetic' | 'observed'
   source: string
   license: string
   sourceTime: number
+  sourceFrame?: number | null
+  lineage?: TrackingLineage | null
 }
 export interface TrackingMetadata {
   name: string
@@ -136,6 +155,7 @@ export interface TrackingMetadata {
   source: string
   license: string
   units: 'm'
+  lineage?: TrackingLineage | null
   coordinateOrigin: 'top-left'
   attackDirection: Scenario['direction'] | null
   pitch: Pitch
@@ -145,11 +165,13 @@ export interface SourceFrame {
   players: PlayerFrame[]
   ball: Ball | null
   ownerKnown: boolean
+  sourceFrame?: number | null
 }
 export interface TrackingClip {
   id: string
   metadata: TrackingMetadata
   lineup: Player[]
   frames: SourceFrame[]
+  events: RecordedEvent[]
 }
 export interface TrackingImport { clip: TrackingClip; normalized: unknown }

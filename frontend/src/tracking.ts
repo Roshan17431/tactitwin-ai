@@ -21,7 +21,7 @@ export function initializeTracking(clip: TrackingClip, index: number, direction:
   if (!ball) throw new Error('Choose a ball owner, or choose loose ball when a position is recorded.')
   return {
     ...setup, id: `${setup.id}-${index}-${direction}-${ownerIndex + 1}`, direction, players, ball,
-    description: `Simulated continuation from local tracking at ${frame.t.toFixed(2)} s.`,
-    tracking: { kind: clip.metadata.kind, source: clip.metadata.source, license: clip.metadata.license, sourceTime: frame.t },
+    description: `Simulated continuation from local tracking at ${frame.t.toFixed(2)} s${frame.sourceFrame == null ? '' : ` (frame ${frame.sourceFrame})`}.`,
+    tracking: { kind: clip.metadata.kind, source: clip.metadata.source, license: clip.metadata.license, sourceTime: frame.t, sourceFrame: frame.sourceFrame, lineage: clip.metadata.lineage },
   }
 }

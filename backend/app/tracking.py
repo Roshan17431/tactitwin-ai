@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, ValidationError
 
-from .schemas import Ball, Contract, Pitch, Player, PlayerFrame, Role, Team
+from .schemas import Ball, Contract, Pitch, Player, PlayerFrame, Role, Team, TrackingLineage
 
 MAX_FILE_BYTES = 1024 * 1024
 MAX_FRAMES = 180
@@ -30,6 +30,7 @@ class TrackingMetadata(Contract):
     coordinateOrigin: Literal["top-left", "center"]
     attackDirection: Literal[1, -1] | None = None
     pitch: Pitch
+    lineage: TrackingLineage | None = None
 
 
 class TrackingRow(Contract):
@@ -44,9 +45,19 @@ class TrackingRow(Contract):
     name: str | None = Field(default=None, min_length=1, max_length=40)
 
 
+class RecordedEvent(Contract):
+    sourceFrame: int = Field(ge=0)
+    t: float = Field(ge=0)
+    team: Team
+    type: str = Field(min_length=1, max_length=30)
+    subtype: str = Field(default="", max_length=50)
+    player: TrackingId | None = None
+
+
 class TrackingDocument(Contract):
     version: Literal[1]
     metadata: TrackingMetadata
+    events: list[RecordedEvent] = Field(default_factory=list, max_length=80)
     rows: list[TrackingRow] = Field(min_length=4, max_length=MAX_ROWS)
 
 
@@ -60,6 +71,7 @@ class SourceFrame(Contract):
     players: list[PlayerFrame]
     ball: Ball | None
     ownerKnown: bool
+    sourceFrame: int | None = None
 
 
 class TrackingClip(Contract):
@@ -67,6 +79,7 @@ class TrackingClip(Contract):
     metadata: TrackingMetadata
     lineup: list[Player]
     frames: list[SourceFrame]
+    events: list[RecordedEvent] = Field(default_factory=list)
 
 
 class TrackingImport(Contract):
@@ -187,6 +200,10 @@ def parse_tracking(content, format):
     grouped = group_rows(document)
     times = list(grouped)
     rows = list(grouped.values())
+    lineage = document.metadata.lineage
+    if lineage and (len(lineage.sourceFrames) != len(times) or sorted(set(lineage.sourceFrames)) != lineage.sourceFrames
+                    or lineage.ballFrames != sum("ball" in entries for entries in rows)):
+        raise ValueError("The source frame lineage does not match the selected clip")
     lineup = read_lineup(rows[0])
     ids = {player.id for player in lineup}
     for t, entries in grouped.items():
@@ -209,13 +226,13 @@ def parse_tracking(content, format):
             players.append(PlayerFrame(id=player.id, x=row.x_m, y=row.y_m, vx=vx, vy=vy))
         ball = entries.get("ball")
         frames.append(SourceFrame(
-            t=t, players=players,
+            t=t, players=players, sourceFrame=lineage.sourceFrames[index] if lineage else None,
             ball=Ball(x=ball.x_m, y=ball.y_m, owner=ball.owner_id) if ball else None,
             ownerKnown=bool(ball and "owner_id" in ball.model_fields_set),
         ))
     return TrackingClip(
         id=sha256(raw).hexdigest()[:16], metadata=document.metadata.model_copy(update={"coordinateOrigin": "top-left"}),
-        lineup=lineup, frames=frames,
+        lineup=lineup, frames=frames, events=document.events,
     )
 
 
@@ -232,7 +249,8 @@ def tracking_document(clip):
             if frame.ownerKnown:
                 ball["owner_id"] = frame.ball.owner
             rows.append(ball)
-    return {"version": 1, "metadata": clip.metadata.model_dump(mode="json"), "rows": rows}
+    return {"version": 1, "metadata": clip.metadata.model_dump(mode="json"), "rows": rows,
+            "events": [event.model_dump(mode="json") for event in clip.events]}
 
 
 def import_tracking(content, format):
