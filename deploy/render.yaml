@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tactitwin-ai
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: >-
+      npm --prefix frontend ci --include=dev &&
+      npm --prefix frontend run build &&
+      python -m pip install -r backend/requirements.txt
+    startCommand: >-
+      cd backend &&
+      exec python -m uvicorn app.hosted:app --host 0.0.0.0 --port "$PORT" --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.16.0"
+      - key: PYTHON_VERSION
+        value: "3.13.0"
