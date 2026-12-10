@@ -9,8 +9,8 @@ Development is on `v4-upgrade`, created directly from the verified clean `v3-upg
 | 19 Robust Optimization | Verified | `7844332`. Pytest 50, Vitest 19, offline production Chrome 24, typecheck and build. Live cancellation, independent policy matrix and exact replay checked. |
 | 20 Threat Intelligence | Verified | `59aaa32`. Pytest 54, Vitest 21, offline production Chrome 26, typecheck and build. Synthetic and real-source threat flows passed. |
 | 21 Model Evaluation | Verified | `4763b99`. Pytest 57, Vitest 21, offline development Chrome 28, typecheck and build. Two actual Metrica matches evaluated locally. |
-| 22 Training Studio | In verification | Vitest 23, focused offline production flow passed, typecheck and build. Full rehearsal and regression follow. |
-| Final verification | In progress | Running clean-source installation, offline suites, benchmarks and print rehearsal. |
+| 22 Training Studio | Verified | `1d62537`. Pytest 57, Vitest 23, offline Chrome 29 in each mode, typecheck and build. Evidence link, keyboard editing, print data and invalidation checked. |
+| Final verification | Verified for local scope | Clean-source offline install, 57 Pytest, 23 Vitest, 29 Chrome scenarios in both modes, ten-request benchmarks, 112.3 s rehearsal and visual A4 review. Real-footage gate deferred. |
 
 ## Phase 18
 
@@ -48,3 +48,53 @@ Constant velocity had the lowest held-out player and ball errors at all three ho
 The streaming evaluator reproduced the same scores and config `a47065ed3b073b13` as the original reader. It took 2.007 s internally, 2.14 s process wall time and 58.0 MiB peak RSS according to `/usr/bin/time -l`. An earlier bulk reader used 334.8 MiB peak RSS. The one-match run produced only exploratory scores and skipped calibration.
 
 Commands: `pytest -q`, `npm test`, `npm run typecheck`, `npm run build`, `backend/evaluate.py` on the local manifest, and offline `TACTITWIN_VERIFY_METRICA=1 TACTITWIN_VERIFY_EVAL=1 npm run test:e2e -- --workers=2`. Next is the Training Studio.
+
+
+## Phase 22
+
+Training Studio selects a narrow, wide or pressing drill from computed geometry. It labels general sessions when the evidence is insufficient or the selected focus has no matching evidence. The drill uses 4, 6 or 8 players, four cones and one ball, with an editable SVG pitch, a scoring observation and a standalone A4 print view. Robust decisions retain their original meaning and interval. Changing the tactical setup invalidates the current drill. [Judge walkthrough](V4_DEMO.md)
+
+## Final regression and rehearsal
+
+- A clean source archive installed Python dependencies from a pinned local wheel directory with sockets restricted to loopback. `pip check` succeeded. `npm ci --offline` installed 172 packages from the local cache. Pytest passed 57 tests, Vitest passed 23, and typecheck and production build succeeded. Health and synthetic tracking worked without the local match and Model Card files. The Pytest output included the test-client dependency's deprecation warning.
+- Chrome 157.0.8103.79 ran the same 29 Playwright tests in development and production with two workers and non-loopback connections denied. The final application runs passed in 32.1 s and 28.2 s after the A4 and diagram fixes. An outbound socket probe was denied. Both modes exercised actual local Metrica tracking and Model Card data. The 22 V3 browser scenarios remain included.
+- An automated judge-paced 1280 × 800 rehearsal took 112.3 s through the observed match, threat panel, three-style robust result, held-out Model Card, edited drill, coaching report and 5v5 fallback. It logged zero external page requests and zero uncaught browser errors. The final print check fixed Chrome's default Letter size and confirmed both PDFs render as one legible A4 page. Both contain the expected source frame and evidence IDs.
+- On the final comparable 11v11 playback check, the 2D sampler counted 132 changes of B4's SVG position in 2.217 s (59.5/s). The 3D sampler counted 125 intervals containing a WebGL draw in 2.217 s (56.4/s). These are short browser activity samples.
+- The original 640 × 360, 10 fps, 6 s synthetic video loaded the first presented frame in 145 ms p50 and 207 ms p95 across ten load/unload cycles. Those timings include the browser interaction and local asset load. They measure local decoding and startup. [Rehearsed result](V4_DEMO.md)
+
+## M2 MacBook Air benchmarks
+
+Mac14,2 with Apple M2, 8 GB RAM, macOS 27.0, Python 3.13.0 and Node 22.16.0. The isolated production preview used 256 simulation or validation trials, a 10 s horizon and the V3 fixtures with seeds 2718 (5v5) and 1107 (11v11). Each operation had one warmup and ten measured requests. Timings include loopback HTTP and JSON decoding. Response sizes are uncompressed.
+
+| Mode | Operation | p50 | p95 | Response bytes |
+|---|---|---:|---:|---:|
+| 5v5 | Simulate | 135 ms | 137 ms | 52,882 |
+| 5v5 | Compare | 269 ms | 284 ms | 105,899 |
+| 5v5 | Ordinary optimize | 2,001 ms | 2,071 ms | 157,042 |
+| 11v11 | Simulate | 287 ms | 289 ms | 73,254 |
+| 11v11 | Compare | 607 ms | 609 ms | 146,665 |
+| 11v11 | Ordinary optimize | 3,479 ms | 3,537 ms | 234,182 |
+| 11v11 | Two strategy variants | 936 ms | 944 ms | 220,354 |
+| 11v11 | Attack paths | 698 ms | 703 ms | 672,337 |
+| 11v11 | Coach strategy API | 645 ms | 650 ms | 146,822 |
+| 11v11 | Spatial analysis | 2.28 ms | 2.50 ms | 13,646 |
+| 11v11 | Cached threat snapshot | 1.37 ms | 1.51 ms | 25,796 |
+| 11v11 | Three-style robust search | 4,029 ms | 4,449 ms | 6,994 |
+
+Simulation, comparison and ordinary optimization met the respective 11v11 p95 targets of 500 ms, 1 s and 5 s. The robust search screened 15 of 225 options with 40 trials per style, then validated on 256 trials per style. Its measured searches used distinct seeds 1108–1117 to avoid cache reuse. End-to-end figures include 60 ms status polling. Worker-only p50/p95 were 3,987/4,444 ms. Peak backend RSS sampled every 0.5 s was 71.8 MiB in the 5v5 run and 101.2 MiB in the 11v11 run.
+
+```sh
+.venv/bin/python backend/benchmark.py --url http://127.0.0.1:4173 --fixture defensive-gap --samples 10
+.venv/bin/python backend/benchmark.py --url http://127.0.0.1:4173 --fixture full-pitch-channel --samples 10 --v3 --v4
+```
+
+## Known limitations
+
+- The Video Desk was verified with the original synthetic MP4. Real fixed-camera footage and independent tracker quality measurements were unavailable. The desk is manual, uses four visible corners and a centre landmark, and checks the selected frame. Camera movement that preserves the centre may escape that check. Cropped corners, arbitrary pitch dimensions, automatic detection, dense tracking and airborne ball mapping are outside this assessment.
+- The simulator and spatial proxy are uncalibrated. The recorded trajectory evaluation covers one development match and one held-out match. Anonymized player profiles and outfield roles are assumptions. Alternative strategies in an actual match have no observed counterfactual ground truth.
+- Training drills use bounded coaching templates and editable diagrams. Their selected metrics and robust evidence describe the setup. Session outcomes are assessed by the coach.
+- Raw tracking, the observed clip, the local Model Card and the rendered example reports stay local. The synthetic fallback works from a clean checkout. Vite's raw chunk-size advisory remains for the lazy Three.js view (about 240 kB gzipped). The 2D fallback is available.
+
+## Git delivery
+
+V4 descends directly from `v3-upgrade` at `9dafe5f`. The local `main`, `v2-upgrade` and `origin/main` refs remain at `e5826ab`. The V4 branch and audit are local. The only bundled video is the original generated synthetic fixture, SHA-256 `7278aba8aa22d8783f6b982e382b2d88bba6c30ed7f406e42e447fc1002447f1`.

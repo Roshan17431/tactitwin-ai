@@ -258,7 +258,7 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .report-pitch .pitch { height: 238px; max-width: 100%; border-radius: 7px; }
 .report-footer { border-top: 1px solid #ced9d0; padding-top: 6px; color: #43594b; }
 @media (max-width: 500px) { .report-paper { padding: 13px 12px; } }
-@page { margin: 15mm 16mm; }
+@page { size: A4; margin: 15mm 16mm; }
 @media print {
   html:has(.report-dialog[open]), body:has(.report-dialog[open]) { background: #fff; color-scheme: light; }
   body:has(.report-dialog[open]) #root > :not(.report-dialog) { display: none !important; }

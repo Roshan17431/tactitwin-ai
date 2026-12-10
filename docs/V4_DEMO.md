@@ -16,3 +16,9 @@ Start the engine on port 8000 and the built preview on port 4173 using the [loca
 - **Load 11v11 demo** works without local match files and still exercises threat, the robust matrix, the training drill and synchronized replay.
 - **Load 5v5 fallback** preserves the previous optimizer and printable coaching report. Use 2D when WebGL cannot start.
 - The Model Card shows a clear state when the local aggregation is absent. The video and the default fixtures remain available.
+
+## Rehearsed evidence
+
+The paced loopback-only rehearsal reached the 5v5 fallback in 112.3 s. From recorded frame 5761, the three-style search kept the original setup. Fresh validation produced 0/256 goals under Standard, 4/256 under Direct, and 0/256 under Controlled possession. Worst-case simulated risk was 1.56% on both sides. Evidence `a0d421b556215f98`.
+
+Training Studio generated **Press on the pass trigger** from the current geometry. The edited cone position carried into the PDF. The 5v5 fallback recommended a one-defender move after an independent comparison estimated a 16.0-point reduction in simulated goal rate. The local reports remain with the source clip.

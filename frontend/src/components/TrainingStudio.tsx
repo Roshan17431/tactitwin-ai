@@ -80,7 +80,7 @@ function DrillPrint({ drill, markers, length, onClose }: { drill: Drill; markers
         <p>{drill.finding}</p><p>{drill.validation}</p><p>{drill.goal}</p>
       </section>
       <figure className="report-pitch drill-figure">
-        <figcaption>Starting positions and pass direction</figcaption>
+        <figcaption>Starting positions and pass direction · A attacks · B defends</figcaption>
         <Diagram drill={drill} markers={markers} />
       </figure>
       <section className="report-section">

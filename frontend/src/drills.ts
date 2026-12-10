@@ -80,7 +80,9 @@ export function buildDrill(scenario: Scenario, available: DrillCount, choice: Dr
   ]
   for (let index = 0; index < count; index++) {
     const offset = (index - (count - 1) / 2) * width / (count + 1)
-    markers.push({ id: `A${index + 1}`, kind: 'attack', x: length * (.18 + .15 * (index % 2)), y: ballY + offset })
+    const receiver = index === count - 1
+    markers.push({ id: `A${index + 1}`, kind: 'attack',
+      x: length * (receiver ? .87 : .18 + .15 * (index % 2)), y: receiver ? gate : ballY + offset })
     markers.push({ id: `B${index + 1}`, kind: 'defence', x: length * (.49 + .12 * (index % 2)), y: gate + offset * .64 })
   }
   const validation = robust

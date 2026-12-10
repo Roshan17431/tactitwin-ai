@@ -18,6 +18,7 @@ it('chooses the matching evidence-backed lane and builds a legal diagram', () =>
   expect(drill.markers.filter(marker => marker.kind === 'cone')).toHaveLength(4)
   expect(drill.markers.filter(marker => marker.kind === 'attack' || marker.kind === 'defence')).toHaveLength(8)
   expect(drill.markers.every(marker => marker.x > 0 && marker.x < drill.length && marker.y > 0 && marker.y < drill.width)).toBe(true)
+  expect(drill.markers.find(marker => marker.id === 'A4')!.x).toBeGreaterThan(drill.markers.find(marker => marker.id === 'Cone 1')!.x)
 })
 
 it('labels generic drills and preserves the solver decision when a move lacked evidence', () => {

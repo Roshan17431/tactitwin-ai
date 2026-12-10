@@ -24,3 +24,7 @@ Fixtures are synthetic small-sided situations. Model probabilities, lane scores 
 ## V2 branch delivery
 
 The full-pitch 11v11 fixture adds four formations, spatial overlays for paused replay frames, bounded two-defender search, an evidence-linked coach, tracking clip import and a printable report. Judge mode offers the full-pitch walkthrough and the original 5v5 fallback. See [V2 demo](V2_DEMO.md) and [V2 verification](V2_STATUS.md).
+
+## V4 branch delivery
+
+The local coach workflow adds a manual Video Desk, multi-policy robust defender search, descriptive threat and compactness metrics, an observed-trajectory Model Card, and printable Training Studio diagrams. Recorded tracking and simulated continuations remain separate. Default 5v5 and 11v11 behavior, four formations, replay and the V3 judge workflow remain available. [V4 walkthrough](V4_DEMO.md)
