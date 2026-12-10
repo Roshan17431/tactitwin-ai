@@ -66,3 +66,11 @@ The Strategy Lab runs matched alternatives from one setup. Player profiles suppo
 - [Two-minute offline demo](docs/V3_DEMO.md)
 - [Metrica source and adapter instructions](docs/V3_DATA_SOURCES.md)
 - [V3 verification and benchmark record](docs/V3_STATUS.md)
+
+## V4 upgrade
+
+**Video Desk** turns manually calibrated player footpoints into a simulated starting snapshot. **Threat and space** compares setup or replay geometry, and **Robust defence** validates constrained moves against multiple implemented attack styles. **Model card** compares default trajectories with the two simple baselines on separate recorded match groups. **Training Studio** turns a supported observation into an editable, printable drill. Everything runs locally after dependencies are installed.
+
+- [Two-minute V4 judge walkthrough](docs/V4_DEMO.md)
+- [Local video, tracking and model evaluation inputs](docs/V4_SOURCES.md)
+- [Phase results, benchmarks and known limitations](docs/V4_STATUS.md)

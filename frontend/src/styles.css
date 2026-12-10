@@ -316,3 +316,21 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .robust-progress progress { width: min(16rem, 40%); accent-color: #70ecc0; }
 .robust-finding strong { color: var(--accent); }
 .table-note { display: block; margin-top: .25rem; font-weight: normal; color: var(--muted); }
+
+.drill-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.drill-figure { margin: 0; display: grid; gap: .4rem; }
+.drill-figure figcaption { color: var(--muted); font-size: .78rem; }
+.drill-pitch { display: block; width: 100%; max-height: 370px; border-radius: .4rem; background: #101f1b; touch-action: none; }
+.drill-marker { cursor: grab; outline: none; }
+.drill-marker:focus-visible { filter: drop-shadow(0 0 .14px white); }
+.drill-marker:active { cursor: grabbing; }
+.drill-copy { font-size: .82rem; }
+.drill-copy h3 { margin: 0 0 .35rem; font-size: 1.08rem; }
+.drill-copy p { margin: .35rem 0; }
+.drill-steps { padding-left: 1.18rem; margin: .32rem 0; line-height: 1.45; }
+.drill-steps li + li { margin-top: .2rem; }
+.report-paper .drill-figure { margin-top: .55rem; }
+.report-paper .drill-figure figcaption { color: #355244; }
+
+@media (max-width: 760px) { .drill-layout { grid-template-columns: 1fr; } }
+@media print { .drill-dialog .drill-pitch { max-height: 278px; } }

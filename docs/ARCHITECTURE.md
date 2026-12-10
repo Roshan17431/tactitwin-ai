@@ -72,3 +72,7 @@ Compactness uses the observed or model outfield centroid, RMS distance to that c
 ### Offline model evaluation
 
 `backend/evaluate.py` streams pinned Metrica CSVs, excludes partial or misaligned episodes and tests the unchanged engine against constant-position and constant-velocity forecasts. It enforces distinct match IDs and file digests across groups. Its velocity initialization uses preceding frames only. The held-out and development metrics include separate player and ball denominators, missingness, simulated coverage and deterministic seeds. The optional read-only `GET /api/model-card` exposes aggregate scores from the bounded ignored artifact. A fresh checkout without the artifact shows the missing-data state. [Sampling and reproduction protocol](V4_SOURCES.md)
+
+### Training Studio
+
+The Studio uses the current setup's threat lane and defensive gaps to select a locally defined central-cover, wide-recovery or coordinated-pressure template. General drills are explicitly labeled when evidence is missing or the coach selects an unmatched focus. The optional robust result appears with its original accepted/keep decision and uncertainty. Geometry edits are local to the drill, with keyboard and pointer controls. The printable document carries the edited markers and evidence IDs. Tactical or robust context changes invalidate the generated drill.

@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 from urllib.request import Request, urlopen
 
 import numpy as np
@@ -27,6 +27,41 @@ def measure(base_url, endpoint, payload, samples):
     return response, dict(samples=samples, p50_ms=float(np.median(times)), p95_ms=float(np.percentile(times, 95)), response_bytes=size)
 
 
+def measure_robust(base_url, scenario, options, samples):
+    url = f"{base_url}/api/robust"
+    engine_times, end_to_end = [], []
+    for index in range(samples + 1):
+        # Vary the seed to measure actual fresh searches instead of the result cache.
+        payload = dict(options, scenario=scenario, seed=(options["seed"] + index) % 2**32,
+                       styles=["standard", "direct", "possession"])
+        request = Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+        start = perf_counter()
+        with urlopen(request, timeout=25) as reply:
+            job = json.load(reply)["id"]
+        while True:
+            with urlopen(f"{url}/{job}", timeout=25) as reply:
+                raw = reply.read()
+                state = json.loads(raw)
+            if state["status"] != "running":
+                break
+            if perf_counter() - start > 30:
+                raise TimeoutError("Robust benchmark exceeded 30 seconds")
+            sleep(.06)
+        if state["status"] != "complete":
+            raise RuntimeError(state["error"] or state["status"])
+        result = state["result"]
+        if index:
+            engine_times.append(result["elapsedMs"])
+            end_to_end.append((perf_counter() - start) * 1000)
+    return {
+        "samples": samples, "seed_range": [options["seed"] + 1, options["seed"] + samples],
+        "p50_ms": float(np.median(end_to_end)), "p95_ms": float(np.percentile(end_to_end, 95)),
+        "worker_p50_ms": float(np.median(engine_times)), "worker_p95_ms": float(np.percentile(engine_times, 95)),
+        "response_bytes": len(raw), "screened": result["screeningCandidates"], "legal": result["legalCandidates"],
+        "search_trials_per_style": result["searchTrials"], "styles": len(result["rows"]),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="Local backend or frontend proxy")
@@ -34,6 +69,7 @@ def main():
     parser.add_argument("--trials", type=int, default=256)
     parser.add_argument("--fixture", choices=["defensive-gap", "full-pitch-channel"], default="defensive-gap")
     parser.add_argument("--v3", action="store_true", help="Also measure strategy, path grouping, and coach analysis")
+    parser.add_argument("--v4", action="store_true", help="Also measure threat and independently computed robust searches")
     parser.add_argument("--max-defenders", type=int, choices=[1, 2])
     args = parser.parse_args()
     if args.samples < 1 or not 1 <= args.trials <= 1000:
@@ -88,6 +124,9 @@ def main():
             settings = options if endpoint != "analytics" else {}
             _, timing = measure(args.url, endpoint, {**payload, **settings}, args.samples)
             report[name] = timing
+    if args.v4:
+        _, report["cached_threat"] = measure(args.url, "analytics", {"scenario": source, "includeThreat": True}, args.samples)
+        report["robust"] = measure_robust(args.url, source, options, args.samples)
     print(json.dumps(report, indent=2))
 
 

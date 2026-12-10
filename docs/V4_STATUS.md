@@ -8,9 +8,9 @@ Development is on `v4-upgrade`, created directly from the verified clean `v3-upg
 | 18 Video-to-Tactics | Manual workflow verified | `cd26080`. Pytest 45, Vitest 19, offline development Chrome 23 and focused production Chrome 1, typecheck and build. Real-footage measurement deferred. |
 | 19 Robust Optimization | Verified | `7844332`. Pytest 50, Vitest 19, offline production Chrome 24, typecheck and build. Live cancellation, independent policy matrix and exact replay checked. |
 | 20 Threat Intelligence | Verified | `59aaa32`. Pytest 54, Vitest 21, offline production Chrome 26, typecheck and build. Synthetic and real-source threat flows passed. |
-| 21 Model Evaluation | Verified | Pytest 57, Vitest 21, offline development Chrome 28, typecheck and build. Two actual Metrica matches evaluated locally. |
-| 22 Training Studio | Pending | |
-| Final verification | Pending | |
+| 21 Model Evaluation | Verified | `4763b99`. Pytest 57, Vitest 21, offline development Chrome 28, typecheck and build. Two actual Metrica matches evaluated locally. |
+| 22 Training Studio | In verification | Vitest 23, focused offline production flow passed, typecheck and build. Full rehearsal and regression follow. |
+| Final verification | In progress | Running clean-source installation, offline suites, benchmarks and print rehearsal. |
 
 ## Phase 18
 

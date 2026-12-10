@@ -17,6 +17,7 @@ import { EventLog, ReplayControls } from './components/Replay'
 import type { Scenario, TrackingClip } from './types'
 
 const RobustPanel = lazy(() => import('./components/RobustPanel').then(module => ({ default: module.RobustPanel })))
+const TrainingStudio = lazy(() => import('./components/TrainingStudio').then(module => ({ default: module.TrainingStudio })))
 const ModelCard = lazy(() => import('./components/ModelCard').then(module => ({ default: module.ModelCard })))
 const ThreatPanel = lazy(() => import('./components/ThreatPanel').then(module => ({ default: module.ThreatPanel })))
 const VideoDesk = lazy(() => import('./components/VideoDesk').then(module => ({ default: module.VideoDesk })))
@@ -103,7 +104,12 @@ export default function App() {
         {loadError && <button className="button" onClick={() => void loadScenarios()}>Retry connection</button>}
       </div>}
       {judge && draft && <nav className="panel judge-scenarios" aria-label="Demo scenarios">
+        <a className="button compact" href="#video-title">Video Desk</a>
         <a className="button compact" href="#tracking-title">Match library</a>
+        <a className="button compact" href="#threat-title">Threat</a>
+        <a className="button compact" href="#robust-title">Robust defence</a>
+        <a className="button compact" href="#model-card-title">Model card</a>
+        <a className="button compact" href="#drill-title">Training</a>
         <button className="button compact" onClick={() => chooseFixture('full-pitch-channel')}>Load 11v11 demo</button>
         <button className="button compact" onClick={() => chooseFixture('defensive-gap')}>Load 5v5 fallback</button>
       </nav>}
@@ -145,7 +151,7 @@ export default function App() {
           <Suspense fallback={null}><RobustPanel /></Suspense>
           <BranchExplorer />
           <AssistantPanel clip={sourceClips[draft.id]} />
-          <Suspense fallback={null}><ModelCard /></Suspense>
+          <Suspense fallback={null}><ModelCard /><TrainingStudio /></Suspense>
           <CoachPanel onFocus={() => setView('2D')} />
           <EventLog scenario={draft} />
         </div>
