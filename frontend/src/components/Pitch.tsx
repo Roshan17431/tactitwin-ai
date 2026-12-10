@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { useStudio } from '../store'
 import { frameAt } from '../playback'
 import { Ghosts, PitchOverlays } from './Overlays'
+import type { OverlayLayers } from './Overlays'
 import type { Analytics, Pitch as Dimensions, Point, Scenario, Track } from '../types'
 
 interface Drag { id: string; offset: Point; pointerId: number }
@@ -28,8 +29,8 @@ export function PitchMarkings({ length, width, goalWidth }: Dimensions) {
   </g>
 }
 
-export function Pitch({ scenario, analytics, control = false, lanes = false, ghosts = false, fixedTrack, label }: {
-  scenario: Scenario; analytics?: Analytics; control?: boolean; lanes?: boolean; ghosts?: boolean; fixedTrack?: Track; label?: string
+export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = false, fixedTrack, label }: {
+  scenario: Scenario; analytics?: Analytics; layers?: OverlayLayers; opacity?: number; ghosts?: boolean; fixedTrack?: Track; label?: string
 }) {
   const prefix = useId()
   const svg = useRef<SVGSVGElement>(null)
@@ -100,9 +101,9 @@ export function Pitch({ scenario, analytics, control = false, lanes = false, gho
     {Array.from({ length: 5 }, (_, index) =>
       <rect key={index} x={index * length / 5} width={length / 10} height={width} fill="#d8ffdf" opacity=".026" />)}
     <rect width={length} height={width} fill={`url(#${prefix}-grid)`} />
-    <PitchOverlays analytics={analytics} pitch={scenario.pitch} control={control} lanes={false} />
+    <PitchOverlays analytics={analytics} scenario={scenario} layers={layers} opacity={opacity} ground />
     <PitchMarkings {...scenario.pitch} />
-    <PitchOverlays analytics={analytics} pitch={scenario.pitch} control={false} lanes={lanes} />
+    <PitchOverlays analytics={analytics} scenario={scenario} layers={layers} opacity={opacity} />
     {ghosts && <Ghosts editing={!frame} />}
     {scenario.players.map((player, index) => {
       const point = frame?.players[index] ?? player

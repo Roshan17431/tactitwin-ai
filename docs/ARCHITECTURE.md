@@ -38,3 +38,5 @@ The original fixture and active draft are independent. Position, settings and po
 ## Full-pitch setups
 
 The synthetic 11v11 scenario is an additive version 1 fixture. It uses the same engine, position bounds, ball ownership contract and replay snapshots. Optional attack and defence formation fields select team-relative anchors for ten ordered outfield players. The two goalkeeper identities remain fixed across comparisons.
+
+Analytics response version 2 accepts an optional discrete replay `frame`. It includes sampled lane margins and potential contacts, connected weak areas near the defended goal, and an uncalibrated geometric shot look. The renderer pauses snapshot analysis while playback advances.

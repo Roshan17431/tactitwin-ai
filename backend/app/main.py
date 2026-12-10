@@ -44,4 +44,7 @@ def optimize_setup(request: OptimizeRequest) -> Optimization:
 
 @app.post("/api/analytics")
 def analyze_setup(request: AnalyticsRequest) -> Analytics:
-    return analyze(request.scenario)
+    try:
+        return analyze(request.scenario, request.frame)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error

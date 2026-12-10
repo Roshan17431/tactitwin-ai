@@ -82,5 +82,32 @@ export interface Optimization {
   policies: Policy[]
 }
 
-export interface LaneRisk { target: string; start: Point; end: Point; margin: number; risk: number }
-export interface Analytics { columns: number; rows: number; attackControl: number[]; lanes: LaneRisk[]; method: string }
+export interface LaneRisk {
+  target: string
+  start: Point
+  end: Point
+  margin: number
+  risk: number
+  interceptor: string
+  contact: Point
+}
+export interface DefensiveGap { center: Point; cells: number[]; area: number; control: number; nearestDefender: string }
+export interface ShotLook {
+  origin: Point
+  proxy: number
+  distance: number
+  openingDegrees: number
+  nearestDefenderDistance: number
+  keeperClearance: number | null
+}
+export interface Analytics {
+  version: 2
+  frameTime: number | null
+  columns: number
+  rows: number
+  attackControl: number[]
+  lanes: LaneRisk[]
+  gaps: DefensiveGap[]
+  shot: ShotLook | null
+  method: string
+}

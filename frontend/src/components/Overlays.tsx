@@ -1,6 +1,6 @@
 import { memo, useId, useMemo } from 'react'
 import { useStudio } from '../store'
-import type { Analytics, Pitch, Track } from '../types'
+import type { Analytics, Scenario, Track } from '../types'
 
 const ghostStyle: Record<Track, { color: string; dash?: string }> = {
   original: { color: '#fff8dd', dash: '.52 .35' },
@@ -8,27 +8,54 @@ const ghostStyle: Record<Track, { color: string; dash?: string }> = {
   optimized: { color: '#c9f78a' },
 }
 
-export const PitchOverlays = memo(function PitchOverlays({ analytics, pitch, control, lanes }: {
-  analytics?: Analytics; pitch: Pitch; control: boolean; lanes: boolean
+export interface OverlayLayers { control: boolean; lanes: boolean; gaps: boolean; shot: boolean }
+
+export const PitchOverlays = memo(function PitchOverlays({ analytics, scenario, layers, opacity, ground }: {
+  analytics?: Analytics; scenario: Scenario; layers?: OverlayLayers; opacity: number; ground?: boolean
 }) {
-  if (!analytics) return null
+  if (!analytics || !layers) return null
+  const pitch = scenario.pitch
   const cellWidth = pitch.length / analytics.columns
   const cellHeight = pitch.width / analytics.rows
-  return <>
-    {control && <g data-testid="control-cells" aria-label="Pitch control estimate">
-      {analytics.attackControl.map((value, index) => <rect key={index} width={cellWidth} height={cellHeight}
-        x={index % analytics.columns * cellWidth} y={Math.floor(index / analytics.columns) * cellHeight}
-        fill={value >= .5 ? '#91f8ae' : '#729eff'} opacity={Math.abs(value - .5) * .53} />)}
+  const cell = (index: number) => ({
+    x: index % analytics.columns * cellWidth, y: Math.floor(index / analytics.columns) * cellHeight,
+    width: cellWidth, height: cellHeight,
+  })
+  const name = (id: string) => scenario.players.find(player => player.id === id)?.name ?? id
+  if (ground) return <>
+    {layers.control && <g data-testid="control-cells" aria-label="Heuristic pitch control" pointerEvents="none">
+      {analytics.attackControl.map((value, index) => <rect key={index} {...cell(index)}
+        fill={Math.abs(value - .5) < .08 ? '#e5dfad' : value > .5 ? '#91f8ae' : '#729eff'}
+        opacity={opacity * (.075 + Math.abs(value - .5) * .66)} />)}
     </g>}
-    {lanes && <g data-testid="passing-lanes" aria-label="Passing-lane risk estimates">
+    {layers.gaps && <g data-testid="defensive-gaps" aria-label="Attacker-controlled space near goal">
+      {analytics.gaps.map((gap, index) => <g key={index}>
+        <title>{Math.round(gap.area)} m² · Nearest defender {name(gap.nearestDefender)}</title>
+        {gap.cells.map(index => <rect {...cell(index)} fill="#ffc16a" opacity={opacity * .32} key={index} />)}
+        <circle cx={gap.center.x} cy={gap.center.y} r=".7" fill="#ffe3a5" opacity={opacity} />
+      </g>)}
+    </g>}
+  </>
+
+  const shot = analytics.shot
+  const line = scenario.direction === 1 ? pitch.length : 0
+  return <>
+    {layers.lanes && <g data-testid="passing-lanes" aria-label="Heuristic passing-lane risk" opacity={opacity}>
       {analytics.lanes.map(lane => {
         const color = lane.risk > .6 ? '#ffc188' : lane.risk > .29 ? '#fff2a8' : '#b7ffb2'
-        return <line key={lane.target} x1={lane.start.x} y1={lane.start.y} x2={lane.end.x} y2={lane.end.y}
-          stroke={color} strokeWidth=".18" strokeDasharray=".54 .37">
-          <title>{lane.target} · {Math.round(lane.risk * 100)}% heuristic lane risk</title>
-        </line>
+        return <g key={lane.target}>
+          <title>{name(lane.target)} · Lane score {lane.risk.toFixed(2)} · {name(lane.interceptor)} · {lane.margin.toFixed(2)} s margin</title>
+          <line x1={lane.start.x} y1={lane.start.y} x2={lane.end.x} y2={lane.end.y}
+            stroke={color} strokeWidth=".22" strokeDasharray=".65 .4" />
+          <circle cx={lane.contact.x} cy={lane.contact.y} r=".40" fill={color} />
+        </g>
       })}
     </g>}
+    {layers.shot && shot && <polygon
+      aria-label="Shot opening" points={`${shot.origin.x},${shot.origin.y} ${line},${(pitch.width - pitch.goalWidth) / 2} ${line},${(pitch.width + pitch.goalWidth) / 2}`}
+      fill="#d5b9ff" fillOpacity={opacity * .18} stroke="#d5b9ff" strokeWidth=".18" strokeOpacity={opacity}>
+      <title>{shot.proxy.toFixed(2)} shot-quality proxy · {shot.distance.toFixed(1)} m · {shot.openingDegrees.toFixed(1)}° opening</title>
+    </polygon>}
   </>
 })
 

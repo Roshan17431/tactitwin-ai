@@ -209,6 +209,7 @@ class Optimization(Contract):
 
 class AnalyticsRequest(Contract):
     scenario: Scenario
+    frame: Frame | None = None
 
 
 class LaneRisk(Contract):
@@ -217,11 +218,34 @@ class LaneRisk(Contract):
     end: Point
     margin: float
     risk: float
+    interceptor: PlayerId
+    contact: Point
+
+
+class DefensiveGap(Contract):
+    center: Point
+    cells: list[int]
+    area: float
+    control: float
+    nearestDefender: PlayerId
+
+
+class ShotLook(Contract):
+    origin: Point
+    proxy: float
+    distance: float
+    openingDegrees: float
+    nearestDefenderDistance: float
+    keeperClearance: float | None
 
 
 class Analytics(Contract):
+    version: Literal[2] = 2
+    frameTime: float | None = None
     columns: int
     rows: int
     attackControl: list[float]
     lanes: list[LaneRisk]
+    gaps: list[DefensiveGap]
+    shot: ShotLook | None
     method: str

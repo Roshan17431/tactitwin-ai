@@ -210,3 +210,7 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 @media (max-width: 520px) { .split-pitch { grid-template-columns: 1fr; } }
 .formation-inputs { margin-top: 10px; }
 .formation-inputs .entity-select { margin-top: 0; }
+.overlay-controls { flex-wrap: wrap; }
+.overlay-opacity { display: inline-flex; align-items: center; gap: 4px; }
+.overlay-opacity input { width: 66px; accent-color: var(--accent); }
+.coverage-swatch { background: linear-gradient(90deg, #91f8ae, #e5dfad, #729eff); }

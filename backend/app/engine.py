@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .schemas import Ball, Event, Frame, Metrics, ModelInfo, PlayerFrame, Scenario, Simulation, Trace
-from .tactics import PASS_SPEED, lane_margin, norm, unit, wilson
+from .tactics import PASS_SPEED, lane_margin, norm, shot_factors, unit, wilson
 
 DT = 0.1
 MODEL = "tactitwin-v1"
@@ -127,14 +127,18 @@ class Engine:
             0.85 * np.exp(-goal_distance / 19) * (0.42 + 0.58 * angle)
             * (0.45 + 0.55 * np.clip(pressure / 4, 0, 1)), 0, 1,
         )
+        keepers = np.flatnonzero(~self.attack & self.keeper)
+        if len(self.players) == 22:
+            keeper = self.pos[rows, keepers[0]] if keepers.size else None
+            quality, *_ = shot_factors(
+                origin, self.length, center, self.scenario.pitch.goalWidth, self.pos[rows][:, self.defenders], keeper,
+            )
         shooting = (goal_distance < 24) & (quality + noise[:, 0] * 0.055 > 0.29)
         shot_rows = rows[shooting]
         if len(shot_rows):
             self.shots[shot_rows] += 1
             self.quality[shot_rows] += quality[shooting]
             reach = self.scenario.pitch.goalWidth / 2
-            shot_origin = origin[shooting]
-            keepers = np.flatnonzero(~self.attack & self.keeper)
             reference_y = self.pos[shot_rows, keepers[0], 1] if keepers.size else np.full(len(shot_rows), center)
             side = np.where(
                 np.abs(reference_y - center) > 0.3, np.where(reference_y < center, 1, -1),
@@ -381,7 +385,10 @@ def summarize(batch: BatchResult):
 def model_info(scenario, seed, trials, horizon):
     return ModelInfo(
         seed=seed, trials=trials, horizon=horizon, step=DT, version=MODEL,
-        policy=scenario.policy, assumptions=ASSUMPTIONS,
+        policy=scenario.policy, assumptions=ASSUMPTIONS + (
+            ["Full-pitch shot utility uses opening angle, distance, pressure and goalkeeper coverage."]
+            if len(scenario.players) == 22 else []
+        ),
     )
 
 
