@@ -1,4 +1,5 @@
 export type Team = 'A' | 'B'
+export type Formation = '4-3-3' | '4-4-2' | '3-5-2' | '4-2-3-1'
 export type Policy = 'balanced' | 'press' | 'low-block'
 export type Role = 'Wing' | 'Midfield' | 'Striker' | 'Keeper' | 'Fullback' | 'Centre Back'
 export interface Point { x: number; y: number }
@@ -27,6 +28,7 @@ export interface Scenario {
   seed: number
   policy: Policy
   direction: -1 | 1
+  formations?: Record<Team, Formation> | null
   players: Player[]
   ball: Ball
 }

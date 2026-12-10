@@ -1,0 +1,5 @@
+# Phase 12 — judge mode, reports and regression
+- Add a focused coaching report with scenario/provenance, before/after paired metrics, recommended moves, trial seeds/counts, uncertainty, model caveat, and pitch view. Export printable HTML/PDF through browser print if no existing PDF stack; no external service. Report may not imply real-world validation.
+- Judge mode: start 11v11 scenario, show danger overlay, edit and compare, optimize, explain, replay side-by-side, export. Make a 60–90s demo and a fallback 5v5 path; precheck backend health, reset, controls and offline run.
+- Run existing and new unit tests, typecheck, production build, API smoke, and browser rehearsal; record actual outcomes, runtime, screenshots if useful, and deferred phases. Fix regressions before polish. Update README/demo instructions with actual commands; never pretend tests or hardware checks ran.
+Acceptance: both modes run end-to-end, baseline preserved through reset, report values match API and print legibly, no external runtime dependency, measured timing and honest limitations visible, stable backup retained.

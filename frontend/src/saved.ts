@@ -1,4 +1,5 @@
-import type { Point, Policy, RunSettings, Scenario } from './types'
+import { formationNames } from './formations'
+import type { Formation, Point, Policy, Role, RunSettings, Scenario } from './types'
 
 export const policyNames: Record<Policy, string> = { balanced: 'Balanced', press: 'High press', 'low-block': 'Low block' }
 export const setupKey = (scenario: Scenario) => `tactitwin:setup:v1:${scenario.id}`
@@ -9,7 +10,9 @@ export function encodeSetup(scenario: Scenario, settings: RunSettings) {
     id: scenario.id,
     settings,
     policy: scenario.policy,
-    players: scenario.players.map(({ id, x, y }) => ({ id, x, y })),
+    formations: scenario.formations ?? undefined,
+    players: scenario.players.map(({ id, x, y, role, vx, vy }) =>
+      scenario.formations ? { id, x, y, role, vx, vy } : { id, x, y }),
     ball: scenario.ball,
   })
 }
@@ -45,9 +48,27 @@ export function decodeSetup(raw: string, baseline: Scenario): { scenario: Scenar
     !within(trials, 1, 1000) || !Number.isInteger(trials) || !within(horizon, 2, 12)) {
     throw new Error('Saved simulation settings are invalid.')
   }
+  let formations = baseline.formations
+  if (saved.formations !== undefined) {
+    if (!formations) throw new Error('Saved formations do not match this scenario.')
+    const { A, B } = record(saved.formations)
+    if (!formationNames.includes(A as Formation) || !formationNames.includes(B as Formation)) {
+      throw new Error('Saved formation is invalid.')
+    }
+    formations = { A: A as Formation, B: B as Formation }
+  }
+  const roles: Role[] = ['Wing', 'Midfield', 'Striker', 'Keeper', 'Fullback', 'Centre Back']
   const restored = baseline.players.map((player, index) => {
     const entry = record(players[index])
     if (entry.id !== player.id) throw new Error('Saved lineup does not match this scenario.')
+    if (saved.formations !== undefined) {
+      const { role, vx, vy } = entry
+      if (!roles.includes(role as Role) || (role === 'Keeper') !== (player.role === 'Keeper') ||
+        !within(vx, -9, 9) || !within(vy, -9, 9) || Math.hypot(vx, vy) > player.maxSpeed + 1e-9) {
+        throw new Error('Saved player roles or velocities are invalid.')
+      }
+      return { ...player, ...point(entry), role: role as Role, vx, vy }
+    }
     return { ...player, ...point(entry) }
   })
   const savedBall = record(ball)
@@ -58,7 +79,7 @@ export function decodeSetup(raw: string, baseline: Scenario): { scenario: Scenar
     throw new Error('Saved ball possession is invalid.')
   }
   return {
-    scenario: { ...baseline, policy: policy as Policy, players: restored, ball: { ...ballPosition, owner } },
+    scenario: { ...baseline, ...(formations ? { formations } : {}), policy: policy as Policy, players: restored, ball: { ...ballPosition, owner } },
     settings: { seed, trials, horizon },
   }
 }

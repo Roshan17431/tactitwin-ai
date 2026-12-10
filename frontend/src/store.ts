@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { request } from './api'
-import type { Comparison, Optimization, Point, Policy, RunSettings, Scenario, Simulation, Track } from './types'
+import { formTeam } from './formations'
+import type { Comparison, Formation, Optimization, Point, Policy, RunSettings, Scenario, Simulation, Team, Track } from './types'
 
 export function clamp(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value))
@@ -33,6 +34,7 @@ interface Studio {
   reset: () => void
   select: (id: string) => void
   move: (id: string, point: Point) => void
+  setFormation: (team: Team, formation: Formation) => void
   setPolicy: (policy: Policy) => void
   restore: (draft: Scenario, settings: RunSettings) => void
   setSettings: (settings: Partial<RunSettings>) => void
@@ -55,11 +57,12 @@ function cancelRequest() {
 }
 
 function edited(baseline: Scenario | undefined, draft: Scenario) {
-  return baseline?.policy !== draft.policy || baseline.ball.owner !== draft.ball.owner ||
+  return baseline?.formations?.A !== draft.formations?.A || baseline?.formations?.B !== draft.formations?.B ||
+    baseline?.policy !== draft.policy || baseline.ball.owner !== draft.ball.owner ||
     baseline.ball.x !== draft.ball.x || baseline.ball.y !== draft.ball.y ||
     draft.players.some((player, index) => {
       const original = baseline.players[index]
-      return original.x !== player.x || original.y !== player.y
+      return original.x !== player.x || original.y !== player.y || original.role !== player.role
     })
 }
 
@@ -123,6 +126,14 @@ export const useStudio = create<Studio>((set, get) => {
         players: id === 'ball' ? draft.players : draft.players.map(player => player.id === id ? { ...player, x, y } : player),
         ball: id === 'ball' ? { x, y, owner: null } : draft.ball.owner === id ? { ...draft.ball, x, y } : draft.ball,
       }
+      cancelRequest()
+      set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
+    },
+    setFormation(team, formation) {
+      const { draft, baseline } = get()
+      if (!draft) return
+      const next = formTeam(draft, team, formation)
+      if (next === draft) return
       cancelRequest()
       set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
     },

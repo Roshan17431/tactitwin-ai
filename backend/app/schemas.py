@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+Formation = Literal["4-3-3", "4-4-2", "3-5-2", "4-2-3-1"]
 Policy = Literal["balanced", "press", "low-block"]
 PlayerId = Annotated[str, Field(min_length=1, max_length=24)]
 
@@ -40,6 +41,11 @@ class Ball(Point):
     owner: PlayerId | None = None
 
 
+class Formations(Contract):
+    A: Formation
+    B: Formation
+
+
 class Scenario(Contract):
     version: Literal[1]
     id: str = Field(min_length=1, max_length=48)
@@ -50,6 +56,7 @@ class Scenario(Contract):
     seed: int = Field(ge=0, le=2**32 - 1)
     policy: Policy
     direction: Literal[-1, 1]
+    formations: Formations | None = None
     players: list[Player] = Field(min_length=2, max_length=22)
     ball: Ball
 
@@ -60,6 +67,11 @@ class Scenario(Contract):
             raise ValueError("Player IDs must be unique")
         if {player.team for player in self.players} != {"A", "B"}:
             raise ValueError("Include players for both sides")
+        if self.formations is not None or len(self.players) == 22:
+            for team in ("A", "B"):
+                lineup = [player for player in self.players if player.team == team]
+                if len(lineup) != 11 or sum(player.role == "Keeper" for player in lineup) != 1:
+                    raise ValueError("A full lineup requires ten outfield players and one goalkeeper per team")
         if self.ball.owner is not None and self.ball.owner not in ids:
             raise ValueError("Ball owner must be a player in the setup")
         for entity in [*self.players, self.ball]:

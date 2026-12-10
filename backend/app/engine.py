@@ -239,8 +239,10 @@ class Engine:
         desired = unit(delta) * desired_speed[..., None]
         # Blend a short-range spacing force into steering without moving players instantaneously.
         separation = self.pos[:, :, None] - self.pos[:, None, :]
-        spacing = np.maximum(0, 0.64 - norm(separation))
-        desired += (unit(separation) * spacing[..., None]).sum(axis=2) * 1.5
+        separation_distance = norm(separation)
+        spacing = np.maximum(0, 0.64 - separation_distance)
+        direction = separation / np.maximum(separation_distance[..., None], 1e-8)
+        desired += (direction * spacing[..., None]).sum(axis=2) * 1.5
         desired *= np.minimum(1, self.speed / np.maximum(norm(desired), 1e-8))[..., None]
         moving = active[:, None] & (self.time >= self.delay)
         change = desired - self.vel

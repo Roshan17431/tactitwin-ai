@@ -23,3 +23,7 @@ React + TypeScript + Vite; SVG tactical editor; Three.js + React Three Fiber + D
 
 ## Definition of done
 A fresh local checkout starts using documented commands. A judge can edit a player, run an actual deterministic/stochastic simulation, inspect quantitative comparison, run optimization, replay original and optimized traces in synchronized views and reset. Tests and performance measurements are recorded honestly. Any unfinished items are marked deferred.
+
+## V2 upgrade
+
+For upgrades on `v2-upgrade`, use [START_V2.md](START_V2.md), [docs/V2_PLAN.md](docs/V2_PLAN.md), and the phase 07–12 files in order. Preserve the V1 fixtures and verify both modes at each gate. Record V2 checks and measurements in [docs/V2_STATUS.md](docs/V2_STATUS.md), leaving the V1 delivery record intact.

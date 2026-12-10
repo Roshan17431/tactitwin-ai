@@ -1,0 +1,7 @@
+# Phase 9 — constrained multi-defender optimizer
+Retain one-defender optimizer as baseline. Extend to configurable one or two outfield defenders, each up to 3m unless user explicitly chooses a different bound.
+- Generate deterministic feasible single moves; shortlist via spatial scores and combine top candidates across different IDs with overlap/min-spacing, pitch bounds, role constraints. No keeper movement unless separately authorized in UI. Include unchanged option.
+- Use bounded candidate count, coarse-to-fine or beam search; common random numbers for screening; log tested counts, budget, seeds and timings. Single engine only.
+- Rank top three feasible options on screening bank; select winner before evaluating on fresh independent bank. Report paired delta, uncertainty, validation seed/trial count, baseline goal rate and candidate goal rate. Do not repeatedly tune on validation bank. If validation fails a documented material-change and uncertainty gate, recommend unchanged; alternatives clearly labeled exploratory.
+- Include adverse metrics (turnovers, pass completion, interceptions), total displacement and constraints. Explain tradeoffs. Show actual recommended arrows and synchronized replay.
+Acceptance: unchanged included; candidate bounds and distinct IDs enforced; reproducible screening; validation seeds disjoint; paired uncertainty correct; no-improvement case recommends unchanged; multi-player case tested without requiring guaranteed positive result; runtime bounded and 5v5 regression.

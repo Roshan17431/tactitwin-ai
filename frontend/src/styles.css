@@ -208,3 +208,5 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .split-pitch .pitch, .judge-mode .split-pitch .pitch { height: auto; aspect-ratio: 3 / 2; }
 .split-pitch .token { cursor: default; }
 @media (max-width: 520px) { .split-pitch { grid-template-columns: 1fr; } }
+.formation-inputs { margin-top: 10px; }
+.formation-inputs .entity-select { margin-top: 0; }

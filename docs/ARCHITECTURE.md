@@ -34,3 +34,7 @@ Grid cells report a smooth estimate from the difference in fastest arrival times
 ## Integration
 
 The original fixture and active draft are independent. Position, settings and policy edits clear stale results, and superseded requests are aborted in the browser. Save and load retain validated editable data in versioned local storage for each scenario. Trial results are recomputed. SVG and WebGL share the same interpolated snapshots, with one playback clock across individual tracks and split 2D. WebGL loads on demand and can fall back to SVG.
+
+## Full-pitch setups
+
+The synthetic 11v11 scenario is an additive version 1 fixture. It uses the same engine, position bounds, ball ownership contract and replay snapshots. Optional attack and defence formation fields select team-relative anchors for ten ordered outfield players. The two goalkeeper identities remain fixed across comparisons.

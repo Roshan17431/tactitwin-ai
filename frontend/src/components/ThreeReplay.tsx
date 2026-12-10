@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ComponentRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei/core/OrbitControls.js'
+import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Group } from 'three'
 import { frameAt } from '../playback'
 import { useStudio } from '../store'
@@ -85,7 +86,33 @@ function Field({ pitch }: { pitch: Pitch }) {
   </group>
 }
 
-function Figure({ player, selected }: { player: Player; selected: boolean }) {
+function ShirtNumber({ player }: { player: Player }) {
+  const { number, team } = player
+  const texture = useMemo(() => {
+    const image = document.createElement('canvas')
+    image.width = 80
+    image.height = 64
+    const context = image.getContext('2d')!
+    context.beginPath()
+    context.roundRect(0, 0, image.width, image.height, 16)
+    context.fillStyle = teamColor[team]
+    context.fill()
+    context.font = 'bold 42px system-ui, sans-serif'
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    context.fillStyle = '#111c20'
+    context.fillText(String(number), 40, 34)
+    const label = new CanvasTexture(image)
+    label.colorSpace = SRGBColorSpace
+    return label
+  }, [number, team])
+  useEffect(() => () => texture.dispose(), [texture])
+  return <sprite position={[0, 2.72, 0]} scale={[1.9, 1.52, 1]}>
+    <spriteMaterial map={texture} transparent depthWrite={false} />
+  </sprite>
+}
+
+function Figure({ player, selected, numbered }: { player: Player; selected: boolean; numbered: boolean }) {
   const color = teamColor[player.team]
   return <>
     <mesh position={[0, .023, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -95,6 +122,7 @@ function Figure({ player, selected }: { player: Player; selected: boolean }) {
       <ringGeometry args={[.69, .77, 26]} /><meshBasicMaterial color="#eaffbc" />
     </mesh>}
     <mesh position={[0, 1.16, 0]}><capsuleGeometry args={[.34, .48, 4, 9]} /><meshStandardMaterial color={color} /></mesh>
+    {numbered && <ShirtNumber player={player} />}
     <mesh position={[0, 1.91, .07]}><sphereGeometry args={[.25, 12, 8]} /><meshStandardMaterial color="#dfba96" /></mesh>
     {[-1, 1].map(side => <group key={side}>
       <mesh position={[side * .385, 1.13, .01]} rotation={[0, 0, side * .22]}>
@@ -140,7 +168,7 @@ function Participants({ scenario }: { scenario: Scenario }) {
 
   return <>
     {scenario.players.map((player, index) => <group key={player.id} ref={mesh => { renderPlayers.current[index] = mesh }}>
-      <Figure player={player} selected={selected === player.id} />
+      <Figure player={player} selected={selected === player.id} numbered={scenario.players.length > 10} />
     </group>)}
     <group ref={renderBall}>
       <mesh position={[0, .024, 0]} rotation={[-Math.PI / 2, 0, 0]}>

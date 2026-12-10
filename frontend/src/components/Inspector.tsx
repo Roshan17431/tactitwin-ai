@@ -1,9 +1,10 @@
 import { useId } from 'react'
 import { CircleHelp, Crosshair, Gauge, Move, Settings2 } from 'lucide-react'
+import { formationNames } from '../formations'
 import { clamp, useStudio } from '../store'
 import { policyNames } from '../saved'
 import { SavedSetup } from './SavedSetup'
-import type { Policy, Scenario } from '../types'
+import type { Formation, Policy, Scenario } from '../types'
 
 function NumberField({ label, value, low, high, step = 1, update }: {
   label: string; value: number; low: number; high: number; step?: number; update: (value: number) => void
@@ -30,6 +31,7 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
   const settings = useStudio(state => state.settings)
   const setSettings = useStudio(state => state.setSettings)
   const setPolicy = useStudio(state => state.setPolicy)
+  const setFormation = useStudio(state => state.setFormation)
   const replay = useStudio(state => state.replay)
   const player = scenario.players.find(person => person.id === selected)
   const entity = player ?? scenario.ball
@@ -69,6 +71,14 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
           {(Object.keys(policyNames) as Policy[]).map(policy => <option value={policy} key={policy}>{policyNames[policy]}</option>)}
         </select>
       </label>
+      {scenario.formations && <div className="input-row formation-inputs">
+        {(['A', 'B'] as const).map(team => <label className="number-label" key={team}>
+          {team === 'A' ? 'Attack formation' : 'Defence formation'}
+          <select className="entity-select" value={scenario.formations?.[team]} onChange={event => setFormation(team, event.target.value as Formation)}>
+            {formationNames.map(formation => <option key={formation}>{formation}</option>)}
+          </select>
+        </label>)}
+      </div>}
       <SavedSetup key={scenario.id} scenario={scenario} />
     </section>
   </div>
