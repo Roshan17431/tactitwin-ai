@@ -68,6 +68,26 @@ class TrackingLineage(Contract):
     awayKeeper: PlayerId
 
 
+class VideoLineage(Contract):
+    method: Literal["manual-ground-v1"]
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    width: int = Field(ge=1, le=1920)
+    height: int = Field(ge=1, le=1920)
+    duration: float = Field(ge=5, le=30)
+    corners: list[Point] = Field(min_length=4, max_length=4)
+    checkErrorM: float = Field(ge=0, le=2.5)
+    checkErrorPx: float = Field(ge=0, le=67.9)
+    annotated: int = Field(ge=4, le=22)
+
+    @model_validator(mode="after")
+    def bounds(self):
+        if (min(self.width, self.height) > 1080 or
+                self.checkErrorPx > 0.025 * hypot(self.width, self.height) or
+                any(not (0 <= p.x <= 1 and 0 <= p.y <= 1) for p in self.corners)):
+            raise ValueError("Video dimensions or calibration fall outside the accepted bounds")
+        return self
+
+
 class TrackingProvenance(Contract):
     kind: Literal["synthetic", "observed"]
     source: str = Field(min_length=1, max_length=180)
@@ -75,6 +95,7 @@ class TrackingProvenance(Contract):
     sourceTime: float = Field(ge=0)
     sourceFrame: int | None = Field(default=None, ge=0)
     lineage: TrackingLineage | None = None
+    video: VideoLineage | None = None
 
 
 class Scenario(Contract):

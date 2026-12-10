@@ -31,3 +31,7 @@ For upgrades on `v2-upgrade`, use [START_V2.md](START_V2.md), [docs/V2_PLAN.md](
 ## V3 upgrade
 
 Use [START_V3.md](START_V3.md), [docs/V3_PLAN.md](docs/V3_PLAN.md) and phases 13–17 in order on `v3-upgrade`. Keep the V2 checkpoint and synthetic demos available. Record phase evidence in [docs/V3_STATUS.md](docs/V3_STATUS.md). Keep third-party raw or derived tracking data outside Git unless redistribution is expressly permitted.
+
+## V4 upgrade
+
+Use [START_V4.md](START_V4.md), [docs/V4_PLAN.md](docs/V4_PLAN.md) and phases 18–22 in order on `v4-upgrade`. Keep the V3 checkpoint and all fallback workflows. Record measured phase evidence in [docs/V4_STATUS.md](docs/V4_STATUS.md). Process permitted media locally and keep restricted inputs and derivatives outside Git.

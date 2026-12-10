@@ -1,0 +1,19 @@
+# V4 status
+
+Development is on `v4-upgrade`, created directly from the verified clean `v3-upgrade` checkpoint `9dafe5f`. `main` and `v2-upgrade` remain at `e5826ab`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| V3 baseline/checkpoint | Verified | Clean branch at `9dafe5f`. Pytest 45 and offline production Chrome 22 passed, with the local Metrica clip. |
+| 18 Video-to-Tactics | Manual workflow verified | Pytest 45, Vitest 19, offline development Chrome 23 and focused production Chrome 1, typecheck and build. Real-footage measurement deferred. |
+| 19 Robust Optimization | Pending | |
+| 20 Threat Intelligence | Pending | |
+| 21 Model Evaluation | Pending | |
+| 22 Training Studio | Pending | |
+| Final verification | Pending | |
+
+## Phase 18
+
+The original 45,606-byte synthetic video is 640 × 360, 10 fps and 6 s. Chrome rejected a damaged upload, decoded the local sample, checked a deliberately bad and then corrected calibration mark, and scrubbed to actual presentation time 0.2000 s. Correcting a footpoint and temporarily clearing a goalkeeper verified the import gate. The four-player partial lineup reproduced the corrected positions and imported with zero starting velocity. No video bytes went to FastAPI. Unloading removed the media element. The focused production test took 2.2 s including the annotated workflow and HTTP validation. No real footage was provided. Automatic tracking, real position MAE and ID-switch metrics are deferred. The measured Metrica tracking fallback is still available. [Source and quality protocol](V4_SOURCES.md)
+
+Commands: `pytest -q`, `npm test`, `npm run typecheck`, `npm run build`, offline `TACTITWIN_VERIFY_METRICA=1 npm run test:e2e`, and offline `npm run test:e2e:preview -- video.spec.ts`. Next is the separate multi-policy optimizer.

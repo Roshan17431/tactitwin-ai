@@ -22,6 +22,7 @@ export function initializeTracking(clip: TrackingClip, index: number, direction:
   return {
     ...setup, id: `${setup.id}-${index}-${direction}-${ownerIndex + 1}`, direction, players, ball,
     description: `Simulated continuation from local tracking at ${frame.t.toFixed(2)} s${frame.sourceFrame == null ? '' : ` (frame ${frame.sourceFrame})`}.`,
-    tracking: { kind: clip.metadata.kind, source: clip.metadata.source, license: clip.metadata.license, sourceTime: frame.t, sourceFrame: frame.sourceFrame, lineage: clip.metadata.lineage },
+    tracking: { kind: clip.metadata.kind, source: clip.metadata.source, license: clip.metadata.license, sourceTime: frame.t,
+      sourceFrame: frame.sourceFrame, lineage: clip.metadata.lineage, video: clip.metadata.video },
   }
 }

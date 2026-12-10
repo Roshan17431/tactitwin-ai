@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, ValidationError
 
-from .schemas import Ball, Contract, Pitch, Player, PlayerFrame, Role, Team, TrackingLineage
+from .schemas import Ball, Contract, Pitch, Player, PlayerFrame, Role, Team, TrackingLineage, VideoLineage
 
 MAX_FILE_BYTES = 1024 * 1024
 MAX_FRAMES = 180
@@ -32,6 +32,7 @@ class TrackingMetadata(Contract):
     attackDirection: Literal[1, -1] | None = None
     pitch: Pitch
     lineage: TrackingLineage | None = None
+    video: VideoLineage | None = None
 
 
 class TrackingRow(Contract):
@@ -142,8 +143,11 @@ def group_rows(document):
         elif row.team is None or row.role is None or "owner_id" in row.model_fields_set:
             raise ValueError(f"Player row {index} requires team A or B and a valid role")
         entries[row.player_id] = row.model_copy(update={"x_m": x, "y_m": y})
-    if not 2 <= len(grouped) <= MAX_FRAMES:
+    if document.metadata.video is None and not 2 <= len(grouped) <= MAX_FRAMES:
         raise ValueError(f"Tracking clips require 2–{MAX_FRAMES} distinct timestamps")
+    if document.metadata.video and (document.metadata.lineage or len(grouped) > MAX_FRAMES
+                                    or previous >= document.metadata.video.duration):
+        raise ValueError("Video annotations must match a single video and its presentation duration")
     return grouped
 
 
@@ -206,6 +210,13 @@ def parse_tracking(content, format):
                     or lineage.ballFrames != sum("ball" in entries for entries in rows)):
         raise ValueError("The source frame lineage does not match the selected clip")
     lineup = read_lineup(rows[0])
+    video = document.metadata.video
+    if video and (len(lineup) != video.annotated or any(
+        sum(player.team == team for player in lineup) < 2
+        or sum(player.team == team and player.role == "Keeper" for player in lineup) != 1
+        for team in ("A", "B")
+    )):
+        raise ValueError("Video snapshots require the declared annotated lineup and one goalkeeper per side")
     ids = {player.id for player in lineup}
     for t, entries in grouped.items():
         if set(entries) - {"ball"} != ids:

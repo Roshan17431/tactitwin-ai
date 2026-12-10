@@ -146,6 +146,17 @@ export interface TrackingLineage {
   awayKeeper: string
 }
 export interface RecordedEvent { sourceFrame: number; t: number; team: Team; type: string; subtype: string; player: string | null }
+export interface VideoLineage {
+  method: 'manual-ground-v1'
+  sha256: string
+  width: number
+  height: number
+  duration: number
+  corners: Point[]
+  checkErrorM: number
+  checkErrorPx: number
+  annotated: number
+}
 export interface TrackingProvenance {
   kind: 'synthetic' | 'observed'
   source: string
@@ -153,6 +164,7 @@ export interface TrackingProvenance {
   sourceTime: number
   sourceFrame?: number | null
   lineage?: TrackingLineage | null
+  video?: VideoLineage | null
 }
 export interface TrackingMetadata {
   name: string
@@ -161,6 +173,7 @@ export interface TrackingMetadata {
   license: string
   units: 'm'
   lineage?: TrackingLineage | null
+  video?: VideoLineage | null
   coordinateOrigin: 'top-left'
   attackDirection: Scenario['direction'] | null
   pitch: Pitch

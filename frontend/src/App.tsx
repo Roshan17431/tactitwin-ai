@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split } from 'lucide-react'
 import { request } from './api'
 import { useStudio } from './store'
@@ -15,6 +15,8 @@ import { CoachPanel } from './components/CoachPanel'
 import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
 import { EventLog, ReplayControls } from './components/Replay'
 import type { Scenario, TrackingClip } from './types'
+
+const VideoDesk = lazy(() => import('./components/VideoDesk').then(module => ({ default: module.VideoDesk })))
 
 export default function App() {
   const [judge, setJudge] = useState(false)
@@ -59,6 +61,13 @@ export default function App() {
     }
   }
 
+  function initialize(scenario: Scenario, clip: TrackingClip) {
+    setSourceClips(current => Object.fromEntries([...Object.entries(current).filter(([id]) => id !== scenario.id).slice(-7), [scenario.id, clip]]))
+    setScenarios(current => [...current.filter(item => item.id !== scenario.id && !item.tracking), ...current.filter(item => item.id !== scenario.id && item.tracking).slice(-7), scenario])
+    load(scenario)
+    setView('2D')
+  }
+
   return <>
     <PlaybackClock />
     <header className="app-header">
@@ -95,12 +104,10 @@ export default function App() {
         <button className="button compact" onClick={() => chooseFixture('full-pitch-channel')}>Load 11v11 demo</button>
         <button className="button compact" onClick={() => chooseFixture('defensive-gap')}>Load 5v5 fallback</button>
       </nav>}
-      {draft && <TrackingPanel onInitialize={(scenario, clip) => {
-        setSourceClips(current => Object.fromEntries([...Object.entries(current).filter(([id]) => id !== scenario.id).slice(-7), [scenario.id, clip]]))
-        setScenarios(current => [...current.filter(item => item.id !== scenario.id && !item.tracking), ...current.filter(item => item.id !== scenario.id && item.tracking).slice(-7), scenario])
-        load(scenario)
-        setView('2D')
-      }} />}
+      {draft && <>
+        <TrackingPanel onInitialize={initialize} />
+        <Suspense fallback={null}><VideoDesk onInitialize={initialize} /></Suspense>
+      </>}
       {draft ? <div className="dashboard">
         <div className="main-column">
           <section className="panel pitch-panel" aria-labelledby="pitch-title">
