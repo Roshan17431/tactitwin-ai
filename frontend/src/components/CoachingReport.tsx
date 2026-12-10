@@ -27,6 +27,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
   const model = evaluation.original.model
   const source = draft.tracking
   const shape = optimization?.recommended ?? draft
+  const reportedSetup = optimization ? optimization.accepted ? 'Recommended' : 'Retained' : 'Edited'
   const assessment = buildCoach({
     reference: evaluation.original.metrics,
     variant: optimization?.attemptedMetrics ?? evaluation.edited.metrics,
@@ -69,7 +70,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         <table className="report-table">
           <thead><tr><th scope="col">Simulated estimate</th>
             <th scope="col">{optimization ? 'Edited setup' : 'Original setup'}</th>
-            <th scope="col">{optimization ? 'Recommended setup' : 'Edited setup'}</th></tr></thead>
+            <th scope="col">{reportedSetup} setup</th></tr></thead>
           <tbody>{metricRows.map(row => <tr key={row.label}>
             <th scope="row">{row.label}</th>
             <td>{row.value(evaluation.original.metrics)}</td><td>{row.value(evaluation.edited.metrics)}</td>
@@ -77,7 +78,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         </table>
         <p>Goal-rate difference {points(evaluation.delta.goalRate)} · Paired 95% interval {points(evaluation.delta.interval[0])} to {points(evaluation.delta.interval[1])}</p>
         {optimization && !optimization.accepted && optimization.attemptedMoves.length > 0 && <p>
-          Search leader validation {rate(optimization.attemptedMetrics.goalRate)} · {points(optimization.attemptedDelta.goalRate)} ·
+          Search leader validation {optimization.attemptedMetrics.outcomes.goal}/{model.trials} goals ({rate(optimization.attemptedMetrics.goalRate)}) · {points(optimization.attemptedDelta.goalRate)} ·
           Paired 95% interval {points(optimization.attemptedDelta.interval[0])} to {points(optimization.attemptedDelta.interval[1])}
         </p>}
       </section>
@@ -99,7 +100,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         <p>{threat.label} · Evidence {threat.current.evidenceId} · Attacker-controlled area {threat.current.threat.attackArea.toFixed(1)} m²</p>
       </section>}
       <figure className="report-pitch">
-        <figcaption>{optimization ? 'Recommended starting positions' : 'Edited starting positions'}</figcaption>
+        <figcaption>{reportedSetup} starting positions</figcaption>
         <Pitch scenario={shape} sourceFrame={preview} label="Reported starting positions" />
       </figure>
       <footer className="report-footer">Uncalibrated tactical model. The paired interval describes sampling variability for the simulated setups.</footer>
