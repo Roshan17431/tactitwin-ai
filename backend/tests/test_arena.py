@@ -97,7 +97,8 @@ def test_api_locks_before_reveal_and_repeat_is_idempotent():
     assert client.post(path + "/evaluate").status_code == 409
     assert client.get(path + "/receipt").status_code == 409
     assert client.get(path + "/replay/standard").status_code == 409
-    move = {"id": "B4", "x": 41.4, "y": 14}
+    assert len(created["scenario"]["players"]) == 22
+    move = {"id": "B4", "x": 86.5, "y": 25}
     assert client.post(path + "/submit-human", json={"moves": [move]}).status_code == 200
     assert client.post(path + "/submit-human", json={"moves": [move]}).status_code == 200
     assert client.post(path + "/submit-human", json={"moves": []}).status_code == 409
@@ -133,7 +134,7 @@ def test_cancellation_retries_same_bank_without_design_access(monkeypatch):
     arena = ArenaService()
     created = arena.create(ChallengeRequest(pool="duel"))
     id_ = created.manifest.id
-    arena.human(id_, HumanEntry(moves=(Target(id="B4", x=41.4, y=14),)))
+    arena.human(id_, HumanEntry(moves=(Target(id="B4", x=86.5, y=25),)))
     arena.start(id_, "design")
     arena.cancel(id_)
     stopped = settled(arena, id_)

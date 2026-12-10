@@ -1,14 +1,13 @@
-"""Measure warmed loopback API requests using the small-sided or full-pitch demo edit."""
+"""Measure warmed loopback API requests using the full-pitch demo edit."""
 import argparse
 import json
 from collections import Counter
-from pathlib import Path
 from time import perf_counter, sleep
 from urllib.request import Request, urlopen
 
 import numpy as np
 
-FIXTURES = Path(__file__).resolve().parent.parent / "data" / "scenarios"
+from app.scenarios import DEFAULT_SCENARIO, FIXTURES
 
 
 def measure(base_url, endpoint, payload, samples):
@@ -92,7 +91,7 @@ def measure_arena(base_url, samples):
         opened, _ = request("", {"pool": "full"})
         id_ = opened["manifest"]["id"]
         sent = perf_counter()
-        request(f"/{id_}/submit-human", {"moves": [{"id": "B4", "x": 41.4, "y": 14}]})
+        request(f"/{id_}/submit-human", {"moves": [{"id": "B4", "x": 86.5, "y": 25}]})
         human_ms = (perf_counter() - sent) * 1000
         _, _, design_ms = complete(id_, "submit-machine")
         revealed, size, eval_ms = complete(id_, "evaluate")
@@ -119,7 +118,7 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="Local backend or frontend proxy")
     parser.add_argument("--samples", type=int, default=20)
     parser.add_argument("--trials", type=int, default=256)
-    parser.add_argument("--fixture", choices=["defensive-gap", "full-pitch-channel"], default="defensive-gap")
+    parser.add_argument("--fixture", choices=[DEFAULT_SCENARIO], default=DEFAULT_SCENARIO)
     parser.add_argument("--v3", action="store_true", help="Also measure strategy, path grouping, and coach analysis")
     parser.add_argument("--v4", action="store_true", help="Also measure threat and independently computed robust searches")
     parser.add_argument("--arena", action="store_true", help="Also measure fresh three-style Arena rounds")
@@ -130,12 +129,10 @@ def main():
     fixture = FIXTURES / f"{args.fixture}.json"
     source = json.loads(fixture.read_text())
     edited = json.loads(fixture.read_text())
-    full_pitch = args.fixture == "full-pitch-channel"
-    max_defenders = args.max_defenders or (2 if full_pitch else 1)
-    edit_x, edit_y = (86, 26) if full_pitch else (41.4, 14)
+    max_defenders = args.max_defenders or 2
     for player in edited["players"]:
         if player["id"] == "B4":
-            player.update(x=edit_x, y=edit_y)
+            player.update(x=86, y=26)
     options = {"seed": source["seed"], "trials": args.trials, "horizon": 10}
     simulation, sim_times = measure(args.url, "simulate", {"scenario": source, **options}, args.samples)
     comparison, compare_times = measure(args.url, "compare", {"original": source, "edited": edited, **options}, args.samples)

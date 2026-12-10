@@ -1,3 +1,4 @@
+import { hasFullLineup } from './formations'
 import type { Pitch, Point, Role, Team } from './types'
 
 export const maxVideoBytes = 40 * 1024 * 1024
@@ -72,11 +73,7 @@ export type VideoFrameMarks = { marks: Record<string, Point>; check?: Point }
 
 export function eligibleVideoFrame(tracks: VideoTrack[], frame: VideoFrameMarks, calibration: ReturnType<typeof calibrateGround>, pitch: Pitch) {
   const marked = tracks.filter(track => Object.hasOwn(frame.marks, track.id))
-  const teams = ['A', 'B'] as const
-  if (teams.some(team => {
-    const lineup = marked.filter(track => track.team === team)
-    return lineup.length < 2 || lineup.filter(track => track.role === 'Keeper').length !== 1
-  })) return null
+  if (!hasFullLineup(marked)) return null
   const positions = marked.map(track => ({ ...track, ...calibration.map(frame.marks[track.id]) }))
   return positions.every(point => inBounds(point, pitch.length, pitch.width)) ? positions : null
 }

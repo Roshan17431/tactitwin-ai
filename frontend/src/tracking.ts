@@ -1,3 +1,4 @@
+import { hasFullLineup } from './formations'
 import type { Ball, Scenario, TrackingClip } from './types'
 
 export function previewSetup(clip: TrackingClip): Scenario {
@@ -11,6 +12,7 @@ export function previewSetup(clip: TrackingClip): Scenario {
 }
 
 export function initializeTracking(clip: TrackingClip, index: number, direction: Scenario['direction'], ownerId: string): Scenario {
+  if (!hasFullLineup(clip.lineup)) throw new Error('Simulation needs 11 players per team, including one goalkeeper per team.')
   const frame = clip.frames[index]
   const setup = previewSetup(clip)
   const players = setup.players.map((player, i) => ({ ...player, ...frame.players[i] }))

@@ -9,7 +9,7 @@ from .comparison import compare
 from .engine import MODEL, simulate
 from .evaluation import CARD_LIMIT, MODEL_CARD, ModelCard
 from .optimizer import optimize
-from .scenarios import load_scenarios
+from .scenarios import playable_scenarios
 from .tracking import LOCAL_MATCH, MAX_FILE_BYTES, SAMPLE, TrackingImport, TrackingUpload, import_tracking
 from .robust import RobustJobs, RobustRequest
 from .strategy import strategy_lab
@@ -28,16 +28,23 @@ def health():
 
 @app.get("/api/scenarios")
 def scenarios() -> list[Scenario]:
-    return load_scenarios()
+    return playable_scenarios()
+
+
+def require_full_lineups(*scenarios: Scenario):
+    if any(len(scenario.players) != 22 for scenario in scenarios):
+        raise HTTPException(status_code=422, detail="Play requires 11 players per team, including one goalkeeper per team.")
 
 
 @app.post("/api/simulate")
 def run_simulation(request: SimulateRequest) -> Simulation:
+    require_full_lineups(request.scenario)
     return simulate(request.scenario, seed=request.seed, trials=request.trials, horizon=request.horizon)
 
 
 @app.post("/api/compare")
 def compare_setups(request: CompareRequest) -> Comparison:
+    require_full_lineups(request.original, request.edited)
     try:
         return compare(request.original, request.edited, seed=request.seed, trials=request.trials, horizon=request.horizon)
     except ValueError as error:
@@ -46,6 +53,7 @@ def compare_setups(request: CompareRequest) -> Comparison:
 
 @app.post("/api/optimize")
 def optimize_setup(request: OptimizeRequest, response: Response) -> Optimization:
+    require_full_lineups(request.scenario, request.original or request.scenario)
     started = perf_counter()
     try:
         result = optimize(request)
@@ -81,11 +89,13 @@ def tracking_sample() -> TrackingImport:
 
 @app.post("/api/strategy", response_model=StrategyLab)
 def run_strategy_lab(request: StrategyRequest):
+    require_full_lineups(request.scenario)
     return strategy_lab(request)
 
 
 @app.post("/api/branches")
 def explore_branches(request: CompareRequest, response: Response) -> BranchAnalysis:
+    require_full_lineups(request.original, request.edited)
     started = perf_counter()
     try:
         result = branch_analysis(request)
@@ -115,6 +125,7 @@ def tracking_local_match() -> TrackingImport:
 
 @app.post("/api/robust", status_code=202)
 def start_robust(request: RobustRequest):
+    require_full_lineups(request.scenario)
     try:
         return {"id": robust_jobs.start(request)}
     except RuntimeError as error:

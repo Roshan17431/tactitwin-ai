@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split, Swords } from 'lucide-react'
 import { request } from './api'
+import { hasFullLineup } from './formations'
 import { useStudio } from './store'
 import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
@@ -62,8 +63,8 @@ export default function App() {
   const loadScenarios = useCallback(async () => {
     setLoadError(null)
     try {
-      const fixtures = await request<Scenario[]>('/scenarios')
-      const first = fixtures.find(scenario => scenario.id === 'defensive-gap') ?? fixtures[0]
+      const fixtures = (await request<Scenario[]>('/scenarios')).filter(scenario => hasFullLineup(scenario.players))
+      const first = fixtures.find(scenario => scenario.id === 'full-pitch-channel') ?? fixtures[0]
       if (!first) throw new Error('No local scenarios found.')
       setScenarios(fixtures)
       load(first)
@@ -107,7 +108,7 @@ export default function App() {
     </header>
     <main hidden={arena} className={`workspace ${judge ? 'judge-mode' : ''}`}>
       <div className="workspace-intro">
-        <div><h1>Tactical Sandbox</h1><p>Test how positioning changes the next phase of play.</p></div>
+        <div><h1>Tactical Sandbox</h1><p>Test how positioning changes the next phase of 11v11 play.</p></div>
         <div className="actions">
           <button className="button" disabled={!draft} onClick={reset}><RotateCcw size={15} /> Reset setup</button>
           <button className="button" disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
@@ -131,7 +132,6 @@ export default function App() {
         <a className="button compact" href="#model-card-title">Model card</a>
         <a className="button compact" href="#drill-title">Training</a>
         <button className="button compact" onClick={() => chooseFixture('full-pitch-channel')}>Load 11v11 demo</button>
-        <button className="button compact" onClick={() => chooseFixture('defensive-gap')}>Load 5v5 fallback</button>
       </nav>}
       {draft && <>
         <TrackingPanel onInitialize={initialize} />
@@ -189,7 +189,7 @@ export default function App() {
     </main>
     {arenaVisited && <div hidden={!arena}>
       <Suspense fallback={<p className="loading" role="status">Loading Tactical Challenge Arena…</p>}>
-        <Arena active={arena} fixture={scenarios.find(item => item.id === 'defensive-gap')} openFallback={() => {
+        <Arena active={arena} fixture={scenarios.find(item => item.id === 'full-pitch-channel')} openFallback={() => {
           chooseFixture('full-pitch-channel')
           setJudge(true)
           window.location.hash = 'studio'

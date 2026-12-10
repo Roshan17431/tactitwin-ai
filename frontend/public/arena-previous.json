@@ -2,9 +2,9 @@
   "version": 1,
   "manifest": {
     "protocol": "arena-1",
-    "id": "ce647c2389b54547acac0fcb3bcd3196",
-    "scenarioId": "defensive-gap",
-    "scenarioHash": "0aa545c6e193e10a67719e5f41fcd1cf088a41a8bb67366bea2915e9aa691dde",
+    "id": "bf617d236802459cba10586564805d69",
+    "scenarioId": "full-pitch-channel",
+    "scenarioHash": "4d02809454d8ea52e132462785887b8248e37a804d8d6c08a870e797234f7153",
     "source": "Bundled synthetic fixture",
     "engine": "tactitwin-v3",
     "defence": "balanced",
@@ -12,7 +12,13 @@
       "B2",
       "B4",
       "B5",
-      "B6"
+      "B3",
+      "B8",
+      "B6",
+      "B10",
+      "B7",
+      "B9",
+      "B11"
     ],
     "maxMoves": 2,
     "maxDistanceCm": 300,
@@ -40,54 +46,54 @@
     "representativeTrial": 1,
     "design": {
       "optimizer": "minimax-1",
-      "seed": 145,
+      "seed": 3722405310,
       "screeningTrials": 40,
       "validationTrials": 128,
       "screening": [
         {
           "style": "standard",
-          "seed": 1020399899
+          "seed": 1941056159
         },
         {
           "style": "direct",
-          "seed": 563155529
+          "seed": 960455197
         },
         {
           "style": "possession",
-          "seed": 210257154
+          "seed": 2199095595
         }
       ],
       "validation": [
         {
           "style": "standard",
-          "seed": 266353429
+          "seed": 2332361350
         },
         {
           "style": "direct",
-          "seed": 306312225
+          "seed": 2394534549
         },
         {
           "style": "possession",
-          "seed": 630622809
+          "seed": 829288377
         }
       ]
     }
   },
-  "commitment": "37052a388ed8c83307bf774d4ffbebcca21d23b50d73f8db841ab5fa7c3560da",
+  "commitment": "537f436f75185d5f09a004751ad83f3c8a0b207f4f01882d9d3fcf3dbac29e88",
   "reveal": {
-    "salt": "39d2e9e29d29f333a6cd46be67708c8991c711dd77b8390d1a1e2ad0d0dd1814",
+    "salt": "a1302d7eabcde6b4f506f75cd738950df87e5e6913b8b23f6880fddeda8c181a",
     "evaluation": [
       {
         "style": "standard",
-        "seed": 10101
+        "seed": 694912128
       },
       {
         "style": "direct",
-        "seed": 20202
+        "seed": 3933279115
       },
       {
         "style": "possession",
-        "seed": 30303
+        "seed": 3370364659
       }
     ]
   },
@@ -95,8 +101,8 @@
     "supported": false,
     "reason": "Fresh validation did not support a reduction of at least one percentage point in worst-case risk.",
     "screened": 15,
-    "generated": 102,
-    "durationMs": 1833.0058749997988
+    "generated": 225,
+    "durationMs": 3269.671666999784
   },
   "evaluation": {
     "submissions": {
@@ -104,54 +110,114 @@
         "moves": [],
         "positions": [
           {
-            "id": "A7",
-            "x": 27.0,
-            "y": 7.0
+            "id": "A1",
+            "x": 7.0,
+            "y": 34.0
+          },
+          {
+            "id": "A2",
+            "x": 47.0,
+            "y": 9.0
+          },
+          {
+            "id": "A4",
+            "x": 43.0,
+            "y": 24.0
+          },
+          {
+            "id": "A5",
+            "x": 43.0,
+            "y": 44.0
+          },
+          {
+            "id": "A3",
+            "x": 47.0,
+            "y": 59.0
           },
           {
             "id": "A8",
-            "x": 23.0,
-            "y": 19.0
+            "x": 67.0,
+            "y": 27.0
           },
           {
-            "id": "A9",
-            "x": 34.0,
-            "y": 22.0
+            "id": "A6",
+            "x": 63.0,
+            "y": 37.0
           },
           {
-            "id": "A11",
-            "x": 29.0,
-            "y": 32.0
+            "id": "A10",
+            "x": 68.0,
+            "y": 50.0
           },
           {
-            "id": "A1",
-            "x": 5.0,
-            "y": 19.0
-          },
-          {
-            "id": "B2",
-            "x": 39.0,
-            "y": 6.0
-          },
-          {
-            "id": "B4",
-            "x": 43.0,
+            "id": "A7",
+            "x": 75.0,
             "y": 12.0
           },
           {
-            "id": "B5",
-            "x": 43.0,
-            "y": 28.0
+            "id": "A9",
+            "x": 80.0,
+            "y": 35.0
           },
           {
-            "id": "B6",
-            "x": 34.0,
-            "y": 30.0
+            "id": "A11",
+            "x": 77.0,
+            "y": 55.0
           },
           {
             "id": "B1",
-            "x": 57.0,
+            "x": 102.0,
+            "y": 34.0
+          },
+          {
+            "id": "B2",
+            "x": 83.0,
+            "y": 12.0
+          },
+          {
+            "id": "B4",
+            "x": 88.0,
+            "y": 23.0
+          },
+          {
+            "id": "B5",
+            "x": 89.0,
+            "y": 45.0
+          },
+          {
+            "id": "B3",
+            "x": 85.0,
+            "y": 57.0
+          },
+          {
+            "id": "B8",
+            "x": 77.0,
             "y": 19.0
+          },
+          {
+            "id": "B6",
+            "x": 74.0,
+            "y": 35.0
+          },
+          {
+            "id": "B10",
+            "x": 78.0,
+            "y": 50.0
+          },
+          {
+            "id": "B7",
+            "x": 60.0,
+            "y": 14.0
+          },
+          {
+            "id": "B9",
+            "x": 58.0,
+            "y": 33.0
+          },
+          {
+            "id": "B11",
+            "x": 61.0,
+            "y": 56.0
           }
         ],
         "totalDisplacement": 0.0,
@@ -160,22 +226,22 @@
             "style": "standard",
             "metrics": {
               "outcomes": {
-                "goal": 94,
-                "turnover": 162,
+                "goal": 111,
+                "turnover": 145,
                 "timeout": 0
               },
-              "goalRate": 0.3671875,
+              "goalRate": 0.43359375,
               "goalInterval": [
-                0.3105076134241139,
-                0.4277943484390082
+                0.37431161888417475,
+                0.4948393620473863
               ],
-              "turnoverRate": 0.6328125,
-              "passAttempts": 831,
-              "completedPasses": 722,
-              "passCompletion": 0.8688327316486161,
-              "interceptions": 29,
-              "shots": 194,
-              "shotQuality": 0.3230492132993612
+              "turnoverRate": 0.56640625,
+              "passAttempts": 320,
+              "completedPasses": 293,
+              "passCompletion": 0.915625,
+              "interceptions": 2,
+              "shots": 248,
+              "shotQuality": 0.3342199055780835
             },
             "sampleOutcome": "turnover"
           },
@@ -183,22 +249,22 @@
             "style": "direct",
             "metrics": {
               "outcomes": {
-                "goal": 69,
-                "turnover": 187,
+                "goal": 121,
+                "turnover": 135,
                 "timeout": 0
               },
-              "goalRate": 0.26953125,
+              "goalRate": 0.47265625,
               "goalInterval": [
-                0.2188800151092185,
-                0.3269969187120816
+                0.4123556863984164,
+                0.5337653057498734
               ],
-              "turnoverRate": 0.73046875,
-              "passAttempts": 700,
-              "completedPasses": 533,
-              "passCompletion": 0.7614285714285715,
-              "interceptions": 31,
-              "shots": 164,
-              "shotQuality": 0.3213103441216653
+              "turnoverRate": 0.52734375,
+              "passAttempts": 257,
+              "completedPasses": 256,
+              "passCompletion": 0.9961089494163424,
+              "interceptions": 0,
+              "shots": 255,
+              "shotQuality": 0.31719794870099616
             },
             "sampleOutcome": "turnover"
           },
@@ -206,46 +272,46 @@
             "style": "possession",
             "metrics": {
               "outcomes": {
-                "goal": 83,
-                "turnover": 169,
-                "timeout": 4
+                "goal": 112,
+                "turnover": 144,
+                "timeout": 0
               },
-              "goalRate": 0.32421875,
+              "goalRate": 0.4375,
               "goalInterval": [
-                0.2698445830530154,
-                0.38379036647170506
+                0.37809929934301556,
+                0.4987486827102183
               ],
-              "turnoverRate": 0.66015625,
-              "passAttempts": 1130,
-              "completedPasses": 985,
-              "passCompletion": 0.8716814159292036,
-              "interceptions": 18,
-              "shots": 171,
-              "shotQuality": 0.344203004513087
+              "turnoverRate": 0.5625,
+              "passAttempts": 399,
+              "completedPasses": 350,
+              "passCompletion": 0.8771929824561403,
+              "interceptions": 1,
+              "shots": 240,
+              "shotQuality": 0.3833179548982167
             },
-            "sampleOutcome": "turnover"
+            "sampleOutcome": "goal"
           }
         ],
-        "worst": 0.3671875,
-        "mean": 0.3203125,
-        "stressStyle": "standard",
-        "spatialEvidence": "1bd1dc16a56e450a",
+        "worst": 0.47265625,
+        "mean": 0.4479166666666667,
+        "stressStyle": "direct",
+        "spatialEvidence": "3bd25a726dfc5779",
         "forwardLane": {
           "target": "A9",
           "start": {
-            "x": 23.0,
-            "y": 19.0
+            "x": 67.0,
+            "y": 27.0
           },
           "end": {
-            "x": 34.0,
-            "y": 22.0
+            "x": 80.0,
+            "y": 35.0
           },
-          "margin": 1.616375932259682,
-          "risk": 0.0056389472462421465,
+          "margin": 0.5829890152118263,
+          "risk": 0.1340557410805685,
           "interceptor": "B6",
           "contact": {
-            "x": 31.8,
-            "y": 21.4
+            "x": 77.4,
+            "y": 33.4
           }
         }
       },
@@ -253,84 +319,144 @@
         "moves": [
           {
             "id": "B4",
-            "x": 41.4,
-            "y": 14.0
+            "x": 86.5,
+            "y": 25.0
           }
         ],
         "positions": [
           {
-            "id": "A7",
-            "x": 27.0,
-            "y": 7.0
+            "id": "A1",
+            "x": 7.0,
+            "y": 34.0
+          },
+          {
+            "id": "A2",
+            "x": 47.0,
+            "y": 9.0
+          },
+          {
+            "id": "A4",
+            "x": 43.0,
+            "y": 24.0
+          },
+          {
+            "id": "A5",
+            "x": 43.0,
+            "y": 44.0
+          },
+          {
+            "id": "A3",
+            "x": 47.0,
+            "y": 59.0
           },
           {
             "id": "A8",
-            "x": 23.0,
-            "y": 19.0
+            "x": 67.0,
+            "y": 27.0
+          },
+          {
+            "id": "A6",
+            "x": 63.0,
+            "y": 37.0
+          },
+          {
+            "id": "A10",
+            "x": 68.0,
+            "y": 50.0
+          },
+          {
+            "id": "A7",
+            "x": 75.0,
+            "y": 12.0
           },
           {
             "id": "A9",
-            "x": 34.0,
-            "y": 22.0
+            "x": 80.0,
+            "y": 35.0
           },
           {
             "id": "A11",
-            "x": 29.0,
-            "y": 32.0
-          },
-          {
-            "id": "A1",
-            "x": 5.0,
-            "y": 19.0
-          },
-          {
-            "id": "B2",
-            "x": 39.0,
-            "y": 6.0
-          },
-          {
-            "id": "B4",
-            "x": 41.4,
-            "y": 14.0
-          },
-          {
-            "id": "B5",
-            "x": 43.0,
-            "y": 28.0
-          },
-          {
-            "id": "B6",
-            "x": 34.0,
-            "y": 30.0
+            "x": 77.0,
+            "y": 55.0
           },
           {
             "id": "B1",
-            "x": 57.0,
+            "x": 102.0,
+            "y": 34.0
+          },
+          {
+            "id": "B2",
+            "x": 83.0,
+            "y": 12.0
+          },
+          {
+            "id": "B4",
+            "x": 86.5,
+            "y": 25.0
+          },
+          {
+            "id": "B5",
+            "x": 89.0,
+            "y": 45.0
+          },
+          {
+            "id": "B3",
+            "x": 85.0,
+            "y": 57.0
+          },
+          {
+            "id": "B8",
+            "x": 77.0,
             "y": 19.0
+          },
+          {
+            "id": "B6",
+            "x": 74.0,
+            "y": 35.0
+          },
+          {
+            "id": "B10",
+            "x": 78.0,
+            "y": 50.0
+          },
+          {
+            "id": "B7",
+            "x": 60.0,
+            "y": 14.0
+          },
+          {
+            "id": "B9",
+            "x": 58.0,
+            "y": 33.0
+          },
+          {
+            "id": "B11",
+            "x": 61.0,
+            "y": 56.0
           }
         ],
-        "totalDisplacement": 2.5612496949731405,
+        "totalDisplacement": 2.5,
         "perPolicy": [
           {
             "style": "standard",
             "metrics": {
               "outcomes": {
-                "goal": 90,
-                "turnover": 166,
+                "goal": 111,
+                "turnover": 145,
                 "timeout": 0
               },
-              "goalRate": 0.3515625,
+              "goalRate": 0.43359375,
               "goalInterval": [
-                0.295661910800322,
-                0.41185204657610863
+                0.37431161888417475,
+                0.4948393620473863
               ],
-              "turnoverRate": 0.6484375,
-              "passAttempts": 835,
-              "completedPasses": 727,
-              "passCompletion": 0.8706586826347306,
-              "interceptions": 29,
-              "shots": 193,
-              "shotQuality": 0.3236802267819799
+              "turnoverRate": 0.56640625,
+              "passAttempts": 320,
+              "completedPasses": 293,
+              "passCompletion": 0.915625,
+              "interceptions": 2,
+              "shots": 247,
+              "shotQuality": 0.33200248421675826
             },
             "sampleOutcome": "turnover"
           },
@@ -338,22 +464,22 @@
             "style": "direct",
             "metrics": {
               "outcomes": {
-                "goal": 68,
-                "turnover": 188,
+                "goal": 121,
+                "turnover": 135,
                 "timeout": 0
               },
-              "goalRate": 0.265625,
+              "goalRate": 0.47265625,
               "goalInterval": [
-                0.21527669094275786,
-                0.3229032417568694
+                0.4123556863984164,
+                0.5337653057498734
               ],
-              "turnoverRate": 0.734375,
-              "passAttempts": 700,
-              "completedPasses": 538,
-              "passCompletion": 0.7685714285714286,
-              "interceptions": 24,
-              "shots": 165,
-              "shotQuality": 0.32107306541232755
+              "turnoverRate": 0.52734375,
+              "passAttempts": 257,
+              "completedPasses": 256,
+              "passCompletion": 0.9961089494163424,
+              "interceptions": 0,
+              "shots": 255,
+              "shotQuality": 0.31719794870099616
             },
             "sampleOutcome": "turnover"
           },
@@ -361,46 +487,46 @@
             "style": "possession",
             "metrics": {
               "outcomes": {
-                "goal": 76,
-                "turnover": 176,
-                "timeout": 4
+                "goal": 107,
+                "turnover": 149,
+                "timeout": 0
               },
-              "goalRate": 0.296875,
+              "goalRate": 0.41796875,
               "goalInterval": [
-                0.24424521529493903,
-                0.35551072637807124
+                0.35919855391479266,
+                0.4791644225300769
               ],
-              "turnoverRate": 0.6875,
-              "passAttempts": 1120,
-              "completedPasses": 981,
-              "passCompletion": 0.8758928571428571,
-              "interceptions": 17,
-              "shots": 161,
-              "shotQuality": 0.34005591488640113
+              "turnoverRate": 0.58203125,
+              "passAttempts": 395,
+              "completedPasses": 346,
+              "passCompletion": 0.8759493670886076,
+              "interceptions": 1,
+              "shots": 238,
+              "shotQuality": 0.38264548361513956
             },
-            "sampleOutcome": "turnover"
+            "sampleOutcome": "goal"
           }
         ],
-        "worst": 0.3515625,
-        "mean": 0.3046875,
-        "stressStyle": "standard",
-        "spatialEvidence": "467821b2f4277da9",
+        "worst": 0.47265625,
+        "mean": 0.44140625,
+        "stressStyle": "direct",
+        "spatialEvidence": "c4739313f3153f0c",
         "forwardLane": {
           "target": "A9",
           "start": {
-            "x": 23.0,
-            "y": 19.0
+            "x": 67.0,
+            "y": 27.0
           },
           "end": {
-            "x": 34.0,
-            "y": 22.0
+            "x": 80.0,
+            "y": 35.0
           },
-          "margin": 1.616375932259682,
-          "risk": 0.0056389472462421465,
+          "margin": 0.5829890152118263,
+          "risk": 0.1340557410805685,
           "interceptor": "B6",
           "contact": {
-            "x": 31.8,
-            "y": 21.4
+            "x": 77.4,
+            "y": 33.4
           }
         }
       },
@@ -408,54 +534,114 @@
         "moves": [],
         "positions": [
           {
-            "id": "A7",
-            "x": 27.0,
-            "y": 7.0
+            "id": "A1",
+            "x": 7.0,
+            "y": 34.0
+          },
+          {
+            "id": "A2",
+            "x": 47.0,
+            "y": 9.0
+          },
+          {
+            "id": "A4",
+            "x": 43.0,
+            "y": 24.0
+          },
+          {
+            "id": "A5",
+            "x": 43.0,
+            "y": 44.0
+          },
+          {
+            "id": "A3",
+            "x": 47.0,
+            "y": 59.0
           },
           {
             "id": "A8",
-            "x": 23.0,
-            "y": 19.0
+            "x": 67.0,
+            "y": 27.0
           },
           {
-            "id": "A9",
-            "x": 34.0,
-            "y": 22.0
+            "id": "A6",
+            "x": 63.0,
+            "y": 37.0
           },
           {
-            "id": "A11",
-            "x": 29.0,
-            "y": 32.0
+            "id": "A10",
+            "x": 68.0,
+            "y": 50.0
           },
           {
-            "id": "A1",
-            "x": 5.0,
-            "y": 19.0
-          },
-          {
-            "id": "B2",
-            "x": 39.0,
-            "y": 6.0
-          },
-          {
-            "id": "B4",
-            "x": 43.0,
+            "id": "A7",
+            "x": 75.0,
             "y": 12.0
           },
           {
-            "id": "B5",
-            "x": 43.0,
-            "y": 28.0
+            "id": "A9",
+            "x": 80.0,
+            "y": 35.0
           },
           {
-            "id": "B6",
-            "x": 34.0,
-            "y": 30.0
+            "id": "A11",
+            "x": 77.0,
+            "y": 55.0
           },
           {
             "id": "B1",
-            "x": 57.0,
+            "x": 102.0,
+            "y": 34.0
+          },
+          {
+            "id": "B2",
+            "x": 83.0,
+            "y": 12.0
+          },
+          {
+            "id": "B4",
+            "x": 88.0,
+            "y": 23.0
+          },
+          {
+            "id": "B5",
+            "x": 89.0,
+            "y": 45.0
+          },
+          {
+            "id": "B3",
+            "x": 85.0,
+            "y": 57.0
+          },
+          {
+            "id": "B8",
+            "x": 77.0,
             "y": 19.0
+          },
+          {
+            "id": "B6",
+            "x": 74.0,
+            "y": 35.0
+          },
+          {
+            "id": "B10",
+            "x": 78.0,
+            "y": 50.0
+          },
+          {
+            "id": "B7",
+            "x": 60.0,
+            "y": 14.0
+          },
+          {
+            "id": "B9",
+            "x": 58.0,
+            "y": 33.0
+          },
+          {
+            "id": "B11",
+            "x": 61.0,
+            "y": 56.0
           }
         ],
         "totalDisplacement": 0.0,
@@ -464,22 +650,22 @@
             "style": "standard",
             "metrics": {
               "outcomes": {
-                "goal": 94,
-                "turnover": 162,
+                "goal": 111,
+                "turnover": 145,
                 "timeout": 0
               },
-              "goalRate": 0.3671875,
+              "goalRate": 0.43359375,
               "goalInterval": [
-                0.3105076134241139,
-                0.4277943484390082
+                0.37431161888417475,
+                0.4948393620473863
               ],
-              "turnoverRate": 0.6328125,
-              "passAttempts": 831,
-              "completedPasses": 722,
-              "passCompletion": 0.8688327316486161,
-              "interceptions": 29,
-              "shots": 194,
-              "shotQuality": 0.3230492132993612
+              "turnoverRate": 0.56640625,
+              "passAttempts": 320,
+              "completedPasses": 293,
+              "passCompletion": 0.915625,
+              "interceptions": 2,
+              "shots": 248,
+              "shotQuality": 0.3342199055780835
             },
             "sampleOutcome": "turnover"
           },
@@ -487,22 +673,22 @@
             "style": "direct",
             "metrics": {
               "outcomes": {
-                "goal": 69,
-                "turnover": 187,
+                "goal": 121,
+                "turnover": 135,
                 "timeout": 0
               },
-              "goalRate": 0.26953125,
+              "goalRate": 0.47265625,
               "goalInterval": [
-                0.2188800151092185,
-                0.3269969187120816
+                0.4123556863984164,
+                0.5337653057498734
               ],
-              "turnoverRate": 0.73046875,
-              "passAttempts": 700,
-              "completedPasses": 533,
-              "passCompletion": 0.7614285714285715,
-              "interceptions": 31,
-              "shots": 164,
-              "shotQuality": 0.3213103441216653
+              "turnoverRate": 0.52734375,
+              "passAttempts": 257,
+              "completedPasses": 256,
+              "passCompletion": 0.9961089494163424,
+              "interceptions": 0,
+              "shots": 255,
+              "shotQuality": 0.31719794870099616
             },
             "sampleOutcome": "turnover"
           },
@@ -510,46 +696,46 @@
             "style": "possession",
             "metrics": {
               "outcomes": {
-                "goal": 83,
-                "turnover": 169,
-                "timeout": 4
+                "goal": 112,
+                "turnover": 144,
+                "timeout": 0
               },
-              "goalRate": 0.32421875,
+              "goalRate": 0.4375,
               "goalInterval": [
-                0.2698445830530154,
-                0.38379036647170506
+                0.37809929934301556,
+                0.4987486827102183
               ],
-              "turnoverRate": 0.66015625,
-              "passAttempts": 1130,
-              "completedPasses": 985,
-              "passCompletion": 0.8716814159292036,
-              "interceptions": 18,
-              "shots": 171,
-              "shotQuality": 0.344203004513087
+              "turnoverRate": 0.5625,
+              "passAttempts": 399,
+              "completedPasses": 350,
+              "passCompletion": 0.8771929824561403,
+              "interceptions": 1,
+              "shots": 240,
+              "shotQuality": 0.3833179548982167
             },
-            "sampleOutcome": "turnover"
+            "sampleOutcome": "goal"
           }
         ],
-        "worst": 0.3671875,
-        "mean": 0.3203125,
-        "stressStyle": "standard",
-        "spatialEvidence": "1bd1dc16a56e450a",
+        "worst": 0.47265625,
+        "mean": 0.4479166666666667,
+        "stressStyle": "direct",
+        "spatialEvidence": "3bd25a726dfc5779",
         "forwardLane": {
           "target": "A9",
           "start": {
-            "x": 23.0,
-            "y": 19.0
+            "x": 67.0,
+            "y": 27.0
           },
           "end": {
-            "x": 34.0,
-            "y": 22.0
+            "x": 80.0,
+            "y": 35.0
           },
-          "margin": 1.616375932259682,
-          "risk": 0.0056389472462421465,
+          "margin": 0.5829890152118263,
+          "risk": 0.1340557410805685,
           "interceptor": "B6",
           "contact": {
-            "x": 31.8,
-            "y": 21.4
+            "x": 77.4,
+            "y": 33.4
           }
         }
       }
@@ -565,45 +751,45 @@
         "right": "machine",
         "perPolicy": [
           {
-            "goalRate": -0.015625,
+            "goalRate": 0.0,
             "interval": [
-              -0.04951999406375989,
-              0.0188714579590612
+              -0.019246844649642242,
+              0.019246844649642242
             ],
-            "turnoverRate": 0.015625,
-            "fewerGoals": 5,
-            "moreGoals": 1
+            "turnoverRate": 0.0,
+            "fewerGoals": 0,
+            "moreGoals": 0
           },
           {
-            "goalRate": -0.00390625,
+            "goalRate": 0.0,
             "interval": [
-              -0.04470943179714028,
-              0.037047297770965604
+              -0.019246844649642242,
+              0.019246844649642242
             ],
-            "turnoverRate": 0.00390625,
-            "fewerGoals": 5,
-            "moreGoals": 4
+            "turnoverRate": 0.0,
+            "fewerGoals": 0,
+            "moreGoals": 0
           },
           {
-            "goalRate": -0.02734375,
+            "goalRate": -0.01953125,
             "interval": [
-              -0.06233660553988674,
-              0.007649105539886743
+              -0.05008812713529033,
+              0.011777457004416972
             ],
-            "turnoverRate": 0.02734375,
-            "fewerGoals": 14,
-            "moreGoals": 7
+            "turnoverRate": 0.01953125,
+            "fewerGoals": 5,
+            "moreGoals": 0
           }
         ],
-        "worstDelta": -0.015625,
-        "meanDelta": -0.015625,
+        "worstDelta": 0.0,
+        "meanDelta": -0.006510416666666685,
         "worstInterval": [
-          -0.05078125,
-          0.0065429687500007105
+          -0.03125,
+          0.0
         ],
         "meanInterval": [
-          -0.03515625,
-          0.002604166666666685
+          -0.014322916666666685,
+          -0.0013020833333333148
         ]
       },
       {
@@ -611,45 +797,45 @@
         "right": "baseline",
         "perPolicy": [
           {
-            "goalRate": -0.015625,
+            "goalRate": 0.0,
             "interval": [
-              -0.04951999406375989,
-              0.0188714579590612
+              -0.019246844649642242,
+              0.019246844649642242
             ],
-            "turnoverRate": 0.015625,
-            "fewerGoals": 5,
-            "moreGoals": 1
+            "turnoverRate": 0.0,
+            "fewerGoals": 0,
+            "moreGoals": 0
           },
           {
-            "goalRate": -0.00390625,
+            "goalRate": 0.0,
             "interval": [
-              -0.04470943179714028,
-              0.037047297770965604
+              -0.019246844649642242,
+              0.019246844649642242
             ],
-            "turnoverRate": 0.00390625,
-            "fewerGoals": 5,
-            "moreGoals": 4
+            "turnoverRate": 0.0,
+            "fewerGoals": 0,
+            "moreGoals": 0
           },
           {
-            "goalRate": -0.02734375,
+            "goalRate": -0.01953125,
             "interval": [
-              -0.06233660553988674,
-              0.007649105539886743
+              -0.05008812713529033,
+              0.011777457004416972
             ],
-            "turnoverRate": 0.02734375,
-            "fewerGoals": 14,
-            "moreGoals": 7
+            "turnoverRate": 0.01953125,
+            "fewerGoals": 5,
+            "moreGoals": 0
           }
         ],
-        "worstDelta": -0.015625,
-        "meanDelta": -0.015625,
+        "worstDelta": 0.0,
+        "meanDelta": -0.006510416666666685,
         "worstInterval": [
-          -0.05078125,
-          0.00390625
+          -0.03125,
+          0.0
         ],
         "meanInterval": [
-          -0.033854166666666685,
-          0.002604166666666685
+          -0.014322916666666685,
+          -0.0013020833333333148
         ]
       },
       {
@@ -702,7 +888,7 @@
     "verdict": "inconclusive",
     "reason": "The adjusted intervals do not support a one-point reduction versus both rivals.",
     "supportedVsBaseline": [],
-    "durationMs": 720.7843340002
+    "durationMs": 1826.2993749995076
   },
   "assumptions": [
     "Synthetic positions and simplified, uncalibrated short-episode simulation.",

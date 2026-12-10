@@ -39,15 +39,15 @@ The original fixture and active draft are independent. Position, settings and po
 
 ## Full-pitch setups
 
-The synthetic 11v11 scenario is an additive version 1 fixture. It uses the same engine, position bounds, ball ownership contract and replay snapshots. Optional attack and defence formation fields select team-relative anchors for ten ordered outfield players. The two goalkeeper identities remain fixed across comparisons.
+Defensive Channel is the default playable scenario. The scenario catalog exposes only full lineups. Simulation, comparison, strategy, path exploration and optimization APIs require 11 players per team with one goalkeeper each. Optional attack and defence formation fields select team-relative anchors for ten ordered outfield players. The two goalkeeper identities remain fixed across comparisons. Archived engine fixtures remain available to internal regressions and existing receipt verification.
 
 Analytics response version 2 accepts an optional discrete replay `frame`. It includes sampled lane margins and potential contacts, connected weak areas near the defended goal, and an uncalibrated geometric shot look. The renderer pauses snapshot analysis while playback advances.
 
 ## Two-defender search
 
-The `maxDefenders` option selects one or up to two outfield defenders. The pair beam combines shortlisted singles with distinct IDs and tests combined clearance. The screening cap is 13 one-move-or-unchanged candidates and 6 pairs. The default screening bank has 48 trials per policy for 11v11 and 96 for small-sided setups. The app reports the active budget, seed, ranked alternatives, adverse metrics, and fresh-bank result. The HTTP response includes optimizer duration in `Server-Timing`.
+The `maxDefenders` option selects one or up to two outfield defenders. The pair beam combines shortlisted singles with distinct IDs and tests combined clearance. The screening cap is 13 one-move-or-unchanged candidates and 6 pairs. The default screening bank has 48 trials per policy for 11v11. The app reports the active budget, seed, ranked alternatives, adverse metrics, and fresh-bank result. The HTTP response includes optimizer duration in `Server-Timing`.
 
-The local tracking reader normalizes declared coordinate origins, checks each source frame against its lineup, and estimates initial velocity from neighboring timestamps. The selected frame is copied into an ordinary simulation scenario with provenance. Source replay stays in the import panel. The coaching report prints its current paired API data and first-frame geometry using browser print styles.
+The local tracking reader normalizes declared coordinate origins, checks each source frame against its lineup, and estimates initial velocity from neighboring timestamps. A complete 11v11 frame can be copied into a simulation scenario with provenance. Source replay stays in the import panel. The coaching report prints its current paired API data and first-frame geometry using browser print styles.
 
 ## V3 lab and evidence
 
@@ -79,6 +79,6 @@ The Studio uses the current setup's threat lane and defensive gaps to select a l
 
 ## Final Arena protocol
 
-The dedicated `/#arena` route keeps the Tactical Sandbox mounted and uses a separate, ephemeral round. `POST /api/arena/challenges` freezes a typed manifest for the bundled synthetic fixture. The browser can submit position-only targets. The backend retains the evaluation bank and salt until a single bounded worker finishes all three entries. The Arena passes the V4 robust optimizer only the original scenario, eligible defenders, public design bank and horizon. The existing model code generates all outcomes and trial 1 traces.
+The dedicated `/#arena` route keeps the Tactical Sandbox mounted and uses a separate, ephemeral round. `POST /api/arena/challenges` freezes a typed manifest for the synthetic 11v11 Defensive Channel fixture. The browser can submit position-only targets. The backend retains the evaluation bank and salt until a single bounded worker finishes all three entries. The Arena passes the V4 robust optimizer only the original scenario, eligible defenders, public design bank and horizon. The existing model code generates all outcomes and trial 1 traces.
 
 The result uses matched draws, per-style counts, family-adjusted aggregate contrasts and an inconclusive path. Starting geometry comes from the existing tactical analytics. The paired 2D and focused 3D renderers use the shared replay interpolation with a route-local clock. A maximum of twelve rounds is retained per backend process. Cancellation preserves the frozen inputs and retry uses the same bank. Receipt checking is available in the browser for the commitment and in the offline CLI for the complete evaluation. [V5 verification and limitations](V5_STATUS.md)

@@ -1,4 +1,7 @@
 # TactiTwin V5 — Tactical Challenge Arena
+
+This plan records the original Phase 23 scope. The current release requires 11v11 in both play modes. See [V5 status](V5_STATUS.md) for current verification.
+
 ## Headline: Can your tactic survive an attack you haven't seen?
 
 The final release is not a new match replay, coaching dashboard, or larger optimizer. It turns the finished simulator into an interactive, auditable tactical challenge. A judge plays the coach; an attack bank acts as the opponent. The simulator submits its defense too. Compare unchanged, judge and machine defenses under identical, locked, unrevealed test conditions. Winning a challenge is not evidence of real football superiority.

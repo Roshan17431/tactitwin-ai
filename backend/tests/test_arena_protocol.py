@@ -10,6 +10,8 @@ from app.arena_protocol import (
 
 def test_arena_canonical_commitment_and_private_disjoint_bank():
     source, manifest, reveal = make_challenge("full", used=set(), random_seed=iter([7, 7, 8, 9, 10]).__next__)
+    assert manifest.scenarioId == "full-pitch-channel"
+    assert len(source.players) == 22
     assert tuple(draw.seed for draw in reveal.evaluation) == (8, 9, 10)
     assert not design_seeds(manifest.design) & {8, 9, 10}
     value = commitment(manifest, reveal)
@@ -32,7 +34,7 @@ def test_arena_frozen_geometry_and_move_caps():
     changed = apply_moves(source, (move,))
     assert changed.ball == source.ball
     assert [p for p in changed.players if p.id != move.id] == [p for p in source.players if p.id != move.id]
-    assert p.x == 43
+    assert p.x == 88
     assert validate_moves(source, ()) == ()
     with pytest.raises(ValueError, match="two defenders"):
         validate_moves(source, (move, move, move))

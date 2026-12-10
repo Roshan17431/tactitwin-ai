@@ -17,7 +17,7 @@ def main():
         if len(raw) > 128 * 1024:
             raise ValueError("The receipt exceeds the 128 KiB limit.")
         receipt = Receipt.model_validate_json(raw)
-        result = reproduce(receipt, source_scenario())
+        result = reproduce(receipt, source_scenario(receipt.manifest.scenarioId))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Cannot reproduce receipt: {error}\n")
     print(f"Commitment and all evaluation results verified for {receipt.manifest.id}.")

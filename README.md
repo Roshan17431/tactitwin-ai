@@ -1,6 +1,6 @@
 # TactiTwin AI
 
-TactiTwin AI is a local football tactics simulator. In the Challenge Arena, test your defence against the unchanged setup and the simulator on one locked attack bank. In the Tactical Sandbox, edit 5v5 or 11v11 setups, inspect spatial analytics, optimize moves and replay the results.
+TactiTwin AI is a local 11v11 football tactics simulator. In the Challenge Arena, test your defence against the unchanged setup and the simulator on one locked attack bank. In the Tactical Sandbox, edit full-pitch setups, inspect spatial analytics, optimize moves and replay the results.
 
 ## Launch on a Mac
 
@@ -30,13 +30,13 @@ Open [TactiTwin AI](http://127.0.0.1:5173). Both processes use loopback and run 
 
 ## Try the demo
 
-1. Open **Defensive Gap** and run a simulation to see the baseline replay.
+1. Open **Defensive Channel · 11v11** and run a simulation to see the baseline replay.
 2. Select defender **4 · S. Morgan** and drag the marker, nudge it with the arrow keys, or enter coordinates in the Selection panel. The ball can be moved the same way.
 3. Choose **Compare setups** to evaluate the original and edited positions on the same seed bank.
 4. Choose **Optimize defence** to search nearby defender positions. The optimizer keeps the current setup when the top candidate misses its independent validation threshold.
 5. Choose a replay setup, nudge the timeline, or use **Side by side** to watch two tracks in 2D. Switch to **3D** for an orbitable replay with three camera presets. **Reset setup** restores the fixture.
 
-[Three-minute demo script](docs/DEMO.md) · [Implementation and measured verification](docs/STATUS.md) · [Model and API](docs/ARCHITECTURE.md)
+[Current judge walkthrough](docs/V5_JUDGE_DEMO.md) · [Implementation and measured verification](docs/V5_STATUS.md) · [Model and API](docs/ARCHITECTURE.md)
 
 ## Run the checks
 
@@ -49,11 +49,11 @@ Open [TactiTwin AI](http://127.0.0.1:5173). Both processes use loopback and run 
 
 Browser tests use installed Google Chrome. The test runner starts local servers when the respective ports are free.
 
-Bundled fixtures are synthetic. The optional observed Metrica clip is loaded from a local file. Goal rates are Monte Carlo estimates from an uncalibrated model, and each simulated trace shows one possible outcome. Shot quality is a heuristic proxy.
+The default match is synthetic. The optional observed Metrica clip is loaded from a local file. A tracking or video snapshot needs 11 players per team, including one goalkeeper per team, to start a simulation. Goal rates are Monte Carlo estimates from an uncalibrated model, and each simulated trace shows one possible outcome. Shot quality is a heuristic proxy.
 
 ## V2 upgrade
 
-Choose **Judge mode → Load 11v11 demo** for the full-pitch walkthrough. Inspect **Defensive gaps**, edit a defender, compare the two setups, and optimize one or two defenders. The coaching report opens a printable view of the paired results. **Load 5v5 fallback** restores the original small-sided demo.
+Choose **Judge mode → Load 11v11 demo** to restore the default setup. Inspect **Defensive gaps**, edit a defender, compare the two setups, and optimize one or two defenders. The coaching report opens a printable view of the paired results.
 
 - [V2 demo walkthrough](docs/V2_DEMO.md)
 - [Local tracking CSV and JSON format](docs/TRACKING.md)
@@ -77,7 +77,7 @@ The Strategy Lab runs matched alternatives from one setup. Player profiles suppo
 
 ## V5 final release
 
-Open [Challenge Arena](http://127.0.0.1:4173/#arena) in the production preview to choose and lock a pool of attacks. Place up to two defenders, let the simulator submit its own defence, then evaluate all three entries on the same hidden test draws. Compare the policy counts and worst risk, replay trial 1 under the shared clock, and print or download the evidence receipt. Return to the V4 workspace through **Tactical Sandbox**.
+Open [Challenge Arena](http://127.0.0.1:4173/#arena) in the production preview to choose and lock a pool of attacks for the 11v11 match. Place up to two defenders, let the simulator submit its own defence, then evaluate all three entries on the same hidden test draws. Compare the policy counts and worst risk, replay trial 1 under the shared clock, and print or download the evidence receipt. Return to the main editor through **Tactical Sandbox**.
 
 From the project directory, verify and reproduce a downloaded JSON receipt offline.
 

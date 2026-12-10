@@ -13,7 +13,7 @@ from pydantic import ConfigDict, Field
 from .engine import MODEL
 from .optimizer import MIN_SPACING
 from .robust import STYLES, VERSION as OPTIMIZER, bank_seeds
-from .scenarios import load_scenarios
+from .scenarios import DEFAULT_SCENARIO, load_scenarios
 from .schemas import AttackStyle, Contract, PlayerId, Policy, Scenario
 
 PROTOCOL = "arena-1"
@@ -56,7 +56,7 @@ class Opponent(FrozenContract):
 class Manifest(FrozenContract):
     protocol: Literal["arena-1"] = PROTOCOL
     id: RoundId
-    scenarioId: Literal["defensive-gap"] = "defensive-gap"
+    scenarioId: Literal["full-pitch-channel", "defensive-gap"]
     scenarioHash: Digest
     source: Literal["Bundled synthetic fixture"] = "Bundled synthetic fixture"
     engine: str
@@ -110,10 +110,10 @@ def eligible_defenders(scenario: Scenario) -> tuple[str, ...]:
                  and player.role != "Keeper" and player.id != scenario.ball.owner)
 
 
-def source_scenario() -> Scenario:
-    scenario = next((item for item in load_scenarios() if item.id == "defensive-gap"), None)
+def source_scenario(scenario_id: str = DEFAULT_SCENARIO) -> Scenario:
+    scenario = next((item for item in load_scenarios() if item.id == scenario_id), None)
     if scenario is None or not scenario.synthetic or scenario.tracking:
-        raise ValueError("The bundled synthetic Defensive Gap fixture is unavailable.")
+        raise ValueError("The bundled Arena fixture is unavailable.")
     return scenario
 
 
@@ -130,6 +130,8 @@ def design_seeds(design: DesignBank) -> set[int]:
 
 def make_challenge(pool: str, *, used: set[int], random_seed=lambda: randbits(32)):
     scenario = source_scenario()
+    if len(scenario.players) != 22:
+        raise ValueError("The Arena fixture requires a complete 11v11 lineup.")
     styles = STYLES[:2] if pool == "duel" else STYLES
     for _ in range(64):
         design = design_bank(random_seed(), styles)
@@ -137,7 +139,7 @@ def make_challenge(pool: str, *, used: set[int], random_seed=lambda: randbits(32
             break
     else:
         raise ValueError("Could not allocate an independent design bank.")
-    manifest = Manifest(id=uuid4().hex, scenarioHash=scenario_digest(scenario), engine=MODEL,
+    manifest = Manifest(id=uuid4().hex, scenarioId=DEFAULT_SCENARIO, scenarioHash=scenario_digest(scenario), engine=MODEL,
                         defence=scenario.policy, eligible=eligible_defenders(scenario),
                         opponents=tuple(Opponent(style=style) for style in styles), design=design)
     used_here = used | design_seeds(design)
@@ -156,7 +158,8 @@ def make_challenge(pool: str, *, used: set[int], random_seed=lambda: randbits(32
 
 
 def verify_reveal(scenario: Scenario, manifest: Manifest, reveal: Reveal, expected: str):
-    if manifest.engine != MODEL or manifest.defence != scenario.policy or manifest.scenarioHash != scenario_digest(scenario):
+    if (manifest.engine != MODEL or manifest.scenarioId != scenario.id or manifest.defence != scenario.policy
+            or manifest.scenarioHash != scenario_digest(scenario)):
         raise ValueError("The receipt requires a different source snapshot or simulation engine.")
     if manifest.eligible != eligible_defenders(scenario):
         raise ValueError("The receipt's eligible players do not match the source.")

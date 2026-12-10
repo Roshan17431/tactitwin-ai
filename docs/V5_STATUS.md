@@ -1,5 +1,19 @@
 # V5 final release status
 
+## Current 11v11-only release
+
+The Arena and Sandbox both load Defensive Channel with 11 players per team. The public simulation and optimization endpoints reject incomplete lineups. Incomplete tracking clips remain available for source preview. Video Desk annotations must cover every player on both teams before they can enter the Sandbox. The 11v11 video sample and the recorded Arena backup were regenerated. Previous Arena JSON receipts remain reproducible with their original fixture and are outside the playable catalog.
+
+The new recorded backup is round `bf617d23`. It came from an actual full three-style evaluation with 256 trials per style and an inconclusive verdict. The offline verifier reproduced its results. The current synthetic video is generated with `swift frontend/tools/generate-fixed-camera.swift OUTPUT.mp4 data/scenarios/full-pitch-channel.json` and has SHA-256 `47fe551e42dede5cd34335c6ef810b14bae8295d303beace36ecd3302230e313`.
+
+- 68 Pytest tests, 25 Vitest tests, TypeScript checking and the production build passed. The backend regression checks the catalog and rejects a retired lineup across all six play endpoints. Both the original and current recorded Arena receipts reproduced.
+- Offline Chrome Playwright passed all 32 scenarios in development (48.0 s) and all 32 in production (40.1 s). The tests covered 11 players per side in the Arena lock, a 22-player replay, receipt export, 22 reviewed Video Desk footpoints, and a partial tracking clip that remained in preview. The local Metrica and Model Card paths were enabled.
+- On the M2 MacBook Air with 8 GB RAM, ten fresh 11v11 Arena rounds after one warmup took **4.84 s median** and **5.31 s p95** from attack-bank lock to reveal, excluding human editing time. Simulator submission took 3.05 s median and 3.28 s p95. Evaluation took 1.80 s median and 2.17 s p95. Each round used 256 trials for each of three styles. The ten rounds returned three ties and seven inconclusive verdicts.
+
+## Original V5 checkpoint and verification
+
+The following entries record the original V5 checkpoint at `153451c`, including its small-sided Arena, archived receipt and performance numbers.
+
 Phase 23 is developed on `v5-final`, directly based on the verified `v4-upgrade` commit `b1a89c0a2bace0a9602b135d3f46852e55b86327`. The original engine, scenario editor, replay, local V4 data and branches are preserved.
 
 | Gate | Status | Evidence |

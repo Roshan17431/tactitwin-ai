@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import fixture from '../../data/scenarios/full-pitch-channel.json'
 import { calibrateGround, eligibleVideoFrame, groundError } from './video'
 import type { VideoTrack } from './video'
 
@@ -21,14 +22,11 @@ it('rejects collinear, crossed and reversed calibration correspondences', () => 
   expect(() => calibrateGround([...corners].reverse(), pitch)).toThrow()
 })
 
-it('requires annotated players on both teams and never fills an occluded keeper', () => {
-  const mapping = calibrateGround(corners, pitch)
-  const tracks: VideoTrack[] = [
-    { id: 'A1', team: 'A', role: 'Keeper' }, { id: 'A2', team: 'A', role: 'Midfield' },
-    { id: 'B1', team: 'B', role: 'Keeper' }, { id: 'B2', team: 'B', role: 'Midfield' },
-  ]
-  const marks = Object.fromEntries(tracks.map((t, index) => [t.id, mapping.project({ x: 10 + index * 12, y: 19 })]))
-  expect(eligibleVideoFrame(tracks, { marks }, mapping, pitch)?.map(p => p.id)).toEqual(tracks.map(t => t.id))
+it('requires all 22 annotated players and never fills an occluded keeper', () => {
+  const mapping = calibrateGround(corners, fixture.pitch)
+  const tracks = fixture.players as VideoTrack[]
+  const marks = Object.fromEntries(fixture.players.map(player => [player.id, mapping.project(player)]))
+  expect(eligibleVideoFrame(tracks, { marks }, mapping, fixture.pitch)?.map(p => p.id)).toEqual(tracks.map(t => t.id))
   delete marks.B1
-  expect(eligibleVideoFrame(tracks, { marks }, mapping, pitch)).toBeNull()
+  expect(eligibleVideoFrame(tracks, { marks }, mapping, fixture.pitch)).toBeNull()
 })

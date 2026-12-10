@@ -7,8 +7,7 @@ import type { Pitch, Point, Role, Scenario, Team, TrackingClip, TrackingImport }
 import { calibrateGround, cornerNames, eligibleVideoFrame, groundError, inBounds, maxVideoBytes, maxVideoSeconds } from '../video'
 import type { VideoFrameMarks, VideoTrack } from '../video'
 
-const smallPitch: Pitch = { length: 60, width: 38, goalWidth: 5 }
-const fullPitch: Pitch = { length: 105, width: 68, goalWidth: 7.32 }
+const pitch: Pitch = { length: 105, width: 68, goalWidth: 7.32 }
 const roles: Role[] = ['Keeper', 'Centre Back', 'Fullback', 'Midfield', 'Wing', 'Striker']
 const empty: VideoFrameMarks = { marks: {} }
 type Initialize = (scenario: Scenario, clip: TrackingClip) => void
@@ -88,7 +87,6 @@ function VideoAnnotation({ source, onInitialize }: { source: Loaded; onInitializ
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [confirmed, setConfirmed] = useState(false)
-  const [pitch, setPitch] = useState(smallPitch)
   const [corners, setCorners] = useState<Record<number, Point>>({})
   const [frames, setFrames] = useState<Record<number, VideoFrameMarks>>({})
   const [tracks, setTracks] = useState<VideoTrack[]>([])
@@ -294,10 +292,6 @@ function VideoAnnotation({ source, onInitialize }: { source: Loaded; onInitializ
         <output>{ready && time !== undefined ? `Frame PTS ${time.toFixed(4)} s` : 'Decoding frame…'}</output>
       </div>
       <div className="tracking-actions">
-        <label>Pitch size <select aria-label="Video pitch size" className="entity-select" value={pitch.length}
-          onChange={event => setPitch(event.target.value === '60' ? smallPitch : fullPitch)}>
-          <option value="60">60 × 38 m</option><option value="105">105 × 68 m</option>
-        </select></label>
         <label>Mark or correct <select aria-label="Annotation target" className="entity-select" value={selection} onChange={event => setSelection(event.target.value)}>
           {cornerNames.map((label, i) => <option key={label} value={`corner-${i}`}>{label}</option>)}
           <option value="check">Independent centre check</option><option value="ball">Ground ball</option>
@@ -348,7 +342,7 @@ function VideoAnnotation({ source, onInitialize }: { source: Loaded; onInitializ
         <button className="button primary" disabled={!ready || !positions || !check?.passed || !direction || !owner || !confirmed}
           onClick={() => void importFrame()}>{importing ? 'Validating annotations…' : 'Use reviewed snapshot'}</button>
       </div>
-      <p className="hint">{positions?.length === 22 ? 'Full 11v11 snapshot.' : 'Partial mode uses visible marked players only. At least two per side and one keeper per side are required.'}
+      <p className="hint">{positions ? 'Full 11v11 snapshot.' : 'Mark 11 players on each team, including one goalkeeper per team.'}
         {' '}A single snapshot starts at zero velocity. Mark a loose ball only when it is on the ground.</p>
     </fieldset>}
   </div>

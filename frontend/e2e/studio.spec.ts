@@ -17,7 +17,8 @@ test('edits a defender by pointer, runs the local engine, and controls a real re
   const response = page.waitForResponse(result => result.url().endsWith('/api/simulate'))
   await page.getByRole('button', { name: 'Run simulation' }).click()
   const run = await (await response).json()
-  expect(run.trace.frames[0].players.find((p: { id: string }) => p.id === 'B4').x).toBeLessThan(43)
+  expect(run.trace.frames[0].players).toHaveLength(22)
+  expect(run.trace.frames[0].players.find((p: { id: string }) => p.id === 'B4').x).toBeLessThan(88)
   await expect(page.getByTestId('goal-rate')).toHaveText(`${(100 * run.metrics.goalRate).toFixed(1)}%`)
   await page.getByRole('button', { name: 'Play replay' }).click()
   await page.getByRole('button', { name: 'Pause replay' }).click()
@@ -38,8 +39,8 @@ test('compares immutable setups and displays an independent optimizer evaluation
   await page.getByRole('button', { name: 'Compare setups' }).click()
   const comparison = await (await comparisonResponse).json()
   expect(comparison.original.model.seed).toBe(comparison.edited.model.seed)
-  expect(comparison.original.trace.frames[0].players[6].y).toBe(12)
-  expect(comparison.edited.trace.frames[0].players[6].y).toBe(12.5)
+  expect(comparison.original.trace.frames[0].players.find((p: { id: string }) => p.id === 'B4').y).toBe(23)
+  expect(comparison.edited.trace.frames[0].players.find((p: { id: string }) => p.id === 'B4').y).toBe(23.5)
   await expect(page.getByRole('table', { name: 'Setup comparison' })).toBeVisible()
   const optimizeResponse = page.waitForResponse(result => result.url().endsWith('/api/optimize'))
   await page.getByRole('button', { name: 'Optimize defence' }).click()
@@ -92,10 +93,12 @@ test('keeps the SVG editor usable when WebGL cannot start', async ({ page }) => 
   await expect(page.getByTestId('pitch')).toBeVisible()
 })
 
-test('loads alternate scenarios and restores edited local setup with actual tactical overlays', async ({ page }) => {
+test('lists only the full-pitch scenario and restores its saved setup with tactical overlays', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Scenario' }).selectOption('counterattack')
-  await expect(page.getByTestId('token-A1')).toHaveCount(0)
+  const scenario = page.getByRole('combobox', { name: 'Scenario', exact: true })
+  await expect(scenario).toHaveValue('full-pitch-channel')
+  await expect(scenario.getByRole('option')).toHaveCount(1)
+  await expect(page.getByTestId('pitch').locator('[data-testid^="token-"]:not([data-testid="token-ball"])')).toHaveCount(22)
   await page.getByRole('combobox', { name: 'Opponent policy' }).selectOption('low-block')
   const analyticsResponse = page.waitForResponse(result => result.url().endsWith('/api/analytics'))
   await page.getByRole('button', { name: 'Pitch control' }).click()
@@ -106,7 +109,7 @@ test('loads alternate scenarios and restores edited local setup with actual tact
   await page.getByRole('button', { name: 'Save setup' }).click()
   await expect(page.getByText('Setup saved on this browser.')).toBeVisible()
   await page.reload()
-  await page.getByRole('combobox', { name: 'Scenario' }).selectOption('counterattack')
+  await expect(scenario).toHaveValue('full-pitch-channel')
   await expect(page.getByRole('combobox', { name: 'Opponent policy' })).toHaveValue('balanced')
   await page.getByRole('button', { name: 'Load saved setup' }).click()
   await expect(page.getByRole('combobox', { name: 'Opponent policy' })).toHaveValue('low-block')
@@ -125,11 +128,11 @@ test('shows both representative 2D traces at the same replay time', async ({ pag
   await page.getByRole('button', { name: 'Side by side' }).click()
   const original = page.getByRole('img', { name: 'Original tactical replay' })
   const edited = page.getByRole('img', { name: 'Edited tactical replay' })
-  await expect(original.getByTestId('token-B4')).toHaveAttribute('transform', 'translate(43 12)')
-  await expect(edited.getByTestId('token-B4')).toHaveAttribute('transform', 'translate(43 12.5)')
+  await expect(original.getByTestId('token-B4')).toHaveAttribute('transform', 'translate(88 23)')
+  await expect(edited.getByTestId('token-B4')).toHaveAttribute('transform', 'translate(88 23.5)')
   await page.getByRole('slider', { name: 'Replay time' }).press('End')
-  await expect(original.getByTestId('token-B4')).not.toHaveAttribute('transform', 'translate(43 12)')
-  await expect(edited.getByTestId('token-B4')).not.toHaveAttribute('transform', 'translate(43 12.5)')
+  await expect(original.getByTestId('token-B4')).not.toHaveAttribute('transform', 'translate(88 23)')
+  await expect(edited.getByTestId('token-B4')).not.toHaveAttribute('transform', 'translate(88 23.5)')
 })
 
 test('retries after startup cannot reach the local engine', async ({ page }) => {
@@ -152,7 +155,7 @@ test('demo flows use only loopback requests', async ({ page, context }) => {
     return route.abort()
   })
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Scenario' }).selectOption('high-press')
+  await page.getByRole('combobox', { name: 'Opponent policy' }).selectOption('press')
   await expect(page.getByRole('combobox', { name: 'Opponent policy' })).toHaveValue('press')
   await page.getByRole('button', { name: 'Pitch control' }).click()
   await expect(page.getByTestId('control-cells')).toBeVisible()
@@ -309,7 +312,7 @@ test('round-trips a local tracking clip and starts simulated what-ifs from the c
   expect((await optimization).status()).toBe(200)
 })
 
-test('requires explicit direction and ball owner for a source clip missing them', async ({ page }) => {
+test('keeps a partial tracking lineup in source preview', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Import tracking' }).click()
   const content = {
@@ -331,8 +334,9 @@ test('requires explicit direction and ball owner for a source clip missing them'
   await page.getByRole('combobox', { name: 'Attack direction' }).selectOption('-1')
   await expect(initialize).toBeDisabled()
   await page.getByRole('combobox', { name: 'Ball owner at start' }).selectOption('A8')
-  await initialize.click()
-  await expect(page.getByText('Simulated continuation from local tracking at 0.00 s.')).toBeVisible()
+  await expect(initialize).toBeDisabled()
+  await expect(page.getByText(/Source preview only/)).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveValue('full-pitch-channel')
 })
 
 test('opens a printable report with exact paired values from the full-pitch judge flow', async ({ page }) => {
@@ -356,8 +360,8 @@ test('opens a printable report with exact paired values from the full-pitch judg
   await report.getByRole('button', { name: 'Print or save PDF' }).click()
   await expect(page).toHaveTitle('Print requested')
   await report.getByRole('button', { name: 'Close report' }).click()
-  await page.getByRole('button', { name: 'Load 5v5 fallback' }).click()
-  await expect(page.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveValue('defensive-gap')
+  await expect(page.getByRole('button', { name: 'Load 5v5 fallback' })).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveValue('full-pitch-channel')
 })
 
 test('compares two strategies from one unchanged starting frame and applies only an explicit choice', async ({ page }) => {
@@ -393,8 +397,8 @@ test('isolates a profile attribute with a matched starting position and resets t
   await page.getByRole('button', { name: 'Test this attribute', exact: true }).click()
   const reply = await pending
   const body = reply.request().postDataJSON()
-  expect(body.original.players[6]).toMatchObject({ id: 'B4', maxSpeed: 6.5 })
-  expect(body.edited.players[6]).toMatchObject({ id: 'B4', maxSpeed: 7.8 })
+  expect(body.original.players.find((p: { id: string }) => p.id === 'B4')).toMatchObject({ maxSpeed: 6.5 })
+  expect(body.edited.players.find((p: { id: string }) => p.id === 'B4')).toMatchObject({ maxSpeed: 7.8 })
   expect(body.original.players.map(({ maxSpeed, ...player }: { maxSpeed: number; profileSource: string }) => player))
     .toEqual(body.edited.players.map(({ maxSpeed, ...player }: { maxSpeed: number; profileSource: string }) => player))
   await expect(page.getByText(/Top speed \(m\/s\) 6.5 → 7.8/)).toBeVisible()

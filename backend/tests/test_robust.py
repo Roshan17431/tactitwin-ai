@@ -56,7 +56,8 @@ def wait(client, job):
 
 
 def test_job_cancellation_replay_and_bounded_candidate_matrix():
-    request = RobustRequest(scenario=setup(), trials=32, searchTrials=16, horizon=5)
+    scenario = next(item for item in load_scenarios() if item.id == "full-pitch-channel")
+    request = RobustRequest(scenario=scenario, trials=32, searchTrials=16, horizon=5)
     with TestClient(app) as client:
         url = "/api/robust"
         create = client.post(url, json=request.model_dump(mode="json"))

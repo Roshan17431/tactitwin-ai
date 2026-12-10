@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import type { Scenario } from '../src/types'
 
-test('reviews a decoded local frame, corrects footpoints and imports only the checked partial lineup', async ({ page }) => {
+const fixture = JSON.parse(readFileSync(new URL('../../data/scenarios/full-pitch-channel.json', import.meta.url), 'utf8')) as Scenario
+
+test('reviews a local frame and imports only a complete checked 11v11 lineup', async ({ page }) => {
   const seen: string[] = []
   page.on('request', req => seen.push(req.url()))
   await page.goto('/')
@@ -33,29 +37,34 @@ test('reviews a decoded local frame, corrects footpoints and imports only the ch
     await page.getByRole('button', { name: 'Add track' }).click()
     await mark(x, y)
   }
-  await add('A', 'Keeper', 88 / 640, .5)
-  await add('A', 'Midfield', 262 / 640, 130 / 360)
-  await add('B', 'Keeper', 552 / 640, .5)
-  await add('B', 'Centre Back', .63, .53)
-  await mark(400 / 640, 155 / 360)
   await page.getByLabel('Video attack direction').selectOption('1')
-  await page.getByLabel('Video ball owner').selectOption('A2')
   await page.getByLabel('Confirm fixed camera and local use permission').check()
   const use = page.getByRole('button', { name: 'Use reviewed snapshot' })
+  for (const [index, player] of fixture.players.entries()) {
+    const team = player.team
+    const drift = player.role === 'Keeper' ? 0 : team === 'A' ? .24 : .132
+    await add(team, player.role, .1 + .8 * (player.x + drift) / fixture.pitch.length, .1 + .8 * player.y / fixture.pitch.width)
+    if (index === 0) {
+      await page.getByLabel('Video ball owner').selectOption('A1')
+      await expect(use).toBeDisabled()
+    }
+  }
+  await page.getByLabel('Video ball owner').selectOption('A6')
   await target.selectOption('B1')
   await page.getByRole('button', { name: 'Clear selected mark' }).click()
   await expect(use).toBeDisabled()
-  await mark(552 / 640, .5)
+  await mark(.1 + .8 * 102 / 105, .5)
   const response = page.waitForResponse(result => result.url().endsWith('/api/tracking'))
   await use.click()
   const answer = await response
   expect(answer.ok()).toBe(true)
   const { clip } = await answer.json()
-  expect(clip.metadata.video).toMatchObject({ width: 640, height: 360, duration: 6, annotated: 4 })
+  expect(clip.metadata.video).toMatchObject({ width: 640, height: 360, duration: 6, annotated: 22 })
   expect(clip.frames[0].t).toBe(.2)
+  expect(clip.frames[0].players).toHaveLength(22)
   const defender = clip.frames[0].players.find((p: { id: string }) => p.id === 'B2')
-  expect(defender.x).toBeCloseTo((400 - 64) / 512 * 60, 0)
-  expect(defender.y).toBeCloseTo((155 - 36) / 288 * 38, 0)
+  expect(defender.x).toBeCloseTo(83.132, 0)
+  expect(defender.y).toBeCloseTo(12, 0)
   expect(defender.vx).toBe(0)
   await expect(page.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveValue(/^track-/)
   await page.getByRole('button', { name: 'Unload video' }).click()

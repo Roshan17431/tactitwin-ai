@@ -2,6 +2,13 @@ import type { Formation, Player, Role, Scenario, Team } from './types'
 
 export const formationNames = ['4-3-3', '4-4-2', '3-5-2', '4-2-3-1'] as const
 
+export function hasFullLineup(players: Pick<Player, 'team' | 'role'>[]): boolean {
+  return players.length === 22 && (['A', 'B'] as const).every(team => {
+    const lineup = players.filter(player => player.team === team)
+    return lineup.length === 11 && lineup.filter(player => player.role === 'Keeper').length === 1
+  })
+}
+
 interface Line { attackDepth: number; defenceDepth: number; roles: Role[] }
 const flatFour: Line = { attackDepth: .43, defenceDepth: .16, roles: ['Fullback', 'Centre Back', 'Centre Back', 'Fullback'] }
 const attackingThree: Line = { attackDepth: .75, defenceDepth: .40, roles: ['Wing', 'Striker', 'Wing'] }

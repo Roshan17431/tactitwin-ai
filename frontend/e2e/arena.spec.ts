@@ -15,9 +15,12 @@ test('locks the bank, auditions a human defence, reveals actual results and expo
   const originalEdit = await studioToken.getAttribute('transform')
   await page.getByRole('link', { name: 'Challenge Arena' }).click()
   await expect(page.getByRole('heading', { name: 'Tactical Challenge Arena' })).toBeVisible()
+  await expect(page.getByText('Synthetic · 11v11', { exact: true })).toBeVisible()
   const locked = page.waitForResponse(response => response.url().endsWith('/api/arena/challenges') && response.status() === 201)
   await page.getByRole('button', { name: 'Lock attack bank' }).click()
   const draft = await (await locked).json()
+  expect(draft.manifest.scenarioId).toBe('full-pitch-channel')
+  for (const team of ['A', 'B']) expect(draft.scenario.players.filter((player: { team: string }) => player.team === team)).toHaveLength(11)
   expect(draft.receipt).toBeNull()
   expect(draft).not.toHaveProperty('reveal')
   const fingerprint = draft.commitment as string
@@ -43,7 +46,7 @@ test('locks the bank, auditions a human defence, reveals actual results and expo
   expect(receipt.commitment).toBe(fingerprint)
   await expect(page.getByRole('table', { name: 'Arena policy scorecard' }).getByRole('row')).toHaveCount(4)
   await expect(page.getByText('Attack-bank lock verified', { exact: true })).toBeVisible()
-  expect(receipt.evaluation.submissions.human.moves).toEqual([{ id: 'B4', x: 40.5, y: 12 }])
+  expect(receipt.evaluation.submissions.human.moves).toEqual([{ id: 'B4', x: 85.5, y: 23 }])
   for (const result of Object.values(receipt.evaluation.submissions) as typeof receipt.evaluation.submissions.human[]) {
     for (const row of result.perPolicy) expect(Object.values(row.metrics.outcomes).reduce((sum: number, value) => sum + Number(value), 0)).toBe(256)
   }
@@ -57,7 +60,9 @@ test('locks the bank, auditions a human defence, reveals actual results and expo
   await expect(page.getByTestId('three-stage').locator('canvas')).toBeVisible()
   await expect(clock).toHaveValue(timestamp)
   await page.getByRole('button', { name: '2D', exact: true }).click()
-  await expect(page.getByRole('img', { name: 'Your defence Arena replay' })).toBeVisible()
+  const humanReplay = page.getByRole('img', { name: 'Your defence Arena replay' })
+  await expect(humanReplay).toBeVisible()
+  await expect(humanReplay.locator('[data-testid^="token-"]:not([data-testid="token-ball"])')).toHaveCount(22)
   await expect(page.getByRole('img', { name: 'Simulator Arena replay' })).toBeVisible()
 
   const download = page.waitForEvent('download')

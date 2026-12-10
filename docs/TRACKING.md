@@ -1,8 +1,10 @@
 # Local tracking format
 
-Open **Import tracking** in the app, then choose a local CSV or JSON file. The app previews source positions separately from simulated replay. Use the source timeline to select a starting point, confirm which direction Team A attacks, and confirm possession. **Start simulated continuation** copies that frame into a new sandbox setup whose simulation clock starts at zero.
+Open **Import tracking** in the app, then choose a local CSV or JSON file. The app previews source positions separately from simulated replay. Use the source timeline to select a starting point, confirm which direction Team A attacks, and confirm possession. **Start simulated continuation** copies a complete 11v11 frame into a sandbox setup whose simulation clock starts at zero. Incomplete clips remain available for preview and export where permitted.
 
 ## JSON version 1
+
+This short example is for source preview. Load the bundled synthetic CSV to try a complete 11v11 continuation.
 
 ```json
 {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, FolderOpen, Upload } from 'lucide-react'
 import { request } from '../api'
+import { hasFullLineup } from '../formations'
 import { initializeTracking, previewSetup } from '../tracking'
 import type { Scenario, TrackingClip, TrackingImport } from '../types'
 import { Pitch } from './Pitch'
@@ -20,6 +21,7 @@ export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scena
   const clip = loaded?.clip
   const lineage = clip?.metadata.lineage
   const frame = clip?.frames[index]
+  const playable = clip && hasFullLineup(clip.lineup)
   const ownerId = ballChoice?.index === index ? ballChoice.owner : frame?.ownerKnown ? frame.ball?.owner ?? '-' : ''
 
   useEffect(() => () => pending.current?.abort(), [])
@@ -150,13 +152,13 @@ export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scena
               {clip.lineup.map(player => <option key={player.id} value={player.id}>{player.name} · {player.team}</option>)}
             </select>
           </label>
-          <button className="button primary" disabled={!direction || !ownerId || playing || Boolean(lineage && clip.lineup.length !== 22)} onClick={() => {
-            if (!direction || !ownerId) return
+          <button className="button primary" disabled={!direction || !ownerId || playing || !playable} onClick={() => {
+            if (!direction || !ownerId || !playable) return
             onInitialize(initializeTracking(clip, index, direction, ownerId), clip)
             setOpen(false)
           }}>Start simulated continuation</button>
         </div>
-        {lineage && clip.lineup.length !== 22 && <p className="hint">Preview only. This clip has fewer than 22 tracked players.</p>}
+        {!playable && <p className="hint">Source preview only. Simulation needs 11 players per team, including one goalkeeper per team.</p>}
         {!frame.ball && <p className="hint">This frame has no ball row. Choosing an owner places the simulated ball at that player.</p>}
       </div>}
       {!clip && !error && <p className="hint">The app keeps the source replay separate from simulated comparisons.</p>}

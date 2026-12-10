@@ -114,7 +114,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
       const response = await fetch('/arena-previous.json')
       if (!response.ok) throw new Error()
       const cached = await response.json() as Receipt
-      if (cached.version !== 1 || !await verifyCommitment(cached, cached.commitment)) throw new Error()
+      if (cached.version !== 1 || cached.manifest.scenarioId !== 'full-pitch-channel' || !await verifyCommitment(cached, cached.commitment)) throw new Error()
       setPrevious(cached)
     } catch {
       setBackupError('The recorded backup receipt is unavailable.')
@@ -131,7 +131,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
         <p>Place your defenders, then test them against the simulator and the unchanged setup on one locked attack bank.</p>
       </div>
       <div className="arena-hero-data">
-        <span className="arena-pill">Synthetic · 5v5</span>
+        <span className="arena-pill">Synthetic · 11v11</span>
         <span className="arena-pill">Uncalibrated simulation</span>
       </div>
     </div>
@@ -161,7 +161,7 @@ export function Arena({ fixture, active, openFallback }: { fixture?: Scenario; a
     </> : <div className="arena-layout">
       <section className="arena-panel arena-pitch-panel" aria-labelledby="arena-pitch-title">
         <div className="arena-panel-heading">
-          <div><h2 id="arena-pitch-title">{base?.name ?? 'Defensive Gap'}</h2>
+          <div><h2 id="arena-pitch-title">{base?.name ?? 'Defensive Channel'}</h2>
             <p>{editable ? 'Drag a highlighted defender or use its arrow keys.' : round ? 'Your submitted positions are locked.' : 'Lock the bank to start placing defenders.'}</p>
           </div>
           <span className="arena-pill">{placed.length}/{maxMoves} moved</span>

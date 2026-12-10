@@ -2,9 +2,20 @@ import AVFoundation
 import CoreGraphics
 import Foundation
 
+struct Setup: Decodable {
+    struct Position: Decodable { let x: CGFloat; let y: CGFloat }
+    struct Pitch: Decodable { let length: CGFloat; let width: CGFloat }
+    struct Player: Decodable { let x: CGFloat; let y: CGFloat; let team: String; let role: String }
+    let pitch: Pitch
+    let players: [Player]
+    let ball: Position
+}
+
 let width = 640
 let height = 360
 let url = URL(fileURLWithPath: CommandLine.arguments[1])
+let fixture = URL(fileURLWithPath: CommandLine.arguments[2])
+let setup = try JSONDecoder().decode(Setup.self, from: Data(contentsOf: fixture))
 let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
 let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
     AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height,
@@ -50,12 +61,12 @@ for frame in 0..<60 {
     context.setFillColor(red: 0.93, green: 0.96, blue: 0.95, alpha: 1)
     context.fillEllipse(in: CGRect(x: 317, y: 177, width: 6, height: 6))
 
-    let travel = CGFloat(frame)
-    let figures: [(CGFloat, CGFloat, Bool)] = [
-        (88, 180, true), (260 + travel * 0.8, 130, true), (275 + travel * 0.3, 232, true),
-        (552, 180, false), (401 - travel * 0.6, 155, false), (412 - travel * 0.4, 213, false),
-    ]
-    for (x, y, attacking) in figures {
+    let travel = CGFloat(frame) * 0.12
+    for player in setup.players {
+        let attacking = player.team == "A"
+        let drift = player.role == "Keeper" ? 0 : (attacking ? travel : travel * 0.55)
+        let x = 64 + (player.x + drift) / setup.pitch.length * 512
+        let y = 36 + player.y / setup.pitch.width * 288
         context.setFillColor(red: 0.04, green: 0.1, blue: 0.13, alpha: 1)
         context.fillEllipse(in: CGRect(x: x - 7, y: y - 3, width: 14, height: 7))
         context.setFillColor(red: attacking ? 0.96 : 0.26, green: attacking ? 0.73 : 0.68, blue: attacking ? 0.32 : 0.95, alpha: 1)
@@ -63,7 +74,9 @@ for frame in 0..<60 {
         context.setFillColor(red: 0.92, green: 0.96, blue: 0.95, alpha: 1)
         context.fillEllipse(in: CGRect(x: x - 2, y: y - 2, width: 4, height: 4))
     }
-    context.fillEllipse(in: CGRect(x: 266 + travel * 0.8, y: 128, width: 5, height: 5))
+    let ballX = 64 + (setup.ball.x + travel) / setup.pitch.length * 512
+    let ballY = 36 + setup.ball.y / setup.pitch.width * 288
+    context.fillEllipse(in: CGRect(x: ballX + 4, y: ballY - 1, width: 5, height: 5))
     CVPixelBufferUnlockBaseAddress(buffer, [])
     guard adapter.append(buffer, withPresentationTime: CMTime(value: Int64(frame), timescale: 10)) else {
         throw writer.error!
