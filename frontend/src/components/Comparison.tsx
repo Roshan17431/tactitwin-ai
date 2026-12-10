@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Gauge, Layers3 } from 'lucide-react'
 import { useStudio } from '../store'
 import type { Metrics, Track } from '../types'
-import { rate } from './Inspector'
+import { points, rate } from '../format'
 
 export const trackLabels: Record<Track, string> = { original: 'Original', edited: 'Edited', optimized: 'Optimized' }
 
@@ -18,11 +18,6 @@ export function ReplayTracks() {
       aria-pressed={replay && track === key} onClick={() => choose(key)}>{trackLabels[key]}</button>)}</div>
     <span className="hint shared-clock">Shared replay clock</span>
   </div>
-}
-
-export function points(decimal: number) {
-  const signed = Math.abs(decimal) < 0.0005 ? 0 : decimal
-  return `${signed > 0 ? '+' : signed < 0 ? '−' : ''}${(Math.abs(signed) * 100).toFixed(1)} pp`
 }
 
 const metricRows: { label: string; value: (metric: Metrics) => string }[] = [

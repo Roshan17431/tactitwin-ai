@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { CircleHelp, Crosshair, Gauge, Move, Settings2 } from 'lucide-react'
+import { rate } from '../format'
 import { formationNames } from '../formations'
 import { clamp, useStudio } from '../store'
 import { policyNames } from '../saved'
@@ -90,10 +91,6 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
       <SavedSetup key={scenario.id} scenario={scenario} />
     </section>
   </div>
-}
-
-export function rate(value: number | null | undefined) {
-  return value == null ? '—' : `${(100 * value).toFixed(1)}%`
 }
 
 export function Results() {

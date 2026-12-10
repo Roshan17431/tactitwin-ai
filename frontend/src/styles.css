@@ -218,3 +218,7 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .top-candidates { grid-template-columns: 1fr; }
 .top-candidates li small { display: block; margin-top: 3px; }
 .screening-rate { white-space: nowrap; }
+.coach-item { display: grid; grid-template-columns: minmax(92px, .15fr) minmax(0, 1fr); gap: 8px; padding: 7px 0;
+  border-bottom: 1px solid var(--soft-line); font-size: 12px; line-height: 1.45; }
+.coach-item p { color: var(--muted); }
+.coach > .button { margin-top: 10px; }

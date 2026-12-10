@@ -6,6 +6,7 @@ import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
 import { Inspector, Results } from './components/Inspector'
+import { CoachPanel } from './components/CoachPanel'
 import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
 import { EventLog, ReplayControls } from './components/Replay'
 import type { Scenario } from './types'
@@ -105,6 +106,7 @@ export default function App() {
             <ReplayControls />
           </section>
           {hasComparison ? <ComparisonResults /> : <Results />}
+          <CoachPanel onFocus={() => setView('2D')} />
           <EventLog scenario={draft} />
         </div>
         <aside className="side-column">

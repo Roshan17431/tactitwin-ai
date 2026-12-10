@@ -247,3 +247,18 @@ test('screens two-defender alternatives and reports independent validation and s
   await expect(page.getByRole('list', { name: 'Top three screening options' }).getByRole('listitem')).toHaveCount(3)
   await expect(page.getByText(/Fresh-bank goal rate/)).toBeVisible()
 })
+
+test('links the offline coach to actual comparison evidence and a player on the pitch', async ({ page }) => {
+  await page.goto('/')
+  const coach = page.getByRole('region', { name: 'Tactical coach' })
+  await expect(coach.getByText('Run a comparison to get a coaching assessment.')).toBeVisible()
+  await page.getByTestId('token-B4').press('ArrowDown')
+  const response = page.waitForResponse(reply => reply.url().endsWith('/api/compare'))
+  await page.getByRole('button', { name: 'Compare setups' }).click()
+  const data = await (await response).json()
+  await expect(coach.getByText(new RegExp(`${data.original.model.trials} paired trials.*seed ${data.original.model.seed}`))).toBeVisible()
+  const focus = coach.getByRole('button', { name: 'Focus on pitch' })
+  await focus.click()
+  const selected = await page.getByRole('combobox', { name: 'Select player or ball' }).inputValue()
+  await expect(page.getByTestId(`token-${selected}`)).toHaveAttribute('aria-pressed', 'true')
+})
