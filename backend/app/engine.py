@@ -51,6 +51,7 @@ class Engine:
         self.speed = np.array([p.maxSpeed for p in self.players])
         self.accel = np.array([p.acceleration for p in self.players])
         self.accuracy = np.array([p.passAccuracy for p in self.players])
+        self.shot_error = np.array([p.shotError for p in self.players])
         self.home = np.array([[self.canonical_x(p.x), p.y] for p in self.players])
         self.pos = np.broadcast_to(self.home, (trials, len(self.players), 2)).copy()
         self.vel = np.broadcast_to(
@@ -169,7 +170,8 @@ class Engine:
                 np.abs(reference_y - center) > 0.3, np.where(reference_y < center, 1, -1),
                 np.where(noise[shooting, 2] > 0, 1, -1),
             )
-            shot_y = center + side * reach * 0.59 + noise[shooting, 1] * (0.55 + 2.2 * (1 - quality[shooting]))
+            scatter = (0.55 + 2.2 * (1 - quality[shooting])) * self.shot_error[self.owner[shot_rows]]
+            shot_y = center + side * reach * 0.59 + noise[shooting, 1] * scatter
             goal_line = np.full(len(shot_rows), self.length)
             self.event("shot", shot_rows, self.owner[shot_rows])
             self.start_flight(shot_rows, np.column_stack((goal_line, shot_y)), 23.5, SHOT)

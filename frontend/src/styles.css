@@ -275,3 +275,6 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
 .strategy-result { align-items: center; padding: 7px 0; border-top: 1px solid var(--soft-line); }
 .strategy-panel .report-table thead th { background: #26382d; }
 .strategy-panel .report-table th, .strategy-panel .report-table td { border-color: var(--soft-line); font-size: 12px; }
+.profile-editor summary { cursor: pointer; font-size: 14px; font-weight: 700; }
+.profile-editor summary .tag { margin-left: 6px; }
+.profile-note { margin-top: 7px; }

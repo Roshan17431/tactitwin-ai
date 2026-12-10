@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Gauge, Layers3 } from 'lucide-react'
 import { useStudio } from '../store'
 import type { Track } from '../types'
+import { profileFields } from '../profiles'
 import { metricRows, points, rate } from '../format'
 
 export const trackLabels: Record<Track, string> = { original: 'Original', edited: 'Edited', optimized: 'Optimized' }
@@ -21,6 +22,7 @@ export function ReplayTracks() {
 }
 
 export function ComparisonResults() {
+  const sensitivity = useStudio(state => state.sensitivity)
   const comparison = useStudio(state => state.comparison)
   const optimization = useStudio(state => state.optimization)
   const runs = useStudio(state => state.runs)
@@ -43,7 +45,8 @@ export function ComparisonResults() {
       <div><strong>{optimization ? optimization.accepted ? 'Recommended adjustment' : 'Keep the current setup' : 'Edited goal probability vs original'}</strong>
         <p>{optimization ? unchanged ? 'The unchanged setup ranked first in search.' : optimization.accepted
           ? 'Edited → optimized · Independent validation' : 'The leading candidate missed the independent validation threshold.'
-          : 'Matched seed bank across both setups'}</p>
+          : sensitivity ? `${playerName(sensitivity.id)} · ${profileFields[sensitivity.key].label} ${sensitivity.from} → ${sensitivity.to} · Remaining inputs held fixed`
+            : 'Matched seed bank across both setups'}</p>
         <p>Paired 95% interval {points(change.interval[0])} to {points(change.interval[1])}</p>
         {optimization?.moves.map(move => <p key={move.id}>{playerName(move.id)} moves {Math.hypot(move.to.x - move.origin.x, move.to.y - move.origin.y).toFixed(1)} m
           to ({move.to.x.toFixed(1)}, {move.to.y.toFixed(1)}) m.</p>)}

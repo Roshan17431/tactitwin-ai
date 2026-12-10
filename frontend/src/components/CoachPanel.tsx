@@ -10,6 +10,7 @@ type Sources = { before: Scenario; after: Scenario }
 export function CoachPanel({ onFocus }: { onFocus: () => void }) {
   const comparison = useStudio(state => state.comparison)
   const optimization = useStudio(state => state.optimization)
+  const pair = useStudio(state => state.pair)
   const baseline = useStudio(state => state.baseline)
   const draft = useStudio(state => state.draft)
   const select = useStudio(state => state.select)
@@ -18,9 +19,10 @@ export function CoachPanel({ onFocus }: { onFocus: () => void }) {
   const [spatial, setSpatial] = useState<{ sources: Sources; before: Analytics; after?: Analytics }>()
   const sources = useMemo<Sources | undefined>(() => {
     if (!evaluation || !baseline || !draft) return undefined
+    if (pair) return { before: pair.original, after: pair.edited }
     return optimization ? { before: draft, after: optimization.recommended }
       : { before: { ...baseline, policy: draft.policy }, after: draft }
-  }, [evaluation, baseline, draft, optimization])
+  }, [evaluation, baseline, draft, optimization, pair])
   useEffect(() => {
     if (!sources) return
     const controller = new AbortController()

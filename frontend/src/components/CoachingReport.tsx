@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { LocateFixed, Printer, X } from 'lucide-react'
 import { buildCoach } from '../coach'
 import { metricRows, points, rate } from '../format'
+import { profileFields } from '../profiles'
 import { policyNames } from '../saved'
 import { useStudio } from '../store'
 import { Pitch } from './Pitch'
@@ -11,6 +12,8 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
   const comparison = useStudio(state => state.comparison)
   const optimization = useStudio(state => state.optimization)
   const draft = useStudio(state => state.draft)
+  const sensitivity = useStudio(state => state.sensitivity)
+  const pair = useStudio(state => state.pair)
   const baseline = useStudio(state => state.baseline)
   const evaluation = optimization?.validation ?? comparison
 
@@ -30,7 +33,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
     validation: optimization ? { accepted: optimization.accepted, moves: optimization.moves } : undefined,
   })
   const editedPlayers = !optimization && baseline ? draft.players.flatMap((player, index) => {
-    const original = baseline.players[index]
+    const original = (pair?.original ?? baseline).players[index]
     const distance = Math.hypot(player.x - original.x, player.y - original.y)
     return distance >= .05 ? [{ ...player, distance }] : []
   }) : []
@@ -51,6 +54,8 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
       <div className="report-meta">
         <p>{source ? `${source.kind === 'observed' ? 'Observed' : 'Synthetic'} tracking source · ${source.sourceTime.toFixed(2)} s${source.sourceFrame == null ? '' : ` · frame ${source.sourceFrame}`} · ${source.source} · ${source.license}`
           : 'Synthetic scenario · Simulated outcomes'}</p>
+        {sensitivity && <p>Player sensitivity · {draft.players.find(player => player.id === sensitivity.id)?.name ?? sensitivity.id} ·
+          {profileFields[sensitivity.key].label} {sensitivity.from} → {sensitivity.to} · Remaining inputs held fixed</p>}
         {source?.lineage && <p>Period {source.lineage.period} · source revision {source.lineage.revision} · local-use clip</p>}
         <p>{optimization ? 'Independent validation' : 'Matched comparison'} · Seed {model.seed} · {model.trials} paired trials · {model.horizon} s horizon</p>
         {optimization && <p>Search seed {optimization.searchSeed} · {optimization.searchTrials} trials per policy · {optimization.candidates.length} candidates screened</p>}

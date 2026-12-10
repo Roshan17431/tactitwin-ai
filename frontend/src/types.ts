@@ -17,6 +17,8 @@ export interface Player extends Point {
   acceleration: number
   reactionTime: number
   passAccuracy: number
+  shotError?: number
+  profileSource?: ProfileSource
 }
 export interface Ball extends Point { owner: string | null }
 export interface Scenario {
@@ -197,3 +199,8 @@ export interface StrategyEvaluation {
   originalIndicators: StrategyIndicators
   variants: StrategyResult[]
 }
+
+export type ProfileSource = 'assumed' | 'archetype' | 'manual'
+export type ProfileAttribute = 'maxSpeed' | 'acceleration' | 'reactionTime' | 'passAccuracy' | 'shotError'
+export type PlayerProfile = Record<ProfileAttribute, number>
+export interface SetupPair { original: Scenario; edited: Scenario }

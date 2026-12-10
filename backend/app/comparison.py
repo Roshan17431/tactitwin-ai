@@ -8,7 +8,7 @@ from .tactics import wilson
 def check_pair(original: Scenario, edited: Scenario):
     def lineup(scenario):
         return [
-            (player.model_dump(exclude={"x", "y", "vx", "vy", "role"}), player.role == "Keeper")
+            (player.id, player.number, player.name, player.team, player.role == "Keeper")
             for player in scenario.players
         ]
 

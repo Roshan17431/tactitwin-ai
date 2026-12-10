@@ -2,27 +2,12 @@ import { useId } from 'react'
 import { CircleHelp, Crosshair, Gauge, Move, Settings2 } from 'lucide-react'
 import { rate } from '../format'
 import { formationNames } from '../formations'
-import { clamp, useStudio } from '../store'
+import { NumberField } from './NumberField'
+import { ProfileEditor } from './ProfileEditor'
+import { useStudio } from '../store'
 import { attackNames, policyNames } from '../saved'
 import { SavedSetup } from './SavedSetup'
 import type { AttackStyle, Formation, Policy, Scenario } from '../types'
-
-function NumberField({ label, value, low, high, step = 1, update }: {
-  label: string; value: number; low: number; high: number; step?: number; update: (value: number) => void
-}) {
-  return <label className="number-label">{label}
-    <input key={value} inputMode={step === 1 ? 'numeric' : 'decimal'} type="number" defaultValue={value}
-      min={low} max={high} step={step}
-      onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }}
-      onBlur={event => {
-        const raw = event.currentTarget.valueAsNumber
-        const clean = Number.isFinite(raw) ? clamp(Math.round(raw / step) * step, low, high) : value
-        const normalized = Number(clean.toFixed(6))
-        event.currentTarget.value = String(normalized)
-        if (normalized !== value) update(normalized)
-      }} />
-  </label>
-}
 
 export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: () => void }) {
   const selectId = useId()
@@ -63,6 +48,7 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
       {replay ? <button className="text-button" onClick={onEdit}><Move size={13} /> Edit setup on pitch</button>
         : <p className="hint inline"><Move size={13} /> Drag a marker or use arrow keys.</p>}
     </section>
+    {player && <ProfileEditor player={player} />}
     <section className="panel inspector-panel" aria-labelledby="settings-title">
       <div className="panel-title"><h2 id="settings-title"><Settings2 size={16} /> Simulation settings</h2></div>
       <div className="input-row settings-inputs">

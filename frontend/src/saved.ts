@@ -1,5 +1,6 @@
+import { profileAttributes, profileFields } from './profiles'
 import { formationNames } from './formations'
-import type { AttackStyle, Formation, Point, Policy, Role, RunSettings, Scenario } from './types'
+import type { AttackStyle, Formation, Player, Point, Policy, Role, RunSettings, Scenario } from './types'
 
 export const policyNames: Record<Policy, string> = { balanced: 'Balanced', press: 'High press', 'low-block': 'Low block', zonal: 'Zonal marking', 'man-marking': 'Man marking' }
 export const attackNames: Record<AttackStyle, string> = { standard: 'Standard attack', direct: 'Direct counterattack', possession: 'Controlled possession' }
@@ -13,8 +14,13 @@ export function encodeSetup(scenario: Scenario, settings: RunSettings) {
     policy: scenario.policy,
     attackStyle: scenario.attackStyle,
     formations: scenario.formations ?? undefined,
-    players: scenario.players.map(({ id, x, y, role, vx, vy }) =>
-      scenario.formations ? { id, x, y, role, vx, vy } : { id, x, y }),
+    players: scenario.players.map(player => {
+      const { id, x, y, role, vx, vy, profileSource } = player
+      return {
+        ...(scenario.formations ? { id, x, y, role, vx, vy } : { id, x, y }),
+        ...Object.fromEntries(profileAttributes.map(key => [key, player[key]])), profileSource,
+      }
+    }),
     ball: scenario.ball,
   })
 }
@@ -67,15 +73,27 @@ export function decodeSetup(raw: string, baseline: Scenario): { scenario: Scenar
   const restored = baseline.players.map((player, index) => {
     const entry = record(players[index])
     if (entry.id !== player.id) throw new Error('Saved lineup does not match this scenario.')
+    const profile: Partial<Player> = {}
+    for (const key of profileAttributes) {
+      const value = entry[key]
+      if (value === undefined) continue
+      if (!within(value, profileFields[key].low, profileFields[key].high)) throw new Error('Saved player profile is invalid.')
+      profile[key] = value
+    }
+    if (entry.profileSource === 'assumed' || entry.profileSource === 'manual' || entry.profileSource === 'archetype') {
+      profile.profileSource = entry.profileSource
+    }
+    const speed = profile.maxSpeed ?? player.maxSpeed
     if (saved.formations !== undefined) {
       const { role, vx, vy } = entry
       if (!roles.includes(role as Role) || (role === 'Keeper') !== (player.role === 'Keeper') ||
-        !within(vx, -9, 9) || !within(vy, -9, 9) || Math.hypot(vx, vy) > player.maxSpeed + 1e-9) {
+        !within(vx, -9, 9) || !within(vy, -9, 9) || Math.hypot(vx, vy) > speed + 1e-9) {
         throw new Error('Saved player roles or velocities are invalid.')
       }
-      return { ...player, ...point(entry), role: role as Role, vx, vy }
+      return { ...player, ...profile, ...point(entry), role: role as Role, vx, vy }
     }
-    return { ...player, ...point(entry) }
+    if (Math.hypot(player.vx, player.vy) > speed + 1e-9) throw new Error('Saved speed is below the starting velocity.')
+    return { ...player, ...profile, ...point(entry) }
   })
   const savedBall = record(ball)
   const ballPosition = point(savedBall)

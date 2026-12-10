@@ -381,3 +381,23 @@ test('compares two strategies from one unchanged starting frame and applies only
   await page.getByRole('button', { name: 'Reset setup' }).click()
   await expect(attack).toHaveValue('standard')
 })
+
+test('isolates a profile attribute with a matched starting position and resets that player', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('Player profile', { exact: false }).first().click()
+  const speed = page.getByRole('spinbutton', { name: 'Top speed (m/s)', exact: true })
+  await expect(speed).toHaveValue('6.5')
+  await speed.fill('7.8')
+  await speed.press('Enter')
+  const pending = page.waitForResponse(reply => reply.url().endsWith('/api/compare'))
+  await page.getByRole('button', { name: 'Test this attribute', exact: true }).click()
+  const reply = await pending
+  const body = reply.request().postDataJSON()
+  expect(body.original.players[6]).toMatchObject({ id: 'B4', maxSpeed: 6.5 })
+  expect(body.edited.players[6]).toMatchObject({ id: 'B4', maxSpeed: 7.8 })
+  expect(body.original.players.map(({ maxSpeed, ...player }: { maxSpeed: number; profileSource: string }) => player))
+    .toEqual(body.edited.players.map(({ maxSpeed, ...player }: { maxSpeed: number; profileSource: string }) => player))
+  await expect(page.getByText(/Top speed \(m\/s\) 6.5 → 7.8/)).toBeVisible()
+  await page.getByRole('button', { name: 'Reset profile', exact: true }).click()
+  await expect(speed).toHaveValue('6.5')
+})

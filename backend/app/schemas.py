@@ -38,6 +38,8 @@ class Player(Point):
     acceleration: float = Field(default=4.5, ge=1, le=10)
     reactionTime: float = Field(default=0.28, ge=0, le=1.5)
     passAccuracy: float = Field(default=0.76, ge=0, le=1)
+    shotError: float = Field(default=1, ge=0.55, le=1.6)
+    profileSource: Literal["assumed", "archetype", "manual"] = "assumed"
 
 
 class Ball(Point):

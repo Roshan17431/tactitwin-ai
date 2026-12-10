@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { request } from './api'
+import { attribute, minimumFor, profileAttributes } from './profiles'
 import { formTeam } from './formations'
-import type { Comparison, Formation, Optimization, Point, Policy, RunSettings, Scenario, Simulation, StrategyChoice, Team, Track } from './types'
+import type { Comparison, Formation, Optimization, PlayerProfile, Point, Policy, ProfileAttribute, ProfileSource, RunSettings, Scenario, SetupPair, Simulation, StrategyChoice, Team, Track } from './types'
 
 export function clamp(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value))
@@ -11,7 +12,7 @@ const initialSettings = { seed: 2718, trials: 256, horizon: 10 }
 type Runs = Partial<Record<Track, Simulation>>
 const initialReplay = { time: 0, duration: 0, playing: false, replay: false }
 
-const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined }
+const clearResults = { ...initialReplay, runs: {} as Runs, track: 'edited' as Track, comparison: undefined, optimization: undefined, pair: undefined, sensitivity: undefined }
 
 interface Studio {
   baseline?: Scenario
@@ -26,6 +27,8 @@ interface Studio {
   track: Track
   comparison?: Comparison
   optimization?: Optimization
+  pair?: SetupPair
+  sensitivity?: { id: string; key: ProfileAttribute; from: number; to: number }
   time: number
   duration: number
   playing: boolean
@@ -43,6 +46,9 @@ interface Studio {
   setSettings: (settings: Partial<RunSettings>) => void
   simulate: () => Promise<void>
   compare: () => Promise<void>
+  compareAttribute: (id: string, key: ProfileAttribute) => Promise<void>
+  setProfile: (id: string, profile: Partial<PlayerProfile>, source: ProfileSource) => void
+  resetProfile: (id: string) => void
   optimize: () => Promise<void>
   setMaxDefenders: (count: 1 | 2) => void
   cancel: () => void
@@ -67,14 +73,15 @@ function edited(baseline: Scenario | undefined, draft: Scenario) {
     baseline.ball.x !== draft.ball.x || baseline.ball.y !== draft.ball.y ||
     draft.players.some((player, index) => {
       const original = baseline.players[index]
-      return original.x !== player.x || original.y !== player.y || original.role !== player.role
+      return original.x !== player.x || original.y !== player.y || original.role !== player.role ||
+        profileAttributes.some(key => attribute(original, key) !== attribute(player, key))
     })
 }
 
 export const useStudio = create<Studio>((set, get) => {
-  function present(runs: Runs, track: Track, comparison?: Comparison, optimization?: Optimization) {
+  function present(runs: Runs, track: Track, comparison?: Comparison, optimization?: Optimization, pair?: SetupPair) {
     const duration = Math.max(0, ...Object.values(runs).map(run => run.trace.frames.at(-1)?.t ?? 0))
-    set({ runs, track, comparison, optimization, duration, time: 0, replay: true, playing: false })
+    set({ runs, track, comparison, optimization, pair, sensitivity: undefined, duration, time: 0, replay: true, playing: false })
   }
 
   async function evaluate<T>(path: string, label: string, payload: unknown, onResult: (result: T) => void) {
@@ -174,12 +181,44 @@ export const useStudio = create<Studio>((set, get) => {
       await evaluate<Simulation>('/simulate', 'Running simulation…', { scenario: draft, ...settings },
         run => present({ edited: run }, 'edited'))
     },
+    setProfile(id, profile, profileSource) {
+      const { draft, baseline } = get()
+      const player = draft?.players.find(item => item.id === id)
+      if (!draft || !player) return
+      const nextProfile = { ...profile }
+      if (nextProfile.maxSpeed != null && nextProfile.maxSpeed < Math.hypot(player.vx, player.vy)) {
+        nextProfile.maxSpeed = minimumFor(player, 'maxSpeed')
+      }
+      const next = { ...draft, players: draft.players.map(item => item.id === id ? { ...item, ...nextProfile, profileSource } : item) }
+      cancelRequest()
+      set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
+    },
+    resetProfile(id) {
+      const player = get().baseline?.players.find(item => item.id === id)
+      if (!player) return
+      const profile = Object.fromEntries(profileAttributes.map(key => [key, attribute(player, key)])) as PlayerProfile
+      get().setProfile(id, profile, player.profileSource ?? 'assumed')
+    },
+    async compareAttribute(id, key) {
+      const { draft, baseline, settings } = get()
+      const editedPlayer = draft?.players.find(p => p.id === id)
+      const sourcePlayer = baseline?.players.find(p => p.id === id)
+      if (!draft || !editedPlayer || !sourcePlayer) return
+      const from = attribute(sourcePlayer, key)
+      const to = attribute(editedPlayer, key)
+      if (from === to) return
+      const original = { ...draft, players: draft.players.map(p => p.id === id ? { ...p, [key]: from } : p) }
+      await evaluate<Comparison>('/compare', 'Testing one player attribute…', { original, edited: draft, ...settings }, result => {
+        present({ original: result.original, edited: result.edited }, 'edited', result, undefined, { original, edited: draft })
+        set({ sensitivity: { id, key, from, to } })
+      })
+    },
     async compare() {
       const { draft, baseline, settings } = get()
       if (!draft || !baseline) return
       const original = { ...baseline, policy: draft.policy, attackStyle: draft.attackStyle }
       await evaluate<Comparison>('/compare', 'Comparing setups…', { original, edited: draft, ...settings },
-        result => present({ original: result.original, edited: result.edited }, 'edited', result))
+        result => present({ original: result.original, edited: result.edited }, 'edited', result, undefined, { original, edited: draft }))
     },
     cancel() {
       cancelRequest()
@@ -196,7 +235,7 @@ export const useStudio = create<Studio>((set, get) => {
       await evaluate<Optimization>('/optimize', 'Searching defender positions…', { original, scenario: draft, maxDefenders, ...settings },
         result => present({
           original: result.reference ?? undefined, edited: result.validation.original, optimized: result.validation.edited,
-        }, 'optimized', undefined, result))
+        }, 'optimized', undefined, result, { original: draft, edited: result.recommended }))
     },
     setTrack(track) {
       if (get().runs[track]) set({ track, replay: true })
