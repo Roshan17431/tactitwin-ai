@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Box, Crosshair, Grid2X2, Layers2, LoaderCircle, PanelsTopLeft, Route, ShieldAlert, Waypoints } from 'lucide-react'
+import { Box, Crosshair, Grid2X2, Layers2, LoaderCircle, Radar, PanelsTopLeft, Route, ShieldAlert, Waypoints } from 'lucide-react'
 import { request } from '../api'
 import { useStudio } from '../store'
 import type { Analytics, Frame, Scenario, Track } from '../types'
@@ -12,7 +12,7 @@ const ThreeReplay = lazy(() => import('./ThreeReplay'))
 
 export type CameraPreset = 'Isometric' | 'Overhead' | 'Broadcast'
 export type View = '2D' | '3D'
-type SnapshotSource = { scenario: Scenario; frame?: Frame }
+type SnapshotSource = { scenario: Scenario; frame?: Frame; includeThreat?: boolean }
 
 const webglMessage = 'WebGL is unavailable. 2D playback remains available.'
 const layerButtons = [
@@ -20,6 +20,7 @@ const layerButtons = [
   { key: 'lanes', title: 'Pass risk', icon: Waypoints },
   { key: 'gaps', title: 'Defensive gaps', icon: ShieldAlert },
   { key: 'shot', title: 'Shot opening', icon: Crosshair },
+  { key: 'threat', title: 'Threat proxy', icon: Radar },
 ] as const
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -61,7 +62,7 @@ function useAnalytics(sources: SnapshotSource[]) {
 export function PitchView({ scenario, view, setView }: { scenario: Scenario; view: View; setView: (view: View) => void }) {
   const [preset, setPreset] = useState<CameraPreset>('Isometric')
   const [failure, setFailure] = useState(false)
-  const [layers, setLayers] = useState<OverlayLayers>({ control: false, lanes: false, gaps: false, shot: false })
+  const [layers, setLayers] = useState<OverlayLayers>({ control: false, lanes: false, gaps: false, shot: false, threat: false })
   const [opacity, setOpacity] = useState(.75)
   const [ghosts, setGhosts] = useState(true)
   const [split, setSplit] = useState(false)
@@ -84,9 +85,10 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
     const tracks = dual ? ['original', secondTrack] as const : [replay ? track : 'edited'] as const
     return tracks.map(key => ({
       scenario: setups[key],
+      ...(layers.threat ? { includeThreat: true } : {}),
       frame: replay ? snapshotAt(runs[key]?.trace.frames, time) : undefined,
     }))
-  }, [requested, time, scenario, original, recommended, pair, optimized, dual, secondTrack, replay, track, runs])
+  }, [requested, time, scenario, original, recommended, pair, optimized, dual, secondTrack, replay, track, runs, layers.threat])
   const analysis = useAnalytics(sources)
 
   const fallback = useCallback(() => {
@@ -152,6 +154,7 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
       {requested && <label className="overlay-opacity">Opacity <input type="range" aria-label="Overlay opacity" min="0.15" max="1" step="0.05"
         value={opacity} onChange={event => setOpacity(event.currentTarget.valueAsNumber)} /></label>}
       {requested && layers.control && <span>Pitch control <b className="coverage-swatch" /> Attack ↔ Neutral ↔ Defence</span>}
+      {requested && layers.threat && <span>Threat proxy · geometry × control × pass access · Low ↔ High</span>}
       {requested && layers.lanes && <span>Pass risk <b className="risk-swatch" /> Lower ↔ Higher · Dots mark interception points</span>}
       {requested && layers.gaps && <span>Amber · Attacker-controlled space near goal (m²)</span>}
       {requested && layers.shot && analysis?.data?.map((data, index) => data.shot && <span key={index}>

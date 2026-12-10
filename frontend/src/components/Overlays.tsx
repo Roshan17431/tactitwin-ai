@@ -8,7 +8,7 @@ const ghostStyle: Record<Track, { color: string; dash?: string }> = {
   optimized: { color: '#c9f78a' },
 }
 
-export interface OverlayLayers { control: boolean; lanes: boolean; gaps: boolean; shot: boolean }
+export interface OverlayLayers { control: boolean; lanes: boolean; gaps: boolean; shot: boolean; threat?: boolean }
 
 export const PitchOverlays = memo(function PitchOverlays({ analytics, scenario, layers, opacity, ground }: {
   analytics?: Analytics; scenario: Scenario; layers?: OverlayLayers; opacity: number; ground?: boolean
@@ -22,7 +22,14 @@ export const PitchOverlays = memo(function PitchOverlays({ analytics, scenario, 
     width: cellWidth, height: cellHeight,
   })
   const name = (id: string) => scenario.players.find(player => player.id === id)?.name ?? id
+  const threat = analytics.threat
   if (ground) return <>
+    {layers.threat && threat?.scores && <g data-testid="threat-cells" aria-label="Uncalibrated spatial threat proxy" pointerEvents="none">
+      {threat.scores.map((value, index) => <rect key={index} {...cell(index)}
+        fill="#ff7469" opacity={opacity * .82 * Math.sqrt(value)} />)}
+      {threat.regions.map(region => <circle key={region.cells[0]} cx={region.center.x} cy={region.center.y}
+        r=".76" fill="#ffd98a"><title>{Math.round(region.area)} m² at score ≥0.50</title></circle>)}
+    </g>}
     {layers.control && <g data-testid="control-cells" aria-label="Heuristic pitch control" pointerEvents="none">
       {analytics.attackControl.map((value, index) => <rect key={index} {...cell(index)}
         fill={Math.abs(value - .5) < .08 ? '#e5dfad' : value > .5 ? '#91f8ae' : '#729eff'}
@@ -40,6 +47,9 @@ export const PitchOverlays = memo(function PitchOverlays({ analytics, scenario, 
   const shot = analytics.shot
   const line = scenario.direction === 1 ? pitch.length : 0
   return <>
+    {layers.threat && threat?.lane && <line aria-label="Accessible forward threat lane"
+      x1={threat.lane.start.x} y1={threat.lane.start.y} x2={threat.lane.end.x} y2={threat.lane.end.y}
+      stroke="#fff0ae" strokeWidth=".32" strokeDasharray=".72 .35" />}
     {layers.lanes && <g data-testid="passing-lanes" aria-label="Heuristic passing-lane risk" opacity={opacity}>
       {analytics.lanes.map(lane => {
         const color = lane.risk > .6 ? '#ffc188' : lane.risk > .29 ? '#fff2a8' : '#b7ffb2'

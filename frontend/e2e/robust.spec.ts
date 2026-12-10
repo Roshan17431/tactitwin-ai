@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test('cancels a multi-policy search, then verifies the fresh policy matrix and replay', async ({ page }) => {
   await page.goto('/')
+  // A distinct seed keeps the cancellation check independent of the warmed job cache.
+  const seed = page.getByLabel('Seed', { exact: true })
+  await seed.fill(String(Date.now() % 2 ** 32))
+  await seed.press('Tab')
   await page.getByRole('button', { name: 'Open robust search' }).click()
   const start = page.getByRole('button', { name: 'Search against selected styles' })
   const created = page.waitForResponse(reply => reply.url().endsWith('/api/robust') && reply.request().method() === 'POST')

@@ -44,7 +44,7 @@ export type Outcome = 'goal' | 'turnover' | 'timeout'
 export type EventKind = 'pass' | 'receive' | 'shot' | 'interception' | 'tackle' | 'save' | 'wide' | 'goal' | 'timeout' | 'recovery'
 export interface PlayerFrame extends Point { id: string; vx: number; vy: number }
 export interface Frame { t: number; players: PlayerFrame[]; ball: Ball }
-export interface ReplayEvent { t: number; kind: EventKind; player: string | null; target: string | null }
+export interface ReplayEvent { t: number; kind: EventKind; player: string | null; target: string | null; start?: Point; end?: Point }
 export interface Trace { trial: number; outcome: Outcome; frames: Frame[]; events: ReplayEvent[] }
 export interface Metrics {
   outcomes: Record<Outcome, number>
@@ -126,6 +126,7 @@ export interface Analytics {
   gaps: DefensiveGap[]
   shot: ShotLook | null
   method: string
+  threat?: ThreatReading
 }
 
 
@@ -145,7 +146,7 @@ export interface TrackingLineage {
   homeKeeper: string
   awayKeeper: string
 }
-export interface RecordedEvent { sourceFrame: number; t: number; team: Team; type: string; subtype: string; player: string | null }
+export interface RecordedEvent { sourceFrame: number; t: number; team: Team; type: string; subtype: string; player: string | null; start?: Point; end?: Point }
 export interface VideoLineage {
   method: 'manual-ground-v1'
   sha256: string
@@ -275,4 +276,31 @@ export interface RobustResult {
   candidateWorstStyle: AttackStyle
   worstInterval: [number, number]
   meanInterval: [number, number]
+}
+
+export interface Compactness {
+  outfield: number
+  centroid: Point | null
+  rms: number | null
+  depth: number | null
+  width: number | null
+}
+
+export interface ThreatReading {
+  version: 'threat-proxy-1'
+  scores: number[] | null
+  cellArea: number
+  attackArea: number
+  highThreatArea: number | null
+  regions: { center: Point; cells: number[]; area: number; mean: number }[]
+  lane: LaneRisk | null
+  compactness: Record<Team, Compactness>
+  partial: boolean
+}
+
+export interface ThreatEvidence {
+  mode: 'setup' | 'replay' | 'source'
+  label: string
+  reference: Analytics
+  current: Analytics
 }

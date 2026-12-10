@@ -2,7 +2,7 @@ from time import perf_counter
 
 from fastapi import FastAPI, HTTPException, Response
 
-from .analytics import analyze
+from .analytics import analyze, cached_threat
 from .branches import branch_analysis
 from .comparison import compare
 from .engine import MODEL, simulate
@@ -55,6 +55,9 @@ def optimize_setup(request: OptimizeRequest, response: Response) -> Optimization
 @app.post("/api/analytics")
 def analyze_setup(request: AnalyticsRequest) -> Analytics:
     try:
+        if request.includeThreat:
+            return cached_threat(request.scenario.model_dump_json(), request.frame.model_dump_json() if request.frame else None,
+                                 request.observed, request.ballKnown)
         return analyze(request.scenario, request.frame)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -92,7 +95,8 @@ def explore_branches(request: CompareRequest, response: Response) -> BranchAnaly
 @app.get("/api/tracking/local-match")
 def tracking_local_match() -> TrackingImport:
     try:
-        with LOCAL_MATCH.open("rb") as source:
+        enhanced = LOCAL_MATCH.with_name("metrica-episode-v4.json")
+        with (enhanced if enhanced.is_file() else LOCAL_MATCH).open("rb") as source:
             data = source.read(MAX_FILE_BYTES + 1)
         if len(data) > MAX_FILE_BYTES:
             raise ValueError("The local match exceeds 1 MiB")

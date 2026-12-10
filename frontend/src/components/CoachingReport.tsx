@@ -12,6 +12,7 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
   const comparison = useStudio(state => state.comparison)
   const optimization = useStudio(state => state.optimization)
   const draft = useStudio(state => state.draft)
+  const threat = useStudio(state => state.threat)
   const branches = useStudio(state => state.branches)
   const sensitivity = useStudio(state => state.sensitivity)
   const pair = useStudio(state => state.pair)
@@ -92,6 +93,10 @@ export function CoachingReport({ onClose }: { onClose: () => void }) {
         <h3>Simulated paths</h3>
         <p>Evidence {branches.edited.model.evidenceId} · {branches.edited.model.trials} paired trials · Seed {branches.edited.model.seed}</p>
         <p>{branches.edited.groups.slice(0, 3).map(group => `${group.outcome}, ${group.action.toLowerCase()} (${group.count})`).join(' · ')}</p>
+      </section>}
+      {threat?.current.threat && <section className="report-section" aria-label="Spatial threat evidence">
+        <h3>Threat and space</h3>
+        <p>{threat.label} · Evidence {threat.current.evidenceId} · Attacker-controlled area {threat.current.threat.attackArea.toFixed(1)} m²</p>
       </section>}
       <figure className="report-pitch">
         <figcaption>{optimization ? 'Recommended starting positions' : 'Edited starting positions'}</figcaption>

@@ -172,6 +172,8 @@ class Event(Contract):
     kind: EventKind
     player: PlayerId | None = None
     target: PlayerId | None = None
+    start: Point | None = Field(default=None, exclude_if=lambda value: value is None)
+    end: Point | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Trace(Contract):
@@ -273,6 +275,9 @@ class Optimization(Contract):
 class AnalyticsRequest(Contract):
     scenario: Scenario
     frame: Frame | None = None
+    includeThreat: bool = False
+    observed: bool = False
+    ballKnown: bool = True
 
 
 class LaneRisk(Contract):
@@ -302,6 +307,33 @@ class ShotLook(Contract):
     keeperClearance: float | None
 
 
+class Compactness(Contract):
+    outfield: int
+    centroid: Point | None
+    rms: float | None
+    depth: float | None
+    width: float | None
+
+
+class ThreatRegion(Contract):
+    center: Point
+    cells: list[int]
+    area: float
+    mean: float
+
+
+class ThreatReading(Contract):
+    version: Literal["threat-proxy-1"] = "threat-proxy-1"
+    scores: list[float] | None
+    cellArea: float
+    attackArea: float
+    highThreatArea: float | None
+    regions: list[ThreatRegion]
+    lane: LaneRisk | None
+    compactness: dict[Team, Compactness]
+    partial: bool
+
+
 class Analytics(Contract):
     evidenceId: str
     version: Literal[2] = 2
@@ -313,6 +345,7 @@ class Analytics(Contract):
     gaps: list[DefensiveGap]
     shot: ShotLook | None
     method: str
+    threat: ThreatReading | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class StrategyChoice(Contract):

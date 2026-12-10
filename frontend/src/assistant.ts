@@ -10,7 +10,7 @@ import type {
 type Intent =
   | { kind: 'strategy'; policy?: Policy; attackStyle?: AttackStyle }
   | { kind: 'profile'; query: string }
-  | { kind: 'gap' | 'optimization' | 'paths' | 'source' }
+  | { kind: 'gap' | 'optimization' | 'paths' | 'source' | 'threat' }
   | { kind: 'clarify'; message: string }
 
 export interface Answer {
@@ -60,11 +60,12 @@ export function parseQuestion(text: string): Intent {
   if (/\b(faster|speed|acceleration|player profile|selected player|reaction|skill)\b/.test(query)) matches.push({ kind: 'profile', query })
   if (/\b(gap|weakness|dangerous lane|open space|pitch control)\b/.test(query)) matches.push({ kind: 'gap' })
   if (/\b(optimi[sz](?:e|ed|ation|er)|recommendation|defender move|defender moved)\b/.test(query)) matches.push({ kind: 'optimization' })
+  if (/\b(threat|compactness)\b/.test(query)) matches.push({ kind: 'threat' })
   if (/\b(paths?|branches|transitions)\b/.test(query)) matches.push({ kind: 'paths' })
   if (/\b(source|recorded|real clip|observed|limitations|data quality)\b/.test(query)) matches.push({ kind: 'source' })
   if (matches.length === 1) return matches[0]
   return { kind: 'clarify', message: matches.length ? 'This combines several questions. Ask about one tactic or source at a time.'
-    : 'Try a question about a strategy, player profile, gap, optimizer result, path or recorded clip.' }
+    : 'Try a question about a strategy, player profile, gap, threat, optimizer result, path or recorded clip.' }
 }
 
 export function sourceAnswer(scenario: Scenario | undefined, events: RecordedEvent[], recorded: boolean): Answer {
@@ -165,6 +166,23 @@ const tools = {
     lines.push('This is a starting-snapshot arrival-time heuristic.')
     return { title: 'Defensive space', lines, evidence: { id: data.evidenceId ?? 'Spatial analysis v2', anchor: 'pitch-title' } }
   },
+  async threat(context: Context, signal: AbortSignal): Promise<Answer> {
+    const data = await request<Analytics>('/analytics', { scenario: context.draft, includeThreat: true }, signal)
+    const reading = data.threat
+    if (!reading) return { title: 'Threat evidence unavailable', lines: ['Open Threat and space to retry.'] }
+    const region = reading.regions[0]
+    const lane = reading.lane
+    return {
+      title: 'Starting threat and spacing',
+      lines: [
+        `Attacker-controlled area ${reading.attackArea.toFixed(1)} m². Defence outfield RMS spread ${reading.compactness.B.rms?.toFixed(1) ?? 'unavailable'} m.`,
+        ...(region ? [`Largest connected high-score region ${region.area.toFixed(1)} m², mean proxy ${region.mean.toFixed(2)}.`] : []),
+        ...(lane ? [`Accessible forward lane to ${lane.target} · ${lane.margin.toFixed(2)} s margin.`] : []),
+        'The proxy combines geometry, control and pass access. It has no goal-probability calibration.',
+      ],
+      evidence: { id: data.evidenceId ?? 'Threat proxy', anchor: 'threat-title' },
+    }
+  },
   optimization(context: Context): Answer {
     const opt = context.optimization
     if (!opt) return { title: 'Run an optimization first', lines: ['The current setup has no independent optimizer result.'] }
@@ -203,6 +221,7 @@ export async function answerQuestion(intent: Intent, context: Context, signal: A
     case 'strategy': return tools.strategy(context, intent, signal)
     case 'profile': return tools.profile(context, intent.query, signal)
     case 'gap': return tools.gap(context, signal)
+    case 'threat': return tools.threat(context, signal)
     case 'optimization': return tools.optimization(context)
     case 'paths': return tools.paths(context, signal)
     case 'source': return sourceAnswer(context.draft, context.clip?.events ?? [], !!context.clip)

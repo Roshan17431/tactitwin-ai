@@ -78,8 +78,14 @@ def recorded_events(content, period, first, last):
             continue
         team = "A" if row["Team"] == "Home" else "B"
         player = re.fullmatch(r"Player(\d{1,2})", row["From"] or "")
-        result.append(dict(sourceFrame=frame, t=float(row["Start Time [s]"]), team=team, type=row["Type"],
-                           subtype=row["Subtype"] or "", player=team + player[1] if player else None))
+        event = dict(sourceFrame=frame, t=float(row["Start Time [s]"]), team=team, type=row["Type"],
+                     subtype=row["Subtype"] or "", player=team + player[1] if player else None)
+        if event["type"] == "PASS":
+            for key, label in (("start", "Start"), ("end", "End")):
+                point = coordinates(row.get(f"{label} X", ""), row.get(f"{label} Y", ""), ball=True)
+                if point is not None:
+                    event[key] = dict(x=point[0], y=point[1])
+        result.append(event)
         if len(result) > 80:
             raise ValueError("Select a smaller interval with at most 80 recorded events")
     return sorted(result, key=lambda item: item["sourceFrame"])

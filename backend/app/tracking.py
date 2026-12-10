@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, ValidationError
 
-from .schemas import Ball, Contract, Pitch, Player, PlayerFrame, Role, Team, TrackingLineage, VideoLineage
+from .schemas import Ball, Contract, Pitch, Player, PlayerFrame, Point, Role, Team, TrackingLineage, VideoLineage
 
 MAX_FILE_BYTES = 1024 * 1024
 MAX_FRAMES = 180
@@ -54,6 +54,8 @@ class RecordedEvent(Contract):
     type: str = Field(min_length=1, max_length=30)
     subtype: str = Field(default="", max_length=50)
     player: TrackingId | None = None
+    start: Point | None = Field(default=None, exclude_if=lambda value: value is None)
+    end: Point | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TrackingDocument(Contract):

@@ -122,7 +122,7 @@ class Engine:
         owner = self.ids[self.owner[0]] if self.owner[0] >= 0 else None
         self.frames.append(Frame(t=self.time, players=players, ball=Ball(x=self.canonical_x(x), y=y, owner=owner)))
 
-    def event(self, kind, rows, players=None, targets=None):
+    def event(self, kind, rows, players=None, targets=None, destination=None):
         if self.trial_events is not None:
             for index, row in enumerate(rows):
                 self.trial_events[row].append((
@@ -131,10 +131,14 @@ class Engine:
                     self.ids[targets[index]] if targets is not None else None,
                 ))
         if self.record and len(rows) and rows[0] == 0:
+            point = self.ball[0]
             self.events.append(Event(
                 t=self.time, kind=kind,
                 player=self.ids[players[0]] if players is not None else None,
                 target=self.ids[targets[0]] if targets is not None else None,
+                start={"x": self.canonical_x(point[0]), "y": point[1]} if kind == "pass" else None,
+                end={"x": self.canonical_x(destination[0, 0]), "y": destination[0, 1]} if destination is not None
+                    else {"x": self.canonical_x(point[0]), "y": point[1]} if kind == "receive" else None,
             ))
 
     def start_flight(self, rows, destination, pace, flight, receivers=None):
@@ -232,7 +236,7 @@ class Engine:
             aim = ends[choices[passing], best[passing]].copy()
             aim[:, 1] += self.noise[index, pass_rows, 4] * (1.5 - self.accuracy[self.owner[pass_rows]])
             self.passes[pass_rows] += 1
-            self.event("pass", pass_rows, self.owner[pass_rows], receivers)
+            self.event("pass", pass_rows, self.owner[pass_rows], receivers, destination=aim)
             self.start_flight(pass_rows, aim, PASS_SPEED, PASS, receivers)
 
     def movement(self, active, step):

@@ -6,8 +6,8 @@ Development is on `v4-upgrade`, created directly from the verified clean `v3-upg
 |---|---|---|
 | V3 baseline/checkpoint | Verified | Clean branch at `9dafe5f`. Pytest 45 and offline production Chrome 22 passed, with the local Metrica clip. |
 | 18 Video-to-Tactics | Manual workflow verified | `cd26080`. Pytest 45, Vitest 19, offline development Chrome 23 and focused production Chrome 1, typecheck and build. Real-footage measurement deferred. |
-| 19 Robust Optimization | Verified | Pytest 50, Vitest 19, offline production Chrome 24, typecheck and build. Live cancellation, independent policy matrix and exact replay checked. |
-| 20 Threat Intelligence | Pending | |
+| 19 Robust Optimization | Verified | `7844332`. Pytest 50, Vitest 19, offline production Chrome 24, typecheck and build. Live cancellation, independent policy matrix and exact replay checked. |
+| 20 Threat Intelligence | Verified | Pytest 54, Vitest 21, offline production Chrome 26, typecheck and build. Synthetic and real-source threat flows passed. |
 | 21 Model Evaluation | Pending | |
 | 22 Training Studio | Pending | |
 | Final verification | Pending | |
@@ -24,3 +24,10 @@ Commands: `pytest -q`, `npm test`, `npm run typecheck`, `npm run build`, offline
 The robust solver reused the existing legal geometry search and kept the ordinary optimizer intact. It screened 15 of 225 legal 11v11 candidates on three attack styles, 40 trials per candidate/style. Independent validation used 256 trials per style over 10 s. At seed 1107 the attempted two-player move changed standard from 121 to 118 goals, direct from 119 to 122, and controlled possession from 111 to 117. Worst case rose from 47.27% to 47.66% (bootstrap difference interval −2.73 to +3.13 points), so the solver kept the original positions. Evidence `68c399abe3d827d9`. The worker took 4,099 ms, or 4,153 ms including loopback polling, and the terminal JSON was 7,132 bytes. This was one checkpoint query. The final benchmark collects ten warmed runs.
 
 Commands: `pytest -q`, `npm test`, `npm run typecheck`, `npm run build`, and offline `TACTITWIN_VERIFY_METRICA=1 npm run test:e2e:preview`. Production browser tests confirmed a canceled job exits in the worker and a fresh run's replay returns the exact matrix counts and validation seed. Next is threat intelligence.
+
+
+## Phase 20
+
+The 11v11 fixture returned 570 cells with 4,371.7 m² of attacker-controlled area and 12.5 m² at proxy ≥0.50. Defence outfield RMS spread was 19.7 m over 10 players. The accessible forward lane targeted A9 with a 0.58 s estimated interception margin. Evidence `3bd25a726dfc5779`. The Metrica source replay reported one measured pass as progressive (+22.05 m), with source completion unresolved. Coach and report cited the setup evidence. No runtime dependencies or calibrated expected threat were introduced.
+
+The first development pass exposed a setup report evidence invalidation when an unrelated replay was created. The scope now follows the selected threat mode. A repeated robust browser check also hit a warm cached job, so its cancellation path now submits a fresh seed. No product metric changed. Commands: `pytest -q`, `npm test`, `npm run typecheck`, `npm run build` and offline Chrome suites with local Metrica verification.
