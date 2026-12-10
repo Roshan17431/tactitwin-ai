@@ -6,8 +6,8 @@ V3 is developed in the primary folder on `v3-upgrade`, branched directly from th
 |---|---|---|
 | V2 baseline and branch | Passed | Verified the actual V2 HEAD, Pytest 34 and Chrome production 16 passed before application edits. |
 | 13 Real Match Intelligence | Verified | Metrica adapter, real local replay and frame-based pairing. Pytest 36, Vitest 13, Chrome 16, typecheck and build. |
-| 14 Strategy Lab | In progress | |
-| 15 Player Intelligence | Pending | |
+| 14 Strategy Lab | Verified | Pytest 39, Vitest 13, Chrome 17, typecheck and build. Baseline count unchanged. |
+| 15 Player Intelligence | In progress | |
 | 16 Counterfactual Analysis | Pending | |
 | 17 Interactive Coach | Pending | |
 | Final verification | Pending | |
@@ -15,3 +15,5 @@ V3 is developed in the primary folder on `v3-upgrade`, branched directly from th
 For each gate: commit, changed files, test commands and output counts, source provenance/permission, seeds/trials, actual timings, limitations, blockers, deferred scope, next gate.
 
 Phase 13: actual local Metrica episode imported in Chrome. Recorded frame 5761 seeded 22-player simulated pairing with zero identical-setup difference. No external browser requests. See [source and reproduction](V3_DATA_SOURCES.md).
+
+Phase 14: V2 5v5 golden count (83 goals, 172 turnovers, one timeout) retained. 11v11 two-variant strategy run took 981 ms median / 1,031 ms p95 over three warmed requests (256 trials per strategy, seed 1107); final larger sample planned. The standard position comparison controls strategy while the Strategy Lab explicitly varies it. Fixed evidence key normalization for integral horizons.

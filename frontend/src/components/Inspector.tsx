@@ -3,9 +3,9 @@ import { CircleHelp, Crosshair, Gauge, Move, Settings2 } from 'lucide-react'
 import { rate } from '../format'
 import { formationNames } from '../formations'
 import { clamp, useStudio } from '../store'
-import { policyNames } from '../saved'
+import { attackNames, policyNames } from '../saved'
 import { SavedSetup } from './SavedSetup'
-import type { Formation, Policy, Scenario } from '../types'
+import type { AttackStyle, Formation, Policy, Scenario } from '../types'
 
 function NumberField({ label, value, low, high, step = 1, update }: {
   label: string; value: number; low: number; high: number; step?: number; update: (value: number) => void
@@ -31,6 +31,7 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
   const move = useStudio(state => state.move)
   const settings = useStudio(state => state.settings)
   const setSettings = useStudio(state => state.setSettings)
+  const applyStrategy = useStudio(state => state.applyStrategy)
   const setPolicy = useStudio(state => state.setPolicy)
   const setFormation = useStudio(state => state.setFormation)
   const maxDefenders = useStudio(state => state.maxDefenders)
@@ -72,6 +73,12 @@ export function Inspector({ scenario, onEdit }: { scenario: Scenario; onEdit: ()
       <label className="number-label policy-select">Opponent policy
         <select className="entity-select" value={scenario.policy} onChange={event => setPolicy(event.target.value as Policy)}>
           {(Object.keys(policyNames) as Policy[]).map(policy => <option value={policy} key={policy}>{policyNames[policy]}</option>)}
+        </select>
+      </label>
+      <label className="number-label policy-select">Attacking style
+        <select className="entity-select" value={scenario.attackStyle ?? 'standard'}
+          onChange={event => applyStrategy({ policy: scenario.policy, attackStyle: event.target.value as AttackStyle })}>
+          {Object.entries(attackNames).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select>
       </label>
       {scenario.formations && <div className="input-row formation-inputs">

@@ -1,7 +1,8 @@
 import { formationNames } from './formations'
-import type { Formation, Point, Policy, Role, RunSettings, Scenario } from './types'
+import type { AttackStyle, Formation, Point, Policy, Role, RunSettings, Scenario } from './types'
 
-export const policyNames: Record<Policy, string> = { balanced: 'Balanced', press: 'High press', 'low-block': 'Low block' }
+export const policyNames: Record<Policy, string> = { balanced: 'Balanced', press: 'High press', 'low-block': 'Low block', zonal: 'Zonal marking', 'man-marking': 'Man marking' }
+export const attackNames: Record<AttackStyle, string> = { standard: 'Standard attack', direct: 'Direct counterattack', possession: 'Controlled possession' }
 export const setupKey = (scenario: Scenario) => `tactitwin:setup:v1:${scenario.id}`
 
 export function encodeSetup(scenario: Scenario, settings: RunSettings) {
@@ -10,6 +11,7 @@ export function encodeSetup(scenario: Scenario, settings: RunSettings) {
     id: scenario.id,
     settings,
     policy: scenario.policy,
+    attackStyle: scenario.attackStyle,
     formations: scenario.formations ?? undefined,
     players: scenario.players.map(({ id, x, y, role, vx, vy }) =>
       scenario.formations ? { id, x, y, role, vx, vy } : { id, x, y }),
@@ -48,6 +50,10 @@ export function decodeSetup(raw: string, baseline: Scenario): { scenario: Scenar
     !within(trials, 1, 1000) || !Number.isInteger(trials) || !within(horizon, 2, 12)) {
     throw new Error('Saved simulation settings are invalid.')
   }
+  const attackStyle = saved.attackStyle
+  if (attackStyle !== undefined && (typeof attackStyle !== 'string' || !Object.hasOwn(attackNames, attackStyle))) {
+    throw new Error('Saved attacking style is invalid.')
+  }
   let formations = baseline.formations
   if (saved.formations !== undefined) {
     if (!formations) throw new Error('Saved formations do not match this scenario.')
@@ -79,7 +85,7 @@ export function decodeSetup(raw: string, baseline: Scenario): { scenario: Scenar
     throw new Error('Saved ball possession is invalid.')
   }
   return {
-    scenario: { ...baseline, ...(formations ? { formations } : {}), policy: policy as Policy, players: restored, ball: { ...ballPosition, owner } },
+    scenario: { ...baseline, ...(formations ? { formations } : {}), policy: policy as Policy, ...(attackStyle ? { attackStyle: attackStyle as AttackStyle } : {}), players: restored, ball: { ...ballPosition, owner } },
     settings: { seed, trials, horizon },
   }
 }

@@ -4,7 +4,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Formation = Literal["4-3-3", "4-4-2", "3-5-2", "4-2-3-1"]
-Policy = Literal["balanced", "press", "low-block"]
+Policy = Literal["balanced", "press", "low-block", "zonal", "man-marking"]
+AttackStyle = Literal["standard", "direct", "possession"]
 Role = Literal["Wing", "Midfield", "Striker", "Keeper", "Fullback", "Centre Back"]
 Team = Literal["A", "B"]
 PlayerId = Annotated[str, Field(min_length=1, max_length=24)]
@@ -84,6 +85,7 @@ class Scenario(Contract):
     pitch: Pitch
     seed: int = Field(ge=0, le=2**32 - 1)
     policy: Policy
+    attackStyle: AttackStyle = "standard"
     direction: Literal[-1, 1]
     formations: Formations | None = None
     players: list[Player] = Field(min_length=2, max_length=22)
@@ -173,6 +175,8 @@ class ModelInfo(RunSettings):
     version: str
     step: float
     policy: Policy
+    attackStyle: AttackStyle = "standard"
+    evidenceId: str = ""
     assumptions: list[str]
 
 
@@ -285,3 +289,33 @@ class Analytics(Contract):
     gaps: list[DefensiveGap]
     shot: ShotLook | None
     method: str
+
+
+class StrategyChoice(Contract):
+    policy: Policy
+    attackStyle: AttackStyle = "standard"
+
+
+class StrategyRequest(RunSettings):
+    scenario: Scenario
+    variants: list[StrategyChoice] = Field(min_length=1, max_length=2)
+
+
+class StrategyIndicators(Contract):
+    firstShotSeconds: float | None
+    finalDefensiveSpread: float | None
+    finalBallPressureDistance: float
+    frameTime: float
+
+
+class StrategyResult(Contract):
+    strategy: StrategyChoice
+    simulation: Simulation
+    delta: PairedDelta
+    indicators: StrategyIndicators
+
+
+class StrategyLab(Contract):
+    original: Simulation
+    originalIndicators: StrategyIndicators
+    variants: list[StrategyResult]

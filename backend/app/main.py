@@ -4,18 +4,19 @@ from fastapi import FastAPI, HTTPException, Response
 
 from .analytics import analyze
 from .comparison import compare
-from .engine import simulate
+from .engine import MODEL, simulate
 from .optimizer import optimize
 from .scenarios import load_scenarios
 from .tracking import SAMPLE, TrackingImport, TrackingUpload, import_tracking
-from .schemas import Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
+from .strategy import strategy_lab
+from .schemas import StrategyLab, StrategyRequest, Analytics, AnalyticsRequest, CompareRequest, Comparison, Optimization, OptimizeRequest, Scenario, SimulateRequest, Simulation
 
 app = FastAPI(title="TactiTwin AI", version="0.1.0")
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "model": "tactitwin-v1"}
+    return {"status": "ok", "model": MODEL}
 
 
 
@@ -67,3 +68,8 @@ def tracking_upload(request: TrackingUpload) -> TrackingImport:
 @app.get("/api/tracking/sample")
 def tracking_sample() -> TrackingImport:
     return import_tracking(SAMPLE.read_text(encoding="utf-8"), "csv")
+
+
+@app.post("/api/strategy", response_model=StrategyLab)
+def run_strategy_lab(request: StrategyRequest):
+    return strategy_lab(request)

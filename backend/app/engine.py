@@ -1,5 +1,7 @@
 """Batched, fixed-step football model. Trial zero of this same batch supplies the UI trace."""
 from dataclasses import dataclass
+from hashlib import sha256
+import json
 
 import numpy as np
 
@@ -7,7 +9,7 @@ from .schemas import Ball, Event, Frame, Metrics, ModelInfo, PlayerFrame, Scenar
 from .tactics import PASS_SPEED, lane_margin, norm, shot_factors, unit, wilson
 
 DT = 0.1
-MODEL = "tactitwin-v1"
+MODEL = "tactitwin-v3"
 ASSUMPTIONS = [
     "Synthetic short phase of play with acceleration-limited movement and utility-based decisions.",
     "Seeded reaction, passing and shooting variation. Ball travels in the pitch plane.",
@@ -28,6 +30,7 @@ class BatchResult:
     shots: np.ndarray
     shot_quality: np.ndarray
     trace: Trace | None
+    first_shot: np.ndarray
 
 
 class Engine:
@@ -65,6 +68,7 @@ class Engine:
         self.completed = np.zeros(trials, dtype=int)
         self.interceptions = np.zeros(trials, dtype=int)
         self.shots = np.zeros(trials, dtype=int)
+        self.first_shot = np.full(trials, np.nan)
         self.quality = np.zeros(trials)
         rng = np.random.default_rng(seed)
         reaction = np.array([p.reactionTime for p in self.players])
@@ -76,7 +80,24 @@ class Engine:
         self.frames: list[Frame] = []
         self.events: list[Event] = []
         self.record = trace
+        self.markers = np.flatnonzero(~self.attack & self.outfield)
+        self.marked = self.pass_options
+        self.assignments = self.marking_assignments() if scenario.policy == "man-marking" else []
         self.time = 0.0
+
+    def marking_assignments(self):
+        """Deterministic one-to-one assignments held for this short episode."""
+        candidates = sorted(
+            (float(norm(self.home[marker] - self.home[target])), int(marker), int(target))
+            for marker in self.markers for target in self.marked
+        )
+        used_markers, used_targets, assignments = set(), set(), []
+        for _, marker, target in candidates:
+            if marker not in used_markers and target not in used_targets:
+                assignments.append((marker, target))
+                used_markers.add(marker)
+                used_targets.add(target)
+        return assignments
 
     def canonical_x(self, x):
         return x if self.direction == 1 else self.length - x
@@ -133,9 +154,13 @@ class Engine:
             quality, *_ = shot_factors(
                 origin, self.length, center, self.scenario.pitch.goalWidth, self.pos[rows][:, self.defenders], keeper,
             )
-        shooting = (goal_distance < 24) & (quality + noise[:, 0] * 0.055 > 0.29)
+        attack_style = self.scenario.attackStyle
+        shot_threshold = {"standard": 0.29, "direct": 0.26, "possession": 0.34}[attack_style]
+        shooting = (goal_distance < 24) & (quality + noise[:, 0] * 0.055 > shot_threshold)
         shot_rows = rows[shooting]
         if len(shot_rows):
+            first_shot_rows = shot_rows[self.shots[shot_rows] == 0]
+            self.first_shot[first_shot_rows] = self.time
             self.shots[shot_rows] += 1
             self.quality[shot_rows] += quality[shooting]
             reach = self.scenario.pitch.goalWidth / 2
@@ -175,7 +200,12 @@ class Engine:
             0.055 * travel[:, :, 0] + 0.085 * np.minimum(open_space, 7)
             + 0.6 * np.clip(margins, -1.6, 1.2) - 0.025 * distances
         )
-        viable = (distances >= 3) & (distances <= 31) & (self.pass_options != self.owner[rows, None])
+        max_distance = {"standard": 31, "direct": 38, "possession": 24}[attack_style]
+        if attack_style == "direct":
+            score += 0.036 * travel[:, :, 0]
+        elif attack_style == "possession":
+            score += 0.27 * np.clip(margins, -1.6, 1.2) - 0.025 * distances
+        viable = (distances >= 3) & (distances <= max_distance) & (self.pass_options != self.owner[rows, None])
         score = np.where(viable, score, -np.inf)
         best = score.argmax(axis=1)
         choices = np.arange(len(rows))
@@ -200,6 +230,10 @@ class Engine:
         attack_out = self.attack & self.outfield
         targets[:, attack_out, 0] += np.clip((ball[:, :, 0] - 17) * 0.22 + 3, 2, 13)
         targets[:, attack_out, 1] += np.clip((ball[:, :, 1] - center) * 0.18, -4, 4)
+        if self.scenario.attackStyle == "direct":
+            targets[:, attack_out, 0] += 4
+        elif self.scenario.attackStyle == "possession":
+            targets[:, attack_out] += (ball - targets[:, attack_out]) * [0.08, 0.15]
         carriers = rows[active & (self.owner >= 0)]
         carrier_ids = self.owner[carriers]
         carrier_positions = self.pos[carriers, carrier_ids]
@@ -208,8 +242,8 @@ class Engine:
         defend_out = ~self.attack & self.outfield
         if np.any(defend_out):
             style = self.scenario.policy
-            chase = {"balanced": 1.0, "press": 1.0, "low-block": 0.50}[style]
-            depth = {"balanced": 1.0, "press": -0.8, "low-block": 4.8}[style]
+            chase = {"balanced": 1.0, "press": 1.0, "low-block": 0.50, "zonal": 0.60, "man-marking": 0.70}[style]
+            depth = {"balanced": 1.0, "press": -0.8, "low-block": 4.8, "zonal": 2.3, "man-marking": 0.5}[style]
             protect = self.home[defend_out].copy()
             protect[:, 0] += depth
             targets[:, defend_out] = protect + (ball - protect) * [0.10, 0.23]
@@ -218,6 +252,14 @@ class Engine:
             chase_target = self.ball + self.ball_velocity * 0.14
             if style == "press":
                 targets[:, defend_out] += (chase_target[:, None] - targets[:, defend_out]) * 0.40
+            if style == "zonal":
+                # Cover local longitudinal bands with narrower support against a central attack.
+                targets[:, defend_out, 1] = center + (targets[:, defend_out, 1] - center) * 0.78
+                chase *= np.where(distance_to_ball[rows, nearest, None] < 11, 1, 0.35)
+            elif style == "man-marking":
+                for marker, opponent in self.assignments:
+                    goal_side = self.pos[:, opponent] + [1.5, 0]
+                    targets[:, marker] = 0.28 * targets[:, marker] + 0.72 * goal_side
             targets[rows, nearest] += (chase_target - targets[rows, nearest]) * chase
 
         for playing_attack, home_goal in [(True, 0), (False, self.length)]:
@@ -357,7 +399,7 @@ class Engine:
         self.outcome[timed_out] = TIMEOUT
         self.event("timeout", timed_out)
         trace = Trace(trial=1, outcome=OUTCOMES[self.outcome[0]], frames=self.frames, events=self.events) if self.record else None
-        return BatchResult(self.outcome, self.passes, self.completed, self.interceptions, self.shots, self.quality, trace)
+        return BatchResult(self.outcome, self.passes, self.completed, self.interceptions, self.shots, self.quality, trace, self.first_shot)
 
 
 def rollouts(scenario, *, seed, trials, horizon, trace=False):
@@ -382,10 +424,17 @@ def summarize(batch: BatchResult):
     )
 
 
+def evidence_id(scenario, seed, trials, horizon):
+    encoded = json.dumps([MODEL, scenario.model_dump(mode="json"), int(seed), int(trials), float(horizon)],
+                         sort_keys=True, separators=(",", ":")).encode()
+    return sha256(encoded).hexdigest()[:16]
+
+
 def model_info(scenario, seed, trials, horizon):
     return ModelInfo(
         seed=seed, trials=trials, horizon=horizon, step=DT, version=MODEL,
-        policy=scenario.policy, assumptions=ASSUMPTIONS + (
+        policy=scenario.policy, attackStyle=scenario.attackStyle,
+        evidenceId=evidence_id(scenario, seed, trials, horizon), assumptions=ASSUMPTIONS + (
             ["Full-pitch shot utility uses opening angle, distance, pressure and goalkeeper coverage."]
             if len(scenario.players) == 22 else []
         ),

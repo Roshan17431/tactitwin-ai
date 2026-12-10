@@ -268,3 +268,10 @@ select option, select optgroup { background: #19231e; color: #edf4ed; }
   .report-paper { padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .report-pitch .pitch { height: 285px; }
 }
+.strategy-options, .strategy-result { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.strategy-options fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid var(--line); border-radius: 7px; margin: 0; padding: 6px 8px 8px; }
+.strategy-options legend, .strategy-result { font-size: 12px; }
+.strategy-options .entity-select { margin-top: 0; }
+.strategy-result { align-items: center; padding: 7px 0; border-top: 1px solid var(--soft-line); }
+.strategy-panel .report-table thead th { background: #26382d; }
+.strategy-panel .report-table th, .strategy-panel .report-table td { border-color: var(--soft-line); font-size: 12px; }

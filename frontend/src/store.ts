@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { request } from './api'
 import { formTeam } from './formations'
-import type { Comparison, Formation, Optimization, Point, Policy, RunSettings, Scenario, Simulation, Team, Track } from './types'
+import type { Comparison, Formation, Optimization, Point, Policy, RunSettings, Scenario, Simulation, StrategyChoice, Team, Track } from './types'
 
 export function clamp(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value))
@@ -36,6 +36,8 @@ interface Studio {
   select: (id: string) => void
   move: (id: string, point: Point) => void
   setFormation: (team: Team, formation: Formation) => void
+  applyStrategy: (strategy: StrategyChoice) => void
+  previewPair: (original: Simulation, edited: Simulation) => void
   setPolicy: (policy: Policy) => void
   restore: (draft: Scenario, settings: RunSettings) => void
   setSettings: (settings: Partial<RunSettings>) => void
@@ -61,7 +63,7 @@ function cancelRequest() {
 
 function edited(baseline: Scenario | undefined, draft: Scenario) {
   return baseline?.formations?.A !== draft.formations?.A || baseline?.formations?.B !== draft.formations?.B ||
-    baseline?.policy !== draft.policy || baseline.ball.owner !== draft.ball.owner ||
+    baseline?.policy !== draft.policy || (baseline?.attackStyle ?? 'standard') !== (draft.attackStyle ?? 'standard') || baseline.ball.owner !== draft.ball.owner ||
     baseline.ball.x !== draft.ball.x || baseline.ball.y !== draft.ball.y ||
     draft.players.some((player, index) => {
       const original = baseline.players[index]
@@ -141,6 +143,16 @@ export const useStudio = create<Studio>((set, get) => {
       cancelRequest()
       set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
     },
+    applyStrategy(strategy) {
+      const { draft, baseline } = get()
+      if (!draft || (draft.policy === strategy.policy && (draft.attackStyle ?? 'standard') === strategy.attackStyle)) return
+      const next = { ...draft, ...strategy }
+      cancelRequest()
+      set({ draft: next, dirty: edited(baseline, next), busy: null, error: null, ...clearResults })
+    },
+    previewPair(original, edited) {
+      if (!get().busy) present({ original, edited }, 'edited')
+    },
     setPolicy(policy) {
       const { draft, baseline } = get()
       if (!draft || draft.policy === policy) return
@@ -165,7 +177,7 @@ export const useStudio = create<Studio>((set, get) => {
     async compare() {
       const { draft, baseline, settings } = get()
       if (!draft || !baseline) return
-      const original = { ...baseline, policy: draft.policy }
+      const original = { ...baseline, policy: draft.policy, attackStyle: draft.attackStyle }
       await evaluate<Comparison>('/compare', 'Comparing setups…', { original, edited: draft, ...settings },
         result => present({ original: result.original, edited: result.edited }, 'edited', result))
     },
@@ -180,7 +192,7 @@ export const useStudio = create<Studio>((set, get) => {
     async optimize() {
       const { draft, baseline, settings, maxDefenders } = get()
       if (!draft || !baseline) return
-      const original = { ...baseline, policy: draft.policy }
+      const original = { ...baseline, policy: draft.policy, attackStyle: draft.attackStyle }
       await evaluate<Optimization>('/optimize', 'Searching defender positions…', { original, scenario: draft, maxDefenders, ...settings },
         result => present({
           original: result.reference ?? undefined, edited: result.validation.original, optimized: result.validation.edited,

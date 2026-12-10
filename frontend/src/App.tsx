@@ -7,6 +7,7 @@ import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
 import { Inspector, Results } from './components/Inspector'
 import { CoachingReport } from './components/CoachingReport'
+import { StrategyLab } from './components/StrategyLab'
 import { TrackingPanel } from './components/TrackingPanel'
 import { CoachPanel } from './components/CoachPanel'
 import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
@@ -124,6 +125,7 @@ export default function App() {
             <ReplayControls />
           </section>
           {hasComparison ? <ComparisonResults /> : <Results />}
+          <StrategyLab />
           <CoachPanel onFocus={() => setView('2D')} />
           <EventLog scenario={draft} />
         </div>

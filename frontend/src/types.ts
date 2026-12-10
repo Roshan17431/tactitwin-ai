@@ -1,6 +1,7 @@
 export type Team = 'A' | 'B'
 export type Formation = '4-3-3' | '4-4-2' | '3-5-2' | '4-2-3-1'
-export type Policy = 'balanced' | 'press' | 'low-block'
+export type Policy = 'balanced' | 'press' | 'low-block' | 'zonal' | 'man-marking'
+export type AttackStyle = 'standard' | 'direct' | 'possession'
 export type Role = 'Wing' | 'Midfield' | 'Striker' | 'Keeper' | 'Fullback' | 'Centre Back'
 export interface Point { x: number; y: number }
 export interface Pitch { length: number; width: number; goalWidth: number }
@@ -28,6 +29,7 @@ export interface Scenario {
   pitch: Pitch
   seed: number
   policy: Policy
+  attackStyle?: AttackStyle
   direction: -1 | 1
   formations?: Record<Team, Formation> | null
   players: Player[]
@@ -54,7 +56,7 @@ export interface Metrics {
   shots: number
   shotQuality: number | null
 }
-export interface ModelInfo extends RunSettings { version: string; step: number; policy: Policy; assumptions: string[] }
+export interface ModelInfo extends RunSettings { version: string; step: number; policy: Policy; attackStyle?: AttackStyle; evidenceId?: string; assumptions: string[] }
 export interface Simulation { metrics: Metrics; trace: Trace; model: ModelInfo }
 
 export type Track = 'original' | 'edited' | 'optimized'
@@ -175,3 +177,23 @@ export interface TrackingClip {
   events: RecordedEvent[]
 }
 export interface TrackingImport { clip: TrackingClip; normalized: unknown }
+
+
+export interface StrategyChoice { policy: Policy; attackStyle: AttackStyle }
+export interface StrategyIndicators {
+  firstShotSeconds: number | null
+  finalDefensiveSpread: number | null
+  finalBallPressureDistance: number
+  frameTime: number
+}
+export interface StrategyResult {
+  strategy: StrategyChoice
+  simulation: Simulation
+  delta: PairedDelta
+  indicators: StrategyIndicators
+}
+export interface StrategyEvaluation {
+  original: Simulation
+  originalIndicators: StrategyIndicators
+  variants: StrategyResult[]
+}
