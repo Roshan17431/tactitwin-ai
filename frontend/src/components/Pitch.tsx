@@ -29,22 +29,44 @@ export function PitchMarkings({ length, width, goalWidth }: Dimensions) {
   </g>
 }
 
-export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = false, fixedTrack, label, sourceFrame }: {
-  scenario: Scenario; analytics?: Analytics; layers?: OverlayLayers; opacity?: number; ghosts?: boolean; fixedTrack?: Track; label?: string; sourceFrame?: Pick<SourceFrame, 't' | 'players' | 'ball'>
-}) {
-  const prefix = useId()
-  const svg = useRef<SVGSVGElement>(null)
-  const drag = useRef<Drag | null>(null)
+interface PitchProps {
+  scenario: Scenario
+  analytics?: Analytics
+  layers?: OverlayLayers
+  opacity?: number
+  ghosts?: boolean
+  label?: string
+  sourceFrame?: Pick<SourceFrame, 't' | 'players' | 'ball'>
+}
+
+export function Pitch({ fixedTrack, sourceFrame, ...props }: PitchProps & { fixedTrack?: Track }) {
   const selected = useStudio(state => state.selected)
   const select = useStudio(state => state.select)
   const move = useStudio(state => state.move)
   const time = useStudio(state => state.time)
   const replay = useStudio(state => state.replay)
   const trace = useStudio(state => state.runs[fixedTrack ?? state.track]?.trace)
-  const { length, width } = scenario.pitch
   const readOnly = !!fixedTrack || !!sourceFrame
   const frame = sourceFrame ?? ((replay || readOnly) && trace ? frameAt(trace.frames, time) : undefined)
+  return <PitchSurface {...props} sourceFrame={frame} selected={selected} select={select} move={move} readOnly={readOnly} replay={replay} />
+}
+
+export function PitchSurface({ scenario, analytics, layers, opacity = .75, ghosts = false, label, sourceFrame: frame,
+  selected = '', select = () => {}, move = () => {}, readOnly = false, replay = false, eligible,
+}: PitchProps & {
+  selected?: string
+  select?: (id: string) => void
+  move?: (id: string, point: Point) => void
+  readOnly?: boolean
+  replay?: boolean
+  eligible?: readonly string[]
+}) {
+  const prefix = useId()
+  const svg = useRef<SVGSVGElement>(null)
+  const drag = useRef<Drag | null>(null)
+  const { length, width } = scenario.pitch
   const ball = frame ? frame.ball : scenario.ball
+  const ballEditable = !readOnly && !eligible
 
   function local(event: PointerEvent) {
     const transform = svg.current?.getScreenCTM()
@@ -108,11 +130,12 @@ export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = fal
     {scenario.players.map((player, index) => {
       const point = frame?.players[index] ?? player
       const isSelected = selected === player.id
+      const editable = !readOnly && (!eligible || eligible.includes(player.id))
       return <g
         key={player.id} transform={`translate(${point.x} ${point.y})`} data-testid={`token-${player.id}`}
-        role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-label={`${player.name}, ${player.role}, ${player.team === 'A' ? 'attack' : 'defence'}`}
-        aria-pressed={readOnly ? undefined : isSelected} className={`token ${replay ? 'watching' : ''}`}
-        onPointerDown={readOnly ? undefined : event => grab(event, player.id, point)} onKeyDown={readOnly ? undefined : event => keyboard(event, player.id, point)}
+        role={editable ? 'button' : undefined} tabIndex={editable ? 0 : undefined} aria-label={`${player.name}, ${player.role}, ${player.team === 'A' ? 'attack' : 'defence'}`}
+        aria-pressed={editable ? isSelected : undefined} className={`token ${replay ? 'watching' : ''}${eligible ? editable ? ' arena-editable' : ' arena-fixed' : ''}`}
+        onPointerDown={editable ? event => grab(event, player.id, point) : undefined} onKeyDown={editable ? event => keyboard(event, player.id, point) : undefined}
       >
         <circle r="2.52" fill="transparent" />
         <circle cy=".19" r="1.48" fill="#040b08" opacity=".48" />
@@ -121,9 +144,9 @@ export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = fal
         <text textAnchor="middle" dy=".39" className="token-number" aria-hidden="true">{player.number}</text>
       </g>
     })}
-    {ball && ballPosition && <g role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-label="Ball" aria-pressed={readOnly ? undefined : selected === 'ball'} data-testid="token-ball"
+    {ball && ballPosition && <g role={ballEditable ? 'button' : undefined} tabIndex={ballEditable ? 0 : undefined} aria-label="Ball" aria-pressed={ballEditable ? selected === 'ball' : undefined} data-testid="token-ball"
       transform={`translate(${ballPosition.x} ${ballPosition.y})`} className={`token ${replay ? 'watching' : ''}`}
-      onPointerDown={readOnly ? undefined : event => grab(event, 'ball', ball)} onKeyDown={readOnly ? undefined : event => keyboard(event, 'ball', ball)}>
+      onPointerDown={ballEditable ? event => grab(event, 'ball', ball) : undefined} onKeyDown={ballEditable ? event => keyboard(event, 'ball', ball) : undefined}>
       <circle r={ball.owner ? '.80' : '1.65'} fill="transparent" />
       {selected === 'ball' && <circle r="1.15" fill="none" stroke="white" strokeWidth=".12" strokeDasharray=".28 .18" />}
       <circle cy=".12" r=".61" fill="#080d0c" />

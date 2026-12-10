@@ -6,7 +6,7 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Group } from 'three'
 import { frameAt } from '../playback'
 import { useStudio } from '../store'
-import type { Pitch, Player, Scenario } from '../types'
+import type { Frame, Pitch, Player, Scenario } from '../types'
 import { teamColor } from './Pitch'
 import type { CameraPreset } from './PitchView'
 
@@ -138,19 +138,24 @@ function Figure({ player, selected, numbered }: { player: Player; selected: bool
   </>
 }
 
-function Participants({ scenario }: { scenario: Scenario }) {
+export type ReplaySource = {
+  read: () => Frame | undefined
+  subscribe: (invalidate: () => void) => () => void
+}
+
+function Participants({ scenario, source }: { scenario: Scenario; source?: ReplaySource }) {
   const renderPlayers = useRef<(Group | null)[]>([])
   const renderBall = useRef<Group>(null)
-  const selected = useStudio(state => state.selected)
+  const selected = useStudio(state => source ? '' : state.selected)
   const halfLength = scenario.pitch.length / 2
   const halfWidth = scenario.pitch.width / 2
   const invalidate = useThree(state => state.invalidate)
-  useEffect(() => useStudio.subscribe(() => invalidate()), [invalidate])
+  useEffect(() => source ? source.subscribe(invalidate) : useStudio.subscribe(() => invalidate()), [invalidate, source])
 
   useFrame(() => {
     const studio = useStudio.getState()
     const trace = studio.runs[studio.track]?.trace
-    const frame = studio.replay && trace ? frameAt(trace.frames, studio.time) : undefined
+    const frame = source ? source.read() : studio.replay && trace ? frameAt(trace.frames, studio.time) : undefined
     scenario.players.forEach((player, index) => {
       const figure = renderPlayers.current[index]
       const pose = frame?.players[index] ?? player
@@ -212,8 +217,8 @@ function ContextListener({ onError }: { onError: () => void }) {
   return null
 }
 
-export default function ThreeReplay({ scenario, preset, onError }: {
-  scenario: Scenario; preset: CameraPreset; onError: () => void
+export default function ThreeReplay({ scenario, preset, onError, source }: {
+  scenario: Scenario; preset: CameraPreset; onError: () => void; source?: ReplaySource
 }) {
   return <div className="three-stage" data-testid="three-stage" aria-label="3D tactical replay">
     <Canvas dpr={[1, 1.5]} camera={{ fov: 45, near: .1, far: 350 }} frameloop="demand" gl={{ antialias: true }}>
@@ -221,7 +226,7 @@ export default function ThreeReplay({ scenario, preset, onError }: {
       <hemisphereLight args={['#e7f6ed', '#607566', 2.1]} />
       <directionalLight position={[-22, 25, 14]} color="#f7ffe8" intensity={2.15} />
       <Field pitch={scenario.pitch} />
-      <Participants scenario={scenario} />
+      <Participants scenario={scenario} source={source} />
       <Camera preset={preset} pitch={scenario.pitch} />
       <ContextListener onError={onError} />
     </Canvas>

@@ -35,3 +35,7 @@ Use [START_V3.md](START_V3.md), [docs/V3_PLAN.md](docs/V3_PLAN.md) and phases 13
 ## V4 upgrade
 
 Use [START_V4.md](START_V4.md), [docs/V4_PLAN.md](docs/V4_PLAN.md) and phases 18–22 in order on `v4-upgrade`. Keep the V3 checkpoint and all fallback workflows. Record measured phase evidence in [docs/V4_STATUS.md](docs/V4_STATUS.md). Process permitted media locally and keep restricted inputs and derivatives outside Git.
+
+## V5 final release
+
+Use [START_V5.md](START_V5.md) and the single [Phase 23](docs/phases/23-tactical-challenge-arena.md) on `v5-final`. Preserve V4 and record final protocol, measured outcomes and rehearsal evidence in [docs/V5_STATUS.md](docs/V5_STATUS.md). Freeze feature work after the final verification.

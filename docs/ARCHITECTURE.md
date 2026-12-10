@@ -76,3 +76,9 @@ Compactness uses the observed or model outfield centroid, RMS distance to that c
 ### Training Studio
 
 The Studio uses the current setup's threat lane and defensive gaps to select a locally defined central-cover, wide-recovery or coordinated-pressure template. General drills are explicitly labeled when evidence is missing or the coach selects an unmatched focus. The optional robust result appears with its original accepted/keep decision and uncertainty. Geometry edits are local to the drill, with keyboard and pointer controls. The printable document carries the edited markers and evidence IDs. Tactical or robust context changes invalidate the generated drill.
+
+## Final Arena protocol
+
+The dedicated `/#arena` route keeps the Tactical Sandbox mounted and uses a separate, ephemeral round. `POST /api/arena/challenges` freezes a typed manifest for the bundled synthetic fixture. The browser can submit position-only targets. The backend retains the evaluation bank and salt until a single bounded worker finishes all three entries. The Arena passes the V4 robust optimizer only the original scenario, eligible defenders, public design bank and horizon. The existing model code generates all outcomes and trial 1 traces.
+
+The result uses matched draws, per-style counts, family-adjusted aggregate contrasts and an inconclusive path. Starting geometry comes from the existing tactical analytics. The paired 2D and focused 3D renderers use the shared replay interpolation with a route-local clock. A maximum of twelve rounds is retained per backend process. Cancellation preserves the frozen inputs and retry uses the same bank. Receipt checking is available in the browser for the commitment and in the offline CLI for the complete evaluation. [V5 verification and limitations](V5_STATUS.md)

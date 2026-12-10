@@ -83,7 +83,7 @@ def validate_improvement(moved, before, after, worst_interval):
     return True, "Fresh validation supported lower worst-case risk within the per-style tolerance."
 
 
-def aggregate_intervals(pairs, seed):
+def aggregate_intervals(pairs, seed, *, alpha=.05):
     # Four binary goal pairs retain their match within policy. Banks across policies are independent.
     rng = np.random.default_rng(seed)
     starts, ends = [], []
@@ -95,7 +95,7 @@ def aggregate_intervals(pairs, seed):
         ends.append((counts[:, 1] + counts[:, 3]) / n)
     a, b = np.array(starts), np.array(ends)
     def interval(values):
-        return tuple(float(value) for value in np.quantile(values, (.025, .975)))
+        return tuple(float(value) for value in np.quantile(values, (alpha / 2, 1 - alpha / 2)))
     return interval(b.max(axis=0) - a.max(axis=0)), interval(b.mean(axis=0) - a.mean(axis=0))
 
 

@@ -14,7 +14,7 @@ export type CameraPreset = 'Isometric' | 'Overhead' | 'Broadcast'
 export type View = '2D' | '3D'
 type SnapshotSource = { scenario: Scenario; frame?: Frame; includeThreat?: boolean }
 
-const webglMessage = 'WebGL is unavailable. 2D playback remains available.'
+export const webglMessage = 'WebGL is unavailable. 2D playback remains available.'
 const layerButtons = [
   { key: 'control', title: 'Pitch control', icon: Grid2X2 },
   { key: 'lanes', title: 'Pass risk', icon: Waypoints },
@@ -23,11 +23,18 @@ const layerButtons = [
   { key: 'threat', title: 'Threat proxy', icon: Radar },
 ] as const
 
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+export class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
   componentDidCatch() { this.props.onError() }
   render() { return this.state.failed ? null : this.props.children }
+}
+
+export function canRender3D() {
+  const probe = document.createElement('canvas').getContext('webgl2')
+  if (!probe) return false
+  probe.getExtension('WEBGL_lose_context')?.loseContext()
+  return true
 }
 
 function snapshotAt(frames: Frame[] | undefined, time: number) {
@@ -102,12 +109,10 @@ export function PitchView({ scenario, view, setView }: { scenario: Scenario; vie
         <button aria-label="2D view" aria-pressed={view === '2D'} onClick={() => setView('2D')}><Layers2 size={13} /> 2D</button>
         <button aria-label="3D view" aria-pressed={view === '3D'} onClick={() => {
           if (view === '3D') return
-          const probe = document.createElement('canvas').getContext('webgl2')
-          if (!probe) {
+          if (!canRender3D()) {
             fallback()
             return
           }
-          probe.getExtension('WEBGL_lose_context')?.loseContext()
           setFailure(false)
           setView('3D')
         }}><Box size={13} /> 3D</button>

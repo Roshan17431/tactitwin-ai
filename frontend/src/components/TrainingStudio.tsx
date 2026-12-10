@@ -12,7 +12,7 @@ const choices: Record<DrillChoice, string> = {
   auto: 'Use available evidence', central: 'Protect the centre', wide: 'Cover the wide lane', press: 'Coordinate pressure', general: 'Pass and cover',
 }
 
-function Diagram({ drill, markers, onMove }: { drill: Drill; markers: DrillMarker[]; onMove?: (id: string, point: Point) => void }) {
+export function Diagram({ drill, markers, onMove }: { drill: Drill; markers: DrillMarker[]; onMove?: (id: string, point: Point) => void }) {
   const diagram = useRef<SVGSVGElement>(null)
   const moving = useRef<string | undefined>(undefined)
   const arrow = useId()

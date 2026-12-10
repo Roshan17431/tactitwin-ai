@@ -1,6 +1,7 @@
 """Measure warmed loopback API requests using the small-sided or full-pitch demo edit."""
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 from time import perf_counter, sleep
 from urllib.request import Request, urlopen
@@ -62,6 +63,57 @@ def measure_robust(base_url, scenario, options, samples):
     }
 
 
+def measure_arena(base_url, samples):
+    prefix = f"{base_url}/api/arena/challenges"
+    timings = {key: [] for key in ("human_submission", "machine", "evaluation", "total")}
+    durations = {"machine_worker": [], "evaluation_worker": []}
+    verdicts = Counter()
+
+    def request(path, payload=None):
+        data = None if payload is None else json.dumps(payload).encode()
+        with urlopen(Request(prefix + path, data=data, headers={"Content-Type": "application/json"}), timeout=30) as reply:
+            raw = reply.read()
+        return json.loads(raw), len(raw)
+
+    def complete(id_, path):
+        started = perf_counter()
+        status, size = request(f"/{id_}/{path}", {})
+        while status["operation"]:
+            if perf_counter() - started > 30:
+                raise TimeoutError(f"Arena benchmark timed out during {path}")
+            sleep(.06)
+            status, size = request(f"/{id_}")
+        if status["error"] or status["state"] == "cancelled":
+            raise RuntimeError(status["error"] or status["state"])
+        return status, size, (perf_counter() - started) * 1000
+
+    for index in range(samples + 1):
+        before = perf_counter()
+        opened, _ = request("", {"pool": "full"})
+        id_ = opened["manifest"]["id"]
+        sent = perf_counter()
+        request(f"/{id_}/submit-human", {"moves": [{"id": "B4", "x": 41.4, "y": 14}]})
+        human_ms = (perf_counter() - sent) * 1000
+        _, _, design_ms = complete(id_, "submit-machine")
+        revealed, size, eval_ms = complete(id_, "evaluate")
+        receipt = revealed["receipt"]
+        if index:
+            for key, value in (("human_submission", human_ms), ("machine", design_ms), ("evaluation", eval_ms),
+                               ("total", (perf_counter() - before) * 1000)):
+                timings[key].append(value)
+            durations["machine_worker"].append(receipt["machineDesign"]["durationMs"])
+            durations["evaluation_worker"].append(receipt["evaluation"]["durationMs"])
+            verdicts[receipt["evaluation"]["verdict"]] += 1
+
+    def percentiles(values):
+        return {"p50_ms": float(np.median(values)), "p95_ms": float(np.percentile(values, 95))}
+
+    return {"samples": samples, "trials_per_style": receipt["manifest"]["trials"],
+            "test_styles": len(receipt["manifest"]["opponents"]), "response_bytes": size,
+            "verdict_counts": dict(verdicts),
+            **{key: percentiles(values) for key, values in (timings | durations).items()}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="Local backend or frontend proxy")
@@ -70,6 +122,7 @@ def main():
     parser.add_argument("--fixture", choices=["defensive-gap", "full-pitch-channel"], default="defensive-gap")
     parser.add_argument("--v3", action="store_true", help="Also measure strategy, path grouping, and coach analysis")
     parser.add_argument("--v4", action="store_true", help="Also measure threat and independently computed robust searches")
+    parser.add_argument("--arena", action="store_true", help="Also measure fresh three-style Arena rounds")
     parser.add_argument("--max-defenders", type=int, choices=[1, 2])
     args = parser.parse_args()
     if args.samples < 1 or not 1 <= args.trials <= 1000:
@@ -127,6 +180,8 @@ def main():
     if args.v4:
         _, report["cached_threat"] = measure(args.url, "analytics", {"scenario": source, "includeThreat": True}, args.samples)
         report["robust"] = measure_robust(args.url, source, options, args.samples)
+    if args.arena:
+        report["arena"] = measure_arena(args.url, args.samples)
     print(json.dumps(report, indent=2))
 
 

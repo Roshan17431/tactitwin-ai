@@ -3,6 +3,7 @@ from time import perf_counter
 from fastapi import FastAPI, HTTPException, Response
 
 from .analytics import analyze, cached_threat
+from .arena import router as arena_router
 from .branches import branch_analysis
 from .comparison import compare
 from .engine import MODEL, simulate
@@ -16,6 +17,7 @@ from .schemas import AttackStyle, BranchAnalysis, StrategyLab, StrategyRequest, 
 
 app = FastAPI(title="TactiTwin AI", version="0.1.0")
 robust_jobs = RobustJobs()
+app.include_router(arena_router)
 
 
 @app.get("/api/health")

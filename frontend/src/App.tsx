@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split } from 'lucide-react'
+import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split, Swords } from 'lucide-react'
 import { request } from './api'
 import { useStudio } from './store'
 import { PlaybackClock } from './playback'
@@ -16,6 +16,7 @@ import { ComparisonResults, ReplayTracks, RunOverview } from './components/Compa
 import { EventLog, ReplayControls } from './components/Replay'
 import type { Scenario, TrackingClip } from './types'
 
+const Arena = lazy(() => import('./arena/Arena').then(module => ({ default: module.Arena })))
 const RobustPanel = lazy(() => import('./components/RobustPanel').then(module => ({ default: module.RobustPanel })))
 const TrainingStudio = lazy(() => import('./components/TrainingStudio').then(module => ({ default: module.TrainingStudio })))
 const ModelCard = lazy(() => import('./components/ModelCard').then(module => ({ default: module.ModelCard })))
@@ -23,6 +24,22 @@ const ThreatPanel = lazy(() => import('./components/ThreatPanel').then(module =>
 const VideoDesk = lazy(() => import('./components/VideoDesk').then(module => ({ default: module.VideoDesk })))
 
 export default function App() {
+  const [arena, setArena] = useState(() => window.location.hash === '#arena')
+  const [arenaVisited, setArenaVisited] = useState(arena)
+  useEffect(() => {
+    function navigate() {
+      const next = window.location.hash === '#arena'
+      setArena(next)
+      if (next) {
+        setArenaVisited(true)
+        const studio = useStudio.getState()
+        if (studio.playing) studio.toggle()
+        window.scrollTo(0, 0)
+      }
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
   const [judge, setJudge] = useState(false)
   const [report, setReport] = useState(false)
   const [view, setView] = useState<View>('2D')
@@ -81,11 +98,14 @@ export default function App() {
         <div className="header-actions"><span className="header-status"><span className={`status-dot ${draft && !error ? 'online' : ''}`} />
           {error ? 'Engine request failed' : draft ? 'Local engine ready' : loadError ? 'Engine unavailable' : 'Connecting…'}
         </span>
-          <button className="button compact judge-button" aria-pressed={judge} onClick={() => setJudge(!judge)}><Maximize size={14} /> Judge mode</button>
+          <a className="button compact arena-entry" href={arena ? '#studio' : '#arena'}>
+            <Swords size={15} /> {arena ? 'Tactical Sandbox' : 'Challenge Arena'}
+          </a>
+          {!arena && <button className="button compact judge-button" aria-pressed={judge} onClick={() => setJudge(!judge)}><Maximize size={14} /> Judge mode</button>}
         </div>
       </div>
     </header>
-    <main className={`workspace ${judge ? 'judge-mode' : ''}`}>
+    <main hidden={arena} className={`workspace ${judge ? 'judge-mode' : ''}`}>
       <div className="workspace-intro">
         <div><h1>Tactical Sandbox</h1><p>Test how positioning changes the next phase of play.</p></div>
         <div className="actions">
@@ -167,6 +187,15 @@ export default function App() {
       </div> : !loadError && <p className="loading" role="status"><LoaderCircle size={17} className="spinner" /> Loading local scenarios…</p>}
       <footer className="workspace-footer">TactiTwin AI <span>·</span> Uncalibrated simulation model</footer>
     </main>
-    {report && hasComparison && <CoachingReport onClose={() => setReport(false)} />}
+    {arenaVisited && <div hidden={!arena}>
+      <Suspense fallback={<p className="loading" role="status">Loading Tactical Challenge Arena…</p>}>
+        <Arena active={arena} fixture={scenarios.find(item => item.id === 'defensive-gap')} openFallback={() => {
+          chooseFixture('full-pitch-channel')
+          setJudge(true)
+          window.location.hash = 'studio'
+        }} />
+      </Suspense>
+    </div>}
+    {!arena && report && hasComparison && <CoachingReport onClose={() => setReport(false)} />}
   </>
 }

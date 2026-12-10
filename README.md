@@ -74,3 +74,11 @@ The Strategy Lab runs matched alternatives from one setup. Player profiles suppo
 - [Two-minute V4 judge walkthrough](docs/V4_DEMO.md)
 - [Local video, tracking and model evaluation inputs](docs/V4_SOURCES.md)
 - [Phase results, benchmarks and known limitations](docs/V4_STATUS.md)
+
+## V5 final release
+
+Open **Challenge Arena** to choose and lock a pool of attacks. Place up to two defenders, let the simulator submit its own defence, then evaluate all three entries on the same hidden test draws. Compare the policy counts and worst risk, replay trial 1 under the shared clock, and print or download the evidence receipt. The **Tactical Sandbox** link preserves the V4 workflows.
+
+- [Two-minute V5 judge walkthrough](docs/V5_JUDGE_DEMO.md)
+- [Verification, benchmarks and limitations](docs/V5_STATUS.md)
+- [Phase 23 release criteria](docs/V5_ACCEPTANCE.md)
