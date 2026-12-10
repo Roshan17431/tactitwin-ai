@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, ArrowRight, ChevronDown, CircleAlert, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split } from 'lucide-react'
+import { Activity, ArrowRight, ChevronDown, CircleAlert, ClipboardList, LoaderCircle, LocateFixed, Maximize, Play, RotateCcw, Route, ScanSearch, Split } from 'lucide-react'
 import { request } from './api'
 import { useStudio } from './store'
 import { PlaybackClock } from './playback'
 import { PitchView } from './components/PitchView'
 import type { View } from './components/PitchView'
 import { Inspector, Results } from './components/Inspector'
+import { CoachingReport } from './components/CoachingReport'
 import { TrackingPanel } from './components/TrackingPanel'
 import { CoachPanel } from './components/CoachPanel'
 import { ComparisonResults, ReplayTracks, RunOverview } from './components/Comparison'
@@ -14,6 +15,7 @@ import type { Scenario } from './types'
 
 export default function App() {
   const [judge, setJudge] = useState(false)
+  const [report, setReport] = useState(false)
   const [view, setView] = useState<View>('2D')
   const [scenarios, setScenarios] = useState<Scenario[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -45,6 +47,14 @@ export default function App() {
 
   useEffect(() => { void loadScenarios() }, [loadScenarios])
 
+  function chooseFixture(id: string) {
+    const fixture = scenarios.find(item => item.id === id)
+    if (fixture) {
+      load(fixture)
+      setView('2D')
+    }
+  }
+
   return <>
     <PlaybackClock />
     <header className="app-header">
@@ -65,6 +75,7 @@ export default function App() {
           <button className="button" disabled={!draft} onClick={reset}><RotateCcw size={15} /> Reset setup</button>
           <button className="button" disabled={!draft || !!busy} onClick={() => void simulate()}><Play size={15} /> Run simulation</button>
           <button className="button" disabled={!draft || !!busy} onClick={() => void compare()}><Split size={15} /> Compare setups</button>
+          {hasComparison && <button className="button" onClick={() => setReport(true)}><ClipboardList size={15} /> Coaching report</button>}
           <button className="button primary" disabled={!draft || !!busy} onClick={() => void optimize()}><ScanSearch size={16} /> Optimize defence</button>
         </div>
       </div>
@@ -75,6 +86,10 @@ export default function App() {
         <span>{loadError ?? error}</span>
         {loadError && <button className="button" onClick={() => void loadScenarios()}>Retry connection</button>}
       </div>}
+      {judge && draft && <nav className="panel judge-scenarios" aria-label="Demo scenarios">
+        <button className="button compact" onClick={() => chooseFixture('full-pitch-channel')}>Load 11v11 demo</button>
+        <button className="button compact" onClick={() => chooseFixture('defensive-gap')}>Load 5v5 fallback</button>
+      </nav>}
       {draft && <TrackingPanel onInitialize={scenario => {
         setScenarios(current => [...current.filter(item => item.id !== scenario.id), scenario])
         load(scenario)
@@ -88,10 +103,7 @@ export default function App() {
                 <Route size={19} className="pitch-icon" />
                 <div><h2 id="pitch-title">Scenario</h2>
                   <label className="scenario-select"><span className="sr-only">Scenario</span>
-                    <select value={draft.id} onChange={event => {
-                      const fixture = scenarios.find(item => item.id === event.target.value)
-                      if (fixture) load(fixture)
-                    }}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+                    <select value={draft.id} onChange={event => chooseFixture(event.target.value)}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
                     <ChevronDown size={14} aria-hidden="true" />
                   </label>
                 </div>
@@ -127,5 +139,6 @@ export default function App() {
       </div> : !loadError && <p className="loading" role="status"><LoaderCircle size={17} className="spinner" /> Loading local scenarios…</p>}
       <footer className="workspace-footer">TactiTwin AI <span>·</span> Uncalibrated simulation model</footer>
     </main>
+    {report && hasComparison && <CoachingReport onClose={() => setReport(false)} />}
   </>
 }

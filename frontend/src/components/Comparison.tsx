@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Gauge, Layers3 } from 'lucide-react'
 import { useStudio } from '../store'
-import type { Metrics, Track } from '../types'
-import { points, rate } from '../format'
+import type { Track } from '../types'
+import { metricRows, points, rate } from '../format'
 
 export const trackLabels: Record<Track, string> = { original: 'Original', edited: 'Edited', optimized: 'Optimized' }
 
@@ -19,16 +19,6 @@ export function ReplayTracks() {
     <span className="hint shared-clock">Shared replay clock</span>
   </div>
 }
-
-const metricRows: { label: string; value: (metric: Metrics) => string }[] = [
-  { label: 'Goal probability', value: metric => rate(metric.goalRate) },
-  { label: '95% goal interval', value: metric => `${rate(metric.goalInterval[0])}–${rate(metric.goalInterval[1])}` },
-  { label: 'Goals / turnovers / timeouts', value: metric => `${metric.outcomes.goal} / ${metric.outcomes.turnover} / ${metric.outcomes.timeout}` },
-  { label: 'Turnover rate', value: metric => rate(metric.turnoverRate) },
-  { label: 'Pass completion', value: metric => rate(metric.passCompletion) },
-  { label: 'Interceptions', value: metric => String(metric.interceptions) },
-  { label: 'Shot-quality proxy', value: metric => metric.shotQuality?.toFixed(2) ?? '—' },
-]
 
 export function ComparisonResults() {
   const comparison = useStudio(state => state.comparison)

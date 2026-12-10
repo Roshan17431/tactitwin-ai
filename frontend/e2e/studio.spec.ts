@@ -275,9 +275,19 @@ test('round-trips a local tracking clip and starts simulated what-ifs from the c
   const downloaded = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export source JSON' }).click()
   const exportFile = await downloaded
+  let releaseImport!: () => void
+  const waitForValidation = new Promise<void>(resolve => { releaseImport = resolve })
+  await page.route('**/api/tracking', async route => {
+    const result = await route.fetch()
+    await waitForValidation
+    await route.fulfill({ response: result })
+  }, { times: 1 })
   await file.setInputFiles({
     name: exportFile.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await exportFile.path()),
   })
+  await expect(page.getByText('Validating tracking file…')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start simulated continuation' })).toBeHidden()
+  releaseImport()
   await expect(page.getByRole('img', { name: 'Tracking source pitch' })).toBeVisible()
   await page.getByRole('slider', { name: 'Source frame' }).press('ArrowRight')
   await expect(page.getByText('Source time 0.30 s')).toBeVisible()
@@ -323,4 +333,29 @@ test('requires explicit direction and ball owner for a source clip missing them'
   await page.getByRole('combobox', { name: 'Ball owner at start' }).selectOption('A8')
   await initialize.click()
   await expect(page.getByText('Simulated continuation from local tracking at 0.00 s.')).toBeVisible()
+})
+
+test('opens a printable report with exact paired values from the full-pitch judge flow', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Judge mode' }).click()
+  await page.getByRole('button', { name: 'Load 11v11 demo' }).click()
+  await expect(page.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveValue('full-pitch-channel')
+  await page.getByRole('button', { name: 'Defensive gaps' }).click()
+  await page.getByTestId('token-B4').press('ArrowDown')
+  const response = page.waitForResponse(reply => reply.url().endsWith('/api/compare'))
+  await page.getByRole('button', { name: 'Compare setups' }).click()
+  const result = await (await response).json()
+  await page.getByRole('button', { name: 'Coaching report' }).click()
+  const report = page.getByRole('dialog', { name: 'Coaching report' })
+  const cells = report.getByRole('row', { name: /^Goal probability/ }).getByRole('cell')
+  await expect(cells.nth(0)).toHaveText(`${(100 * result.original.metrics.goalRate).toFixed(1)}%`)
+  await expect(cells.nth(1)).toHaveText(`${(100 * result.edited.metrics.goalRate).toFixed(1)}%`)
+  await expect(report.getByText(new RegExp(`Seed ${result.original.model.seed}.*${result.original.model.trials} paired trials`))).toBeVisible()
+  await expect(report.getByRole('img', { name: 'Reported starting positions' })).toBeVisible()
+  await page.evaluate(() => { window.print = () => { document.title = 'Print requested' } })
+  await report.getByRole('button', { name: 'Print or save PDF' }).click()
+  await expect(page).toHaveTitle('Print requested')
+  await report.getByRole('button', { name: 'Close report' }).click()
+  await page.getByRole('button', { name: 'Load 5v5 fallback' }).click()
+  await expect(page.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveValue('defensive-gap')
 })

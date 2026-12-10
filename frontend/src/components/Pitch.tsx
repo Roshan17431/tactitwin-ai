@@ -30,7 +30,7 @@ export function PitchMarkings({ length, width, goalWidth }: Dimensions) {
 }
 
 export function Pitch({ scenario, analytics, layers, opacity = .75, ghosts = false, fixedTrack, label, sourceFrame }: {
-  scenario: Scenario; analytics?: Analytics; layers?: OverlayLayers; opacity?: number; ghosts?: boolean; fixedTrack?: Track; label?: string; sourceFrame?: SourceFrame
+  scenario: Scenario; analytics?: Analytics; layers?: OverlayLayers; opacity?: number; ghosts?: boolean; fixedTrack?: Track; label?: string; sourceFrame?: Pick<SourceFrame, 't' | 'players' | 'ball'>
 }) {
   const prefix = useId()
   const svg = useRef<SVGSVGElement>(null)

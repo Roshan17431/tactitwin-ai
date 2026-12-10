@@ -15,7 +15,9 @@ Pitch positions use meters from the top-left in the SVG. X spans 0 to pitch leng
 | POST `/api/simulate` | `scenario`, `seed`, `trials`, `horizon` | Counts, rates, model metadata and a representative event trace |
 | POST `/api/compare` | `original`, `edited` and run settings | Both simulations and paired goal and turnover differences |
 | POST `/api/optimize` | `scenario`, run settings, optional `original`, `allowedDefenders`, `maxDisplacement`, `searchTrials` | Ranked search candidates, fresh-bank comparison, recommendation and traces |
-| POST `/api/analytics` | `scenario` | Setup-time pitch control grid and passing-lane risk estimates |
+| POST `/api/analytics` | `scenario`, optional `frame` | Spatial control grid, lane risks, defensive gaps and shot look |
+| POST `/api/tracking` | `format`, `content` | Validated source clip and normalized export document |
+| GET `/api/tracking/sample` | — | Bundled synthetic source clip and normalized export document |
 
 Schema version 1 uses string player IDs, an ordered lineup, a single nullable ball owner and a direction of 1 or −1. Pydantic validates bounds, unique IDs, initial speed, valid ownership and team membership. API run settings allow a 32-bit unsigned seed, 1–1,000 trials and a 2–12 s horizon. Comparisons require matching pitch, attack direction and ordered identities and capabilities. The browser applies its chosen opponent policy to both setups.
 
@@ -44,3 +46,5 @@ Analytics response version 2 accepts an optional discrete replay `frame`. It inc
 ## Two-defender search
 
 The `maxDefenders` option selects one or up to two outfield defenders. The pair beam combines shortlisted singles with distinct IDs and tests combined clearance. The screening cap is 13 one-move-or-unchanged candidates and 6 pairs. The default screening bank has 48 trials per policy for 11v11 and 96 for small-sided setups. The app reports the active budget, seed, ranked alternatives, adverse metrics, and fresh-bank result. The HTTP response includes optimizer duration in `Server-Timing`.
+
+The local tracking reader normalizes declared coordinate origins, checks each source frame against its lineup, and estimates initial velocity from neighboring timestamps. The selected frame is copied into an ordinary simulation scenario with provenance. Source replay stays in the import panel. The coaching report prints its current paired API data and first-frame geometry using browser print styles.

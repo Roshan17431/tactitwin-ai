@@ -20,3 +20,7 @@ TactiTwin AI is a prototype for a grassroots football coach, player or analyst t
 | Deferred P2 | First-person view, observed tracking import, xT and drill generation |
 
 Fixtures are synthetic small-sided situations. Model probabilities, lane scores and shot-quality proxies are uncalibrated. Representative replays illustrate individual sampled outcomes.
+
+## V2 branch delivery
+
+The full-pitch 11v11 fixture adds four formations, spatial overlays for paused replay frames, bounded two-defender search, an evidence-linked coach, tracking clip import and a printable report. Judge mode offers the full-pitch walkthrough and the original 5v5 fallback. See [V2 demo](V2_DEMO.md) and [V2 verification](V2_STATUS.md).

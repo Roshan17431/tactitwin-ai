@@ -53,4 +53,8 @@ All fixtures are synthetic. Goal rates are Monte Carlo estimates from an uncalib
 
 ## V2 upgrade
 
-See the [V2 roadmap](docs/V2_PLAN.md) and [upgrade status](docs/V2_STATUS.md). The original 5v5 walkthrough remains available above.
+Choose **Judge mode → Load 11v11 demo** for the full-pitch walkthrough. Inspect **Defensive gaps**, edit a defender, compare the two setups, and optimize one or two defenders. The coaching report opens a printable view of the paired results. **Load 5v5 fallback** restores the original small-sided demo.
+
+- [V2 demo walkthrough](docs/V2_DEMO.md)
+- [Local tracking CSV and JSON format](docs/TRACKING.md)
+- [V2 roadmap and verification](docs/V2_STATUS.md)

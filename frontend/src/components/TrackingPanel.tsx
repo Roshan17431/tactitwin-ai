@@ -94,11 +94,11 @@ export function TrackingPanel({ onInitialize }: { onInitialize: (scenario: Scena
         <button className="button" disabled={loading} onClick={() => void acquire(signal => request<TrackingImport>('/tracking/sample', undefined, signal))}>
           Load synthetic sample
         </button>
-        {clip && <button className="button" onClick={download}><Download size={15} /> Export source JSON</button>}
+        {clip && !loading && <button className="button" onClick={download}><Download size={15} /> Export source JSON</button>}
       </div>
       {loading && <p className="hint" role="status">Validating tracking file…</p>}
       {error && <p className="alert" role="alert">{error}</p>}
-      {clip && frame && <div className="tracking-preview">
+      {clip && frame && !loading && <div className="tracking-preview">
         <div className="panel-title"><h3>{clip.metadata.kind === 'observed' ? 'Observed source replay' : 'Synthetic source replay'}</h3>
           <span className="mini-label">{clip.lineup.length} players · {clip.frames.length} frames</span></div>
         <p className="hint">{clip.metadata.name} · {clip.metadata.source} · {clip.metadata.license}</p>
